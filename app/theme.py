@@ -135,7 +135,8 @@ table.matrix {{ width: 100%; border-collapse: separate !important; border-spacin
   border: none !important; table-layout: fixed; }}
 .matrix th, .matrix td {{ border: none !important; }}
 .matrix th {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 11px;
-  letter-spacing: .08em; text-transform: uppercase; text-align: center; padding: 0 4px 8px 4px !important;
+  letter-spacing: .05em; text-transform: uppercase; text-align: center; padding: 0 4px 8px 4px !important;
+  word-break: keep-all; overflow-wrap: normal; hyphens: none;
   vertical-align: bottom; background: transparent !important; }}
 .matrix th:first-child {{ text-align: left; width: 22%; }}
 .matrix td {{ text-align: center; padding: 7px 4px !important; white-space: nowrap; overflow: hidden;
@@ -155,7 +156,10 @@ table.heat {{ width: 100%; border-collapse: separate !important; border-spacing:
   text-transform: uppercase; background: transparent !important;
   font-family: 'Space Grotesk', system-ui, sans-serif; }}
 .heat tr {{ background: transparent !important; }}
-.migration td {{ height: 38px; }}
+.migration td {{ height: 38px; padding: 6px 2px !important; font-size: 14px; }}
+.migration th {{ white-space: nowrap; letter-spacing: .04em; padding: 0 2px 8px 2px !important; }}
+.migration th.corner, .migration td.rowh {{ width: 44px; padding-right: 8px !important; white-space: nowrap;
+  letter-spacing: .04em; }}
 .migration th.corner {{ width: 52px; }}
 table.migration {{ table-layout: fixed; }}
 /* Callout and tiles */
@@ -166,13 +170,21 @@ table.migration {{ table-layout: fixed; }}
 .callout ul {{ margin: 0 0 6px 18px; padding: 0; font-size: 13px; line-height: 1.55; }}
 .callout .act {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 11px;
   letter-spacing: .1em; text-transform: uppercase; margin: 10px 0 4px 0; }}
-.tiles {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin: 0 0 16px 0; }}
-.tile {{ border: 1.5px solid var(--rule); padding: 12px 14px; }}
+.tiles {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); column-gap: 12px;
+  row-gap: 12px; margin: 0 0 16px 0; }}
+/* Each tile spans three rows of the parent grid (label, value, note) through a subgrid, so values line up
+   across a row however many lines each label wraps to. */
+.tile {{ border: 1.5px solid var(--rule); padding: 12px 14px; display: grid; grid-row: span 3;
+  grid-template-rows: subgrid; row-gap: 0; align-content: start; min-width: 0; }}
 .tile .t-k {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 11px;
-  letter-spacing: .12em; text-transform: uppercase; }}
-.tile .t-v {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 26px; font-weight: 500;
-  margin: 6px 0 2px 0; white-space: nowrap; }}
-.tile .t-n {{ font-size: 12px; color: var(--ink2); }}
+  letter-spacing: .12em; text-transform: uppercase; line-height: 1.35; align-self: start; }}
+/* Value scales with the tile's width (container units on its wrapper) so it never spills over the border.
+   The container sits on a wrapper: container-type on the tile itself would switch off the subgrid. */
+.tile .t-vw {{ container-type: inline-size; align-self: end; min-width: 0; }}
+.tile .t-v {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-size: var(--tv-size, 26px);
+  font-weight: 500; margin: 8px 0 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  line-height: 1.15; }}
+.tile .t-n {{ font-size: 12px; color: var(--ink2); align-self: start; }}
 .tile.alert {{ border-color: {CRITICAL}; }}
 .tile.alert .t-v {{ color: {CRITICAL}; }}
 .bar-cell {{ display: flex; align-items: center; gap: 8px; }}
@@ -357,12 +369,16 @@ def callout(title: str, points: list[str], actions: list[str], calm: bool = Fals
 
 def tiles(items: list[tuple[str, str, str, bool]]) -> None:
     """items: (key, value, note, alert)."""
+    # One value size for the whole set: as large as possible (26px) while the longest value still fits its
+    # tile, so every tile in a row shows its number at the same size and height.
+    longest = max((len(str(v)) for _, v, _, _ in items), default=1)
+    size = f"min(26px, calc(100cqi / {0.62 * max(longest, 1):.2f}))"
     cells = "".join(
         f'<div class="tile{" alert" if alert else ""}"><div class="t-k">{esc(k)}</div>'
-        f'<div class="t-v">{esc(v)}</div><div class="t-n">{esc(n)}</div></div>'
+        f'<div class="t-vw"><div class="t-v">{esc(v)}</div></div><div class="t-n">{esc(n)}</div></div>'
         for k, v, n, alert in items
     )
-    st.markdown(f'<div class="tiles">{cells}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="tiles" style="--tv-size: {size}">{cells}</div>', unsafe_allow_html=True)
 
 
 def migration_matrix(table) -> None:
