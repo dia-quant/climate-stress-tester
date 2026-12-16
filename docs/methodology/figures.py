@@ -196,14 +196,12 @@ def main() -> None:
         ]
         fig, ax = plt.subplots(figsize=(6.2, 2.5))
         level = 0.0
-        for i, (label, val) in enumerate(steps):
-            bottom = level if val < 0 else 0
+        for i, (_label, val) in enumerate(steps):
             height = abs(val) / 1e6
             ax.bar(i, height, bottom=(level + val) / 1e6 if val < 0 else 0, color=INK if i == 0 else FUTURE, width=0.6)
             text = f"{val / 1e6:,.1f}" if i == 0 else ("none" if abs(val) < 5e4 else f"{val / 1e6:+,.1f}")
             ax.text(i, (level + max(val, 0)) / 1e6 + 4, text, ha="center", fontsize=8)
             level += val
-            del bottom
         ax.bar(len(steps), level / 1e6, color=MUTED, width=0.6)
         ax.text(len(steps), level / 1e6 + 4, f"{level / 1e6:,.1f}", ha="center", fontsize=8)
         ax.axhline(r["debt_service"] / 1e6, color=INK, linewidth=0.9, linestyle=(0, (4, 3)))
