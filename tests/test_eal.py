@@ -48,3 +48,15 @@ def test_rejects_bad_inputs():
         expected_annual_loss(RP[::-1], np.ones(9))
     with pytest.raises(ValueError):
         expected_annual_loss(RP, np.ones(8))
+
+
+def test_event_loss_interpolates_and_respects_protection():
+    from stresstest.eal import event_loss
+
+    losses = np.array([[0, 10, 20, 30, 40, 50, 60, 70, 80], [0, 10, 20, 30, 40, 50, 60, 70, 80]], dtype=float)
+    np.testing.assert_allclose(event_loss(RP, losses, 100), [50, 50])
+    mid = event_loss(RP, losses, 75)[0]
+    assert 40 < mid < 50
+    np.testing.assert_allclose(event_loss(RP, losses, 100, np.array([np.nan, 100.0])), [50, 0])
+    with pytest.raises(ValueError):
+        event_loss(RP, losses, 5000)

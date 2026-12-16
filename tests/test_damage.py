@@ -38,3 +38,17 @@ def test_falls_back_to_mean_when_no_global_curve():
 def test_unknown_asset_type():
     with pytest.raises(ValueError):
         get_curve("spaceport", "Europe")
+
+
+def test_curve_variants_bracket_the_mean():
+    for asset_type, region in [("residential", "Asia"), ("industrial", "Africa"), ("residential", "Global")]:
+        depths = np.linspace(0.1, 6, 30)
+        low, mean, high = (get_curve(asset_type, region, v)(depths) for v in ("low", "mean", "high"))
+        assert np.all(low <= mean + 1e-12) and np.all(mean <= high + 1e-12)
+        assert np.all((low >= 0) & (high <= 1))
+        assert np.all(np.diff(low) >= -1e-12) and np.all(np.diff(high) >= -1e-12)
+    # JRC publishes no spread for Europe: variants equal the mean
+    eu = [get_curve("residential", "Europe", v)(1.0) for v in ("low", "mean", "high")]
+    assert eu[0] == eu[1] == eu[2]
+    with pytest.raises(ValueError):
+        get_curve("residential", "Asia", "extreme")

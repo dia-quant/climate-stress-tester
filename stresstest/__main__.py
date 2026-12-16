@@ -1,4 +1,4 @@
-"""Command-line entry point: ``python -m stresstest PORTFOLIO.csv``."""
+"""Command-line entry point: ``stresstest PORTFOLIO.csv`` (or ``python -m stresstest``)."""
 
 from __future__ import annotations
 
@@ -10,7 +10,12 @@ import pandas as pd
 
 from . import PointCache, load, run
 from .config import DEFAULT_CACHE_PATH, FUTURE_YEARS, SCENARIOS
+from .engine import TOTAL
 from .protection import PROTECTION_MODES
+
+
+def _pct(v: float) -> str:
+    return f"{v:.2f}%"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -29,11 +34,22 @@ def main(argv: list[str] | None = None) -> int:
         default="flopros_min",
         help="Default flood protection where the portfolio gives none (default: flopros_min)",
     )
+    parser.add_argument(
+        "--static-protection",
+        action="store_true",
+        help="Keep defence return periods fixed under future climate (default: defence heights are fixed)",
+    )
+    parser.add_argument(
+        "--structure-share",
+        type=float,
+        default=1.0,
+        help="Damageable share of value where the portfolio's structure_share is blank (default: 1.0)",
+    )
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE_PATH, help="Hazard point cache (Parquet)")
     parser.add_argument("--out", type=Path, help="Write per-asset results to this CSV")
     args = parser.parse_args(argv)
 
-    portfolio = load(args.portfolio)
+    portfolio = load(args.portfolio, default_structure_share=args.structure_share)
     cache = PointCache(args.cache)
 
     def progress(done: int, total: int) -> None:
@@ -41,21 +57,74 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Fetched hazard data: {done}/{total} datasets", file=sys.stderr, flush=True)
 
     result = run(
-        portfolio, cache, args.scenario, tuple(args.year or FUTURE_YEARS), protection=args.protection, progress=progress
+        portfolio,
+        cache,
+        args.scenario,
+        tuple(args.year or FUTURE_YEARS),
+        protection=args.protection,
+        dynamic_protection=not args.static_protection,
+        progress=progress,
     )
+    if len(result.warnings) <= 5:
+        for w in result.warnings:
+            print(f"WARNING: {w}", file=sys.stderr)
+    else:
+        print(
+            f"WARNING: {len(result.warnings)} asset/hazard pairs have no flood data at their location "
+            "(permanent water or outside the model domain, typically shoreline sites) and are treated as dry. "
+            "First: " + "; ".join(w.split(":")[0] for w in result.warnings[:3]) + " ...",
+            file=sys.stderr,
+        )
 
-    for w in result.warnings:
-        print(f"WARNING: {w}", file=sys.stderr)
-
-    totals = result.totals[result.totals["hazard"] == "flood_total"]
-    pd.set_option("display.width", 120)
-    print(f"\nPortfolio: {len(portfolio)} assets, total value {portfolio['value'].sum():,.0f}\n")
-    print("Portfolio flood expected annual loss (EAL)")
+    total_value = portfolio["value"].sum()
+    print(f"\nPortfolio: {len(portfolio)} assets, total value {total_value:,.0f}")
     print(
-        totals[["scenario", "horizon", "low", "central", "high", "central_pct"]]
-        .rename(columns={"central_pct": "central_%_of_value"})
-        .to_string(index=False, float_format=lambda v: f"{v:,.2f}")
+        f"Protection: {PROTECTION_MODES[args.protection]}, "
+        f"{'static return periods' if args.static_protection else 'defence heights fixed at baseline'}\n"
     )
+
+    t = result.totals[result.totals["hazard"] == TOTAL].set_index(["scenario", "horizon", "metric"])
+    rows = []
+    for scenario, horizon in t.index.droplevel("metric").unique():
+        eal = t.loc[(scenario, horizon, "eal")]
+        rp100 = t.loc[(scenario, horizon, "loss_rp100")]
+        rows.append(
+            {
+                "scenario": scenario,
+                "horizon": horizon,
+                "EAL": _pct(eal.central_pct),
+                "climate range": f"{_pct(eal.low_pct)} - {_pct(eal.high_pct)}",
+                "all-source range": f"{_pct(eal.combined_low_pct)} - {_pct(eal.combined_high_pct)}",
+                "1-in-100 (sum)": _pct(rp100.central_pct),
+                "EAL under review": _pct(eal.central_under_review / total_value * 100),
+            }
+        )
+    print("Portfolio flood loss, % of total value (EAL = expected annual loss)")
+    print(pd.DataFrame(rows).to_string(index=False))
+    print(
+        "\n'1-in-100 (sum)' adds each asset's own 1-in-100 year loss: "
+        "an upper bound that assumes they all flood at once."
+    )
+
+    s = result.sources[result.sources["metric"] == "eal"]
+    last = s.iloc[-1]
+    sel = s[(s["scenario"] == last["scenario"]) & (s["horizon"] == last["horizon"])]
+    print(f"\nEAL uncertainty by source ({last['scenario']} {last['horizon']}), % of total value")
+    print(
+        pd.DataFrame(
+            {
+                "source": sel["source"],
+                "low": (sel["low"] / total_value * 100).map(_pct),
+                "central": (sel["central"] / total_value * 100).map(_pct),
+                "high": (sel["high"] / total_value * 100).map(_pct),
+            }
+        ).to_string(index=False)
+    )
+
+    if len(result.review):
+        print(f"\nFlagged for review ({result.review['asset_id'].nunique()} assets):")
+        for row in result.review.itertuples(index=False):
+            print(f"  {row.asset_id:10s} {row.name}: {row.reason}")
 
     if args.out:
         result.assets.merge(portfolio[["asset_id", "name", "region", "country"]], on="asset_id").to_csv(

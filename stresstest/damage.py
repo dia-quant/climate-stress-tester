@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from functools import cache, lru_cache
+from typing import Literal
 
 import numpy as np
 import pandas as pd
@@ -50,33 +51,62 @@ class DamageCurve:
         return np.where(depth > 0, frac, 0.0)
 
 
+CurveVariant = Literal["mean", "low", "high"]
+CURVE_VARIANTS: tuple[str, ...] = ("mean", "low", "high")
+
+
 @lru_cache(maxsize=1)
 def _table() -> pd.DataFrame:
+    """Long table: type, depth, region, fraction (mean), sd."""
     raw = pd.read_csv(REFERENCE_DIR / "jrc_depth_damage.csv")
     raw = raw.rename(columns={"Type": "type", "Flood depth [m]": "depth"})
     regions = [*JRC_REGIONS, GLOBAL]
-    long = raw.melt(
-        id_vars=["type", "depth"],
-        value_vars=[f"{r}_Mean" for r in regions],
-        var_name="region",
-        value_name="fraction",
-    )
-    long["region"] = long["region"].str.removesuffix("_Mean")
-    return long.dropna(subset=["fraction"])
+
+    def melt(suffix: str, name: str) -> pd.DataFrame:
+        long = raw.melt(
+            id_vars=["type", "depth"],
+            value_vars=[f"{r}_{suffix}" for r in regions],
+            var_name="region",
+            value_name=name,
+        )
+        long["region"] = long["region"].str.removesuffix(f"_{suffix}")
+        return long
+
+    table = melt("Mean", "fraction").merge(melt("Std", "sd"), on=["type", "depth", "region"])
+    return table.dropna(subset=["fraction"])
+
+
+def _apply_variant(fractions: np.ndarray, sd: np.ndarray, variant: str) -> np.ndarray:
+    """Shift a curve by one standard deviation, keeping it within [0, 1] and
+    non-decreasing in depth. JRC publishes no spread for some curves (e.g.
+    Europe); those are left unchanged."""
+    if variant == "mean":
+        return fractions
+    sign = -1.0 if variant == "low" else 1.0
+    shifted = np.clip(fractions + sign * np.nan_to_num(sd), 0.0, 1.0)
+    return np.maximum.accumulate(shifted)
 
 
 @cache
-def get_curve(asset_type: str, region: str) -> DamageCurve:
+def get_curve(asset_type: str, region: str, variant: CurveVariant = "mean") -> DamageCurve:
     """Look up a curve, falling back to the global curve, then to the mean of
-    all available continental curves for that asset class."""
+    all available continental curves for that asset class.
+
+    ``variant`` selects the mean curve or the mean minus / plus one standard
+    deviation, which feeds the vulnerability uncertainty band.
+    """
     if asset_type not in ASSET_TYPES:
         raise ValueError(f"Unknown asset_type {asset_type!r}; expected one of {sorted(ASSET_TYPES)}")
+    if variant not in CURVE_VARIANTS:
+        raise ValueError(f"Unknown curve variant {variant!r}")
     rows = _table()[_table()["type"] == ASSET_TYPES[asset_type]]
 
     for candidate in (region, GLOBAL):
         sel = rows[rows["region"] == candidate].sort_values("depth")
         if len(sel):
-            return DamageCurve(asset_type, region, sel["depth"].to_numpy(), sel["fraction"].to_numpy(), candidate)
+            frac = _apply_variant(sel["fraction"].to_numpy(), sel["sd"].to_numpy(), variant)
+            return DamageCurve(asset_type, region, sel["depth"].to_numpy(), frac, candidate)
 
-    mean = rows.groupby("depth")["fraction"].mean().sort_index()
-    return DamageCurve(asset_type, region, mean.index.to_numpy(), mean.to_numpy(), "mean of regions")
+    mean = rows.groupby("depth")[["fraction", "sd"]].mean().sort_index()
+    frac = _apply_variant(mean["fraction"].to_numpy(), mean["sd"].to_numpy(), variant)
+    return DamageCurve(asset_type, region, mean.index.to_numpy(), frac, "mean of regions")

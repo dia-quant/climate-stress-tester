@@ -65,3 +65,11 @@ def test_sample_portfolio_is_valid():
     df = load(DATA_DIR / "sample_portfolio.csv")
     assert len(df) >= 10
     assert set(df.region) <= {"Europe", "North America", "Central & South America", "Asia", "Africa", "Oceania"}
+
+
+def test_structure_share_default_and_validation():
+    assert validate(_df()).iloc[0].structure_share == 1.0
+    assert validate(_df(), default_structure_share=0.6).iloc[0].structure_share == 0.6
+    assert validate(_df(structure_share=[0.3]), default_structure_share=0.6).iloc[0].structure_share == 0.3
+    with pytest.raises(PortfolioError, match="structure_share"):
+        validate(_df(structure_share=[1.5]))

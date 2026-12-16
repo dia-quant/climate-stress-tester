@@ -15,6 +15,10 @@ OPTIONAL_DEFAULTS = {
     # Height of the ground floor above surrounding ground, in metres. Inundation
     # depth is reduced by this amount before applying the damage curve.
     "elevation_m": 0.0,
+    # Share of ``value`` that floods can damage: the structure and contents,
+    # not the land. JRC curves are calibrated on construction cost, so where
+    # ``value`` is a market value that includes land this should be < 1.
+    "structure_share": None,  # blank -> validate(default_structure_share=...)
     # Flood protection standard as a return period in years (e.g. 100). Blank
     # means no protection is assumed, which is conservative.
     "flood_protection_rp": None,
@@ -25,8 +29,11 @@ class PortfolioError(ValueError):
     pass
 
 
-def validate(df: pd.DataFrame) -> pd.DataFrame:
-    """Return a cleaned copy of ``df`` or raise :class:`PortfolioError`."""
+def validate(df: pd.DataFrame, default_structure_share: float = 1.0) -> pd.DataFrame:
+    """Return a cleaned copy of ``df`` or raise :class:`PortfolioError`.
+
+    ``default_structure_share`` fills blank ``structure_share`` values.
+    """
     df = df.copy()
     df.columns = [c.strip().lower() for c in df.columns]
     missing = [c for c in REQUIRED if c not in df.columns]
@@ -43,9 +50,10 @@ def validate(df: pd.DataFrame) -> pd.DataFrame:
         raise PortfolioError(f"Duplicate asset_id values: {dupes[:5]}")
     df["name"] = df["name"].fillna(df["asset_id"])
 
-    for col in ("lat", "lon", "value", "elevation_m", "flood_protection_rp"):
+    for col in ("lat", "lon", "value", "elevation_m", "flood_protection_rp", "structure_share"):
         df[col] = pd.to_numeric(df[col], errors="coerce")
     df["elevation_m"] = df["elevation_m"].fillna(0.0)
+    df["structure_share"] = df["structure_share"].fillna(default_structure_share)
 
     problems = []
     if df[["lat", "lon", "value"]].isna().any().any():
@@ -54,6 +62,8 @@ def validate(df: pd.DataFrame) -> pd.DataFrame:
         problems.append("lat must be in [-90, 90] and lon in [-180, 180]")
     if (df["value"] < 0).any():
         problems.append("value must be non-negative")
+    if not df["structure_share"].between(0, 1, inclusive="right").all():
+        problems.append("structure_share must be in (0, 1]")
     df["asset_type"] = df["asset_type"].astype(str).str.strip().str.lower()
     unknown = sorted(set(df["asset_type"]) - set(ASSET_TYPES))
     if unknown:
@@ -67,5 +77,5 @@ def validate(df: pd.DataFrame) -> pd.DataFrame:
     return df.reset_index(drop=True)
 
 
-def load(path: str | Path) -> pd.DataFrame:
-    return validate(pd.read_csv(path))
+def load(path: str | Path, default_structure_share: float = 1.0) -> pd.DataFrame:
+    return validate(pd.read_csv(path), default_structure_share)

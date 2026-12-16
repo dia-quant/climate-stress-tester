@@ -1,43 +1,71 @@
 import numpy as np
+import pandas as pd
 import pytest
 
 from stresstest import run
 from stresstest.damage import get_curve
+from stresstest.engine import MEMBER_KEYS, review_flags
 from stresstest.uncertainty import BANDS
 
 
-def _flood_total(result, asset, scenario, horizon):
-    a = result.assets
-    return a[
-        (a.asset_id == asset) & (a.hazard == "flood_total") & (a.scenario == scenario) & (a.horizon == horizon)
-    ].iloc[0]
+def _pick(table, asset, scenario, horizon, metric="eal", hazard="flood_total"):
+    sel = table[
+        (table.asset_id == asset)
+        & (table.hazard == hazard)
+        & (table.scenario == scenario)
+        & (table.horizon == horizon)
+        & (table.metric == metric)
+    ]
+    return sel.iloc[0]
 
 
 def test_baseline_matches_hand_calculation(cache, portfolio):
     result = run(portfolio, cache, ["ssp585"], (2050,))
     # Riverine baseline: 1 m for RP >= 10 -> EAL fraction = damage(1 m) * (P(>=10y) + 0.5 * (1/5 - 1/10))
     frac = get_curve("commercial", "Europe")(1.0)
-    expected = 1_000_000 * frac * (0.1 + 0.5 * (0.2 - 0.1))
-    row = _flood_total(result, "A", "baseline", "baseline")
-    assert row.central == pytest.approx(expected)
+    row = _pick(result.assets, "A", "baseline", "baseline")
+    assert row.central == pytest.approx(1_000_000 * frac * (0.1 + 0.5 * (0.2 - 0.1)))
     assert row.low == row.central == row.high
+    # Tail metric: the 1-in-100 year flood is 1 m deep
+    assert _pick(result.assets, "A", "baseline", "baseline", "loss_rp100").central == pytest.approx(1_000_000 * frac)
 
 
 def test_bands_are_ordered_and_future_is_worse(cache, portfolio):
     result = run(portfolio, cache, ["ssp245", "ssp585"], (2030, 2080))
-    assets = result.assets
-    assert (assets.low <= assets.central + 1e-9).all() and (assets.central <= assets.high + 1e-9).all()
-    base = _flood_total(result, "B", "baseline", "baseline").central
-    future = _flood_total(result, "B", "ssp585", "2080")
-    assert future.central > base  # coastal flooding appears and GCM median > baseline
+    a = result.assets
+    assert (a.low <= a.central + 1e-9).all() and (a.central <= a.high + 1e-9).all()
+    assert (a.combined_low <= a.central + 1e-9).all() and (a.central <= a.combined_high + 1e-9).all()
+    base = _pick(a, "B", "baseline", "baseline").central
+    assert _pick(a, "B", "ssp585", "2080").central > base
+
+
+def test_always_includes_anchor_horizon(cache, portfolio):
+    result = run(portfolio, cache, ["ssp585"], (2080,))
+    assert set(result.assets.horizon) == {"baseline", "2030", "2080"}
 
 
 def test_portfolio_totals_sum_assets(cache, portfolio):
     result = run(portfolio, cache, ["ssp585"], (2050,))
+    q = "hazard == 'flood_total' and scenario == 'ssp585' and horizon == '2050' and metric == 'eal'"
     for band in BANDS:
-        per_asset = result.assets.query("hazard == 'flood_total' and scenario == 'ssp585'")[band].sum()
-        total = result.totals.query("hazard == 'flood_total' and scenario == 'ssp585'")[band].iloc[0]
-        assert total == pytest.approx(per_asset)
+        assert result.totals.query(q)[band].iloc[0] == pytest.approx(result.assets.query(q)[band].sum())
+
+
+def test_source_breakdown(cache, portfolio):
+    portfolio.loc[portfolio.asset_id == "B", "region"] = "Asia"  # Asian curves publish a spread
+    result = run(portfolio, cache, ["ssp585"], (2050,))
+    s = result.sources.query("scenario == 'ssp585' and horizon == '2050' and metric == 'eal'").set_index("source")
+    assert set(s.index) == {"climate", "vulnerability", "protection", "combined"}
+    assert s.loc["combined", "width"] >= s.drop("combined")["width"].max() - 1e-9
+    assert s.loc["vulnerability", "width"] > 0
+
+
+def test_structure_share_scales_losses(cache, portfolio):
+    half = portfolio.copy()
+    half["structure_share"] = 0.5
+    full = run(portfolio, cache, ["ssp585"], (2050,)).assets
+    halved = run(half, cache, ["ssp585"], (2050,)).assets
+    np.testing.assert_allclose(halved.central.to_numpy(), 0.5 * full.central.to_numpy())
 
 
 def test_elevation_above_flood_depth_removes_loss(cache, portfolio):
@@ -54,20 +82,40 @@ def test_portfolio_protection_overrides_default(cache, portfolio):
     prot = result.protection.set_index(["asset_id", "hazard"])
     assert prot.loc[("A", "riverine_flood"), "protection_source"] == "portfolio"
     assert prot.loc[("B", "riverine_flood"), "protection_source"] == "none"
-    # 1 m depth at the 1000-year event, protected to 10,000 years: tail only
     frac = get_curve("commercial", "Europe")(1.0)
-    assert _flood_total(result, "A", "baseline", "baseline").central == pytest.approx(1_000_000 * frac / 10_000)
+    assert _pick(result.assets, "A", "baseline", "baseline").central == pytest.approx(1_000_000 * frac / 10_000)
+    assert _pick(result.assets, "A", "baseline", "baseline", "loss_rp100").central == 0
 
 
 def test_nodata_locations_are_dry_and_reported(cache, portfolio):
     result = run(portfolio, cache, ["ssp585"], (2050,))
-    assert _flood_total(result, "C", "ssp585", "2050").high == 0
+    assert _pick(result.assets, "C", "ssp585", "2050").high == 0
     assert any("Offshore (C)" in w for w in result.warnings)
     assert not any("(A)" in w for w in result.warnings)
 
 
-def test_no_protection_mode(cache, portfolio):
+def test_protection_modes(cache, portfolio):
     result = run(portfolio, cache, ["ssp585"], (2050,), protection="none")
     assert set(result.protection.protection_source) == {"none"}
     with pytest.raises(ValueError):
         run(portfolio, cache, ["ssp585"], (2050,), protection="sandbags")
+
+
+def test_review_flags():
+    rp_cols = [2.0, 5.0, 10.0, 25.0, 50.0, 100.0, 250.0, 500.0, 1000.0]
+    depths = pd.DataFrame(
+        [
+            ["A", "coastal_flood", "baseline", "baseline", "hist", *[0.5] * 9],  # wet every 2 years
+            ["B", "coastal_flood", "baseline", "baseline", "hist", *[0.5] * 9],  # wet, but defended
+            ["C", "coastal_flood", "baseline", "baseline", "hist", *[0.5] * 9],  # wet, but raised 1 m
+        ],
+        columns=[*MEMBER_KEYS, *rp_cols],
+    )
+    members = depths[MEMBER_KEYS].assign(protection_rp=[np.nan, 100.0, np.nan])
+    portfolio = pd.DataFrame({"asset_id": list("ABC"), "name": list("ABC"), "elevation_m": [0.0, 0.0, 1.0]})
+    assets = pd.DataFrame(
+        {"asset_id": list("ABC"), "hazard": "flood_total", "metric": "eal", "central_pct": [1.0, 12.0, 0.0]}
+    )
+    review = review_flags(depths, members, assets, portfolio)
+    assert review.asset_id.tolist() == ["A", "B"]
+    assert "chronic" in review.reason.iloc[0] and "12.0%" in review.reason.iloc[1]

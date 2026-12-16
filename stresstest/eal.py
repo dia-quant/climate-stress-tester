@@ -58,3 +58,33 @@ def expected_annual_loss(
     body = np.sum(0.5 * (loss[..., 1:] + loss[..., :-1]) * (p[:-1] - p[1:]), axis=-1)
     tail = loss[..., -1] * p[-1]
     return body + tail
+
+
+def event_loss(
+    return_periods: np.ndarray,
+    losses: np.ndarray,
+    target_rp: float,
+    protection_rp: np.ndarray | float | None = None,
+) -> np.ndarray:
+    """Loss from the event with return period ``target_rp`` (e.g. the 1-in-100 year flood).
+
+    Interpolated linearly in log(return period) along the last axis of
+    ``losses``; zero where defences hold against that event
+    (``protection_rp >= target_rp``). ``protection_rp`` may be per row.
+    """
+    rp = np.asarray(return_periods, dtype=float)
+    loss = np.asarray(losses, dtype=float)
+    if not rp[0] <= target_rp <= rp[-1]:
+        raise ValueError(f"target_rp must lie within [{rp[0]}, {rp[-1]}]")
+    log_rp = np.log(rp)
+    idx = min(int(np.searchsorted(rp, target_rp)), rp.size - 1)
+    lo = max(idx - 1, 0)
+    if rp[idx] == target_rp:
+        value = loss[..., idx]
+    else:
+        weight = (np.log(target_rp) - log_rp[lo]) / (log_rp[idx] - log_rp[lo])
+        value = loss[..., lo] + weight * (loss[..., idx] - loss[..., lo])
+    if protection_rp is None:
+        return value
+    prot = np.broadcast_to(np.asarray(protection_rp, dtype=float), value.shape)
+    return np.where(np.nan_to_num(prot, nan=0.0) >= target_rp, 0.0, value)
