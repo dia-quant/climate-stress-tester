@@ -22,7 +22,7 @@ import theme  # noqa: E402
 
 from stresstest import PointCache, PortfolioError, run, validate  # noqa: E402
 from stresstest.config import DATA_DIR, DEFAULT_CACHE_PATH  # noqa: E402
-from stresstest.engine import METRIC_LABELS, TOTAL  # noqa: E402
+from stresstest.engine import TOTAL  # noqa: E402
 from stresstest.hazards.flood import COASTAL, RETURN_PERIODS, RIVERINE  # noqa: E402
 from stresstest.protection import PROTECTION_MODES  # noqa: E402
 
@@ -30,13 +30,30 @@ st.set_page_config(page_title="Climate Portfolio Stress Tester", page_icon="🌊
 theme.inject()
 
 PORTFOLIOS = {
-    "India thermal power fleet (168 real plants)": DATA_DIR / "portfolios" / "india_thermal_fleet.csv",
-    "Global sample (16 fictional assets)": DATA_DIR / "sample_portfolio.csv",
+    "India Thermal Power Fleet": DATA_DIR / "portfolios" / "india_thermal_fleet.csv",
+    "Global Sample Portfolio": DATA_DIR / "sample_portfolio.csv",
 }
 PLOTLY_CONFIG = {"displayModeBar": False}
 # World outlines served from app/static (Streamlit static serving), not from cdn.plot.ly.
 MAP_CONFIG = {**PLOTLY_CONFIG, "topojsonURL": "app/static/topojson/"}
-HAZARD_NAMES = {RIVERINE: "Riverine flood", COASTAL: "Coastal flood", TOTAL: "Flood (total)"}
+HAZARD_NAMES = {RIVERINE: "Riverine Flood", COASTAL: "Coastal Flood", TOTAL: "Flood (Total)"}
+UPLOAD = "Upload Your Own (CSV)"
+# Display labels: standalone phrases in Title Case
+METRIC_TITLES = {
+    "eal": "Expected Annual Loss",
+    "loss_rp100": "1-in-100 Year Event Loss",
+    "loss_rp250": "1-in-250 Year Event Loss",
+}
+PROTECTION_TITLES = {
+    "flopros_min": "FLOPROS Minimum (Conservative)",
+    "flopros_max": "FLOPROS Maximum (Optimistic)",
+    "none": "No Flood Defences",
+}
+PORTFOLIO_NOTES = {
+    "India Thermal Power Fleet": "Indian coal, gas and nuclear plants of 500 MW and above (WRI Global Power Plant "
+    "Database v1.3.0). Values are replacement-cost estimates.",
+    "Global Sample Portfolio": "Illustrative assets in flood-prone cities worldwide. Fictional values.",
+}
 
 
 # --------------------------------------------------------------------------- computation
@@ -73,9 +90,11 @@ def fmt_money(v: float, unit: str) -> str:
 
 with st.sidebar:
     st.header("Portfolio")
-    choice = st.radio("Portfolio", [*PORTFOLIOS, "Upload a CSV"], label_visibility="collapsed")
-    if choice == "Upload a CSV":
-        upload = st.file_uploader("CSV with asset_id, lat, lon, value, asset_type", type="csv")
+    choice = st.radio("Portfolio", [*PORTFOLIOS, UPLOAD], label_visibility="collapsed")
+    if choice == UPLOAD:
+        upload = st.file_uploader(
+            "Portfolio CSV", type="csv", help="Required columns: asset_id, lat, lon, value, asset_type."
+        )
         st.caption(
             "Optional columns: name, structure_share, elevation_m, flood_protection_rp, work_intensity, "
             "annual_labour_cost, annual_cooling_cost. New locations are fetched from the open hazard "
@@ -87,23 +106,23 @@ with st.sidebar:
         csv_bytes = upload.getvalue()
     else:
         csv_bytes = PORTFOLIOS[choice].read_bytes()
-    unit = st.text_input("Currency of `value`", value="USD", max_chars=8)
+    unit = st.text_input("Currency", value="USD", max_chars=8, help="Currency of the value column.")
 
     st.header("Assumptions")
     protection = st.selectbox(
-        "Default flood defences",
+        "Default Flood Defences",
         list(PROTECTION_MODES),
-        format_func=PROTECTION_MODES.get,
+        format_func=PROTECTION_TITLES.get,
         help="Applies where the portfolio gives no flood_protection_rp.",
     )
     dynamic = st.toggle(
-        "Defences keep their height as floods worsen",
+        "Defences Keep Their Height as Floods Worsen",
         value=True,
         help="On: a defence built for today's 100-year flood protects against a less rare event in "
         "a wetter future. Off: it keeps its return period (understates climate change).",
     )
     structure_share = st.slider(
-        "Damageable share of value (where blank)",
+        "Damageable Share of Value (Where Blank)",
         0.1,
         1.0,
         1.0,
@@ -111,20 +130,24 @@ with st.sidebar:
         help="Floods damage structures and contents, not land.",
     )
 
-    st.header("What-if")
+    st.header("Adaptation Measures")
+    st.caption("Test protective investments. Headline figures show the change against no adaptation.")
     preview = validate(pd.read_csv(io.BytesIO(csv_bytes)))
-    override_on = st.checkbox("Set one defence standard for every asset")
+    override_on = st.checkbox("Upgrade Flood Defences Across the Portfolio")
     defence_override = (
-        float(st.select_slider("Defence standard (years)", [10, 25, 50, 100, 250, 500, 1000], value=100))
+        float(st.select_slider("Defence Standard (Return Period, Years)", [10, 25, 50, 100, 250, 500, 1000], value=100))
         if override_on
         else None
     )
     raise_ids = tuple(
         st.multiselect(
-            "Raise these assets", preview["asset_id"], format_func=lambda a: preview.set_index("asset_id").at[a, "name"]
+            "Elevate Selected Assets",
+            preview["asset_id"],
+            placeholder="Select Assets",
+            format_func=lambda a: preview.set_index("asset_id").at[a, "name"],
         )
     )
-    raise_m = st.slider("…by (m)", 0.0, 3.0, 1.0, 0.25) if raise_ids else 0.0
+    raise_m = st.slider("Elevation Increase (m)", 0.0, 3.0, 1.0, 0.25) if raise_ids else 0.0
 
 try:
     with st.spinner("Running the stress test…"):
@@ -145,17 +168,11 @@ masthead_slot = st.empty()
 f1, f2, f3 = st.columns([1, 1, 2])
 scenario = f1.selectbox("Scenario", ["ssp585", "ssp245"], format_func=charts.SCENARIO_NAMES.get)
 horizon = f2.selectbox("Horizon", ["2080", "2050", "2030"])
-metric = f3.radio("Flood metric", ["eal", "loss_rp100", "loss_rp250"], format_func=METRIC_LABELS.get, horizontal=True)
+metric = f3.radio("Flood Metric", ["eal", "loss_rp100", "loss_rp250"], format_func=METRIC_TITLES.get, horizontal=True)
 is_eal = metric == "eal"
 
 with masthead_slot.container():
     theme.masthead(f"Physical climate risk : {charts.SCENARIO_NAMES[scenario]} · {horizon}")
-st.markdown(
-    f'<div class="subline">{theme.esc(choice)} · {len(portfolio)} assets · total value '
-    f"{theme.esc(fmt_money(total_value, unit))} · open data: WRI Aqueduct floods, FLOPROS defences, "
-    "JRC damage curves, CMIP6 heat indicators</div>",
-    unsafe_allow_html=True,
-)
 
 totals = result.totals
 flood_totals = totals[(totals["hazard"] == TOTAL) & (totals["metric"] == metric)]
@@ -174,7 +191,7 @@ sel_assets["name"] = sel_assets["asset_id"].map(names)
 sel_assets["flagged"] = sel_assets["asset_id"].isin(flagged_ids)
 exposed = sel_assets[sel_assets["central"] > 0]
 top10_share = (exposed.nlargest(10, "central")["central"].sum() / exposed["central"].sum() * 100) if len(exposed) else 0
-metric_word = METRIC_LABELS[metric]
+metric_word = METRIC_TITLES[metric]
 
 whatif_note = None
 if reference is not None:
@@ -185,16 +202,16 @@ if reference is not None:
         & (ref["scenario"] == scenario)
         & (ref["horizon"] == horizon)
     ].iloc[0]
-    whatif_note = f"what-if: {fmt_money(sel_total.central - ref_row.central, unit)} vs. no what-if"
+    whatif_note = f"{fmt_money(sel_total.central - ref_row.central, unit)} vs. No Adaptation"
 
-tabs = st.tabs(["Dashboard", "Assets", "Asset detail", "Heat", "Review & data quality", "Method"])
+tabs = st.tabs(["Dashboard", "Assets", "Asset Detail", "Heat", "Review & Data Quality", "Method"])
 
 # --------------------------------------------------------------------------- Dashboard
 
 with tabs[0]:
     row1_left, row1_right = st.columns([5, 7], gap="small")
     with row1_left, st.container(border=True, key="panel-glance"):
-        theme.panel_header("Numbers at a glance", metric_word)
+        theme.panel_header("Numbers at a Glance", metric_word)
         change_pp = sel_total.central_pct - base_total.central_pct
         theme.kpi_rows(
             [
@@ -202,22 +219,22 @@ with tabs[0]:
                     f"{'Annual' if is_eal else 'Event'} loss ({unit})",
                     "loss",
                     fmt_money(sel_total.central, ""),
-                    whatif_note or ("per year, central estimate" if is_eal else "sum over assets: upper bound"),
+                    whatif_note or ("Per Year, Central Estimate" if is_eal else "Sum Over Assets: Upper Bound"),
                 ),
-                ("Share of value", "pct", f"{sel_total.central_pct:.2f}%", f"{change_pp:+.2f} pp vs. today"),
+                ("Share of value", "pct", f"{sel_total.central_pct:.2f}%", f"{change_pp:+.2f} pp vs. Today"),
                 (
                     "Range, all sources",
                     "range",
                     f"{sel_total.combined_low_pct:.2f}–{sel_total.combined_high_pct:.2f}%",
                     None,
                 ),
-                ("Assets with loss", "pin", f"{len(exposed)} / {len(portfolio)}", f"top 10 carry {top10_share:.0f}%"),
+                ("Assets with loss", "pin", f"{len(exposed)} / {len(portfolio)}", f"Top 10 Carry {top10_share:.0f}%"),
                 ("Flagged for review", "flag", f"{result.review['asset_id'].nunique()}", None),
             ]
         )
 
     with row1_right, st.container(border=True, key="panel-breakdown"):
-        theme.panel_header("Loss breakdown", f"{charts.SCENARIO_NAMES[scenario]} · {horizon}")
+        theme.panel_header("Loss Breakdown", f"{charts.SCENARIO_NAMES[scenario]} · {horizon}")
         with st.container():
             by_hz = totals[
                 (totals["metric"] == metric)
@@ -230,7 +247,7 @@ with tabs[0]:
             now = by_hz[by_hz["scenario"] == scenario].set_index("hazard")
             today = by_hz[by_hz["scenario"] == "baseline"].set_index("hazard")
             total_central = now["central"].sum()
-            st.markdown('<div class="note"><b>By hazard</b></div>', unsafe_allow_html=True)
+            st.markdown('<div class="subhead">By Hazard</div>', unsafe_allow_html=True)
             theme.segmented_bar(
                 [
                     (
@@ -243,7 +260,7 @@ with tabs[0]:
                 ]
             )
             theme.ledger(
-                ["Hazard", "% of loss", "Today", horizon],
+                ["Hazard", "% of Loss", "Today", horizon],
                 [
                     [
                         theme.swatch(theme.HAZARD_COLOURS[h]) + theme.esc(HAZARD_NAMES[h]),
@@ -264,7 +281,7 @@ with tabs[0]:
             )
         with st.container():
             st.markdown(
-                '<div class="note" style="margin-top:14px"><b>Where the uncertainty comes from</b></div>',
+                '<div class="subhead" style="margin-top:18px">Where the Uncertainty Comes From</div>',
                 unsafe_allow_html=True,
             )
             src = result.sources[
@@ -280,15 +297,18 @@ with tabs[0]:
 
     row2_left, row2_right = st.columns([8, 4], gap="small")
     with row2_left, st.container(border=True, key="panel-map"):
-        theme.panel_header("Asset locations", f"shade: {metric_word.lower()}")
+        theme.panel_header("Asset Locations", f"Shade: {metric_word}")
         m = sel_assets.merge(portfolio[["asset_id", "lat", "lon", "value"]], on="asset_id")
-        st.plotly_chart(charts.asset_map(m, metric_word.lower()), width="stretch", config=MAP_CONFIG)
+        # Height and shape chosen so the map fills the panel beside the 14-row ledger.
+        st.plotly_chart(
+            charts.asset_map(m, metric_word.lower(), height=540, aspect=1.2), width="stretch", config=MAP_CONFIG
+        )
         st.markdown(charts.map_legend_html(metric_word), unsafe_allow_html=True)
     with row2_right, st.container(border=True, key="panel-ledger"):
-        theme.panel_header("Most exposed assets")
+        theme.panel_header("Most Exposed Assets")
         top = sel_assets.sort_values("central", ascending=False)
-        shown = top.head(18)
-        rest = top.iloc[18:]
+        shown = top.head(14)
+        rest = top.iloc[14:]
         loss_total = top["central"].sum()
         rows = [
             [
@@ -306,7 +326,7 @@ with tabs[0]:
                     f"{(rest['central'].sum() / loss_total * 100) if loss_total else 0:.1f}%",
                 ]
             )
-        theme.ledger(["Asset", "% of value", "% of loss"], rows, numeric={1, 2}, raw_html={0})
+        theme.ledger(["Asset", "% of Value", "% of Loss"], rows, numeric={1, 2}, raw_html={0})
 
     row3_left, row3_right = st.columns([7, 5], gap="small")
     with row3_left, st.container(border=True, key="panel-time"):
@@ -316,10 +336,10 @@ with tabs[0]:
             ["combined", "climate"],
             label_visibility="collapsed",
             horizontal=True,
-            format_func={"combined": "All sources", "climate": "Climate models only"}.get,
+            format_func={"combined": "All Sources", "climate": "Climate Models Only"}.get,
         )
         st.plotly_chart(charts.trajectory(flood_totals, band=band), width="stretch", config=PLOTLY_CONFIG)
-        with st.expander("Table view"):
+        with st.expander("Table View"):
             st.dataframe(
                 flood_totals[
                     [
@@ -336,24 +356,24 @@ with tabs[0]:
                 width="stretch",
             )
     with row3_right, st.container(border=True, key="panel-heat"):
-        theme.panel_header("Heat", "operating cost pressure")
+        theme.panel_header("Heat", "Operating Cost Pressure")
         if result.heat is not None and len(result.heat.totals):
             ht = result.heat.totals.set_index(["scenario", "horizon", "metric"])
 
             def heat_value(metric_name: str, fmt: str, h: str = horizon) -> tuple[str, str | None]:
                 key = (scenario, h, metric_name)
                 if key not in ht.index:
-                    return "n/a", "data runs to 2050" if metric_name.startswith("work") else None
+                    return "n/a", "Data Runs to 2050" if metric_name.startswith("work") else None
                 r = ht.loc[key]
-                return fmt.format(r.central), f"models: {fmt.format(r.low)} to {fmt.format(r.high)}"
+                return fmt.format(r.central), f"Model Range: {fmt.format(r.low)} to {fmt.format(r.high)}"
 
             wl_h = horizon if (scenario, horizon, "work_loss_change_pp") in ht.index else "2050"
             wl, wl_note = heat_value("work_loss_change_pp", "{:+.1f} pp", wl_h)
             cdd, cdd_note = heat_value("cdd_change_pct", "{:+.0f}%")
             theme.kpi_rows(
                 [
-                    (f"Work hours lost, change ({wl_h})", "heat", wl, wl_note),
-                    (f"Cooling demand, change ({horizon})", "heat", cdd, cdd_note),
+                    (f"Work Hours Lost, Change ({wl_h})", "heat", wl, wl_note),
+                    (f"Cooling Demand, Change ({horizon})", "heat", cdd, cdd_note),
                 ]
             )
             st.markdown(
@@ -370,10 +390,14 @@ with tabs[1]:
     c1, c2 = st.columns([1, 1])
     with c1, st.container(border=True, key="panel-conc"):
         theme.panel_header("Concentration", f"{metric_word}, {unit} millions")
-        st.plotly_chart(charts.concentration(sel_assets, money_unit=unit), width="stretch", config=PLOTLY_CONFIG)
+        st.plotly_chart(
+            charts.concentration(sel_assets, money_unit=unit, metric_title=metric_word),
+            width="stretch",
+            config=PLOTLY_CONFIG,
+        )
         st.markdown('<div class="note">Red bars are flagged for review.</div>', unsafe_allow_html=True)
     with c2, st.container(border=True, key="panel-hazard-assets"):
-        theme.panel_header("By hazard, top assets", "% of value")
+        theme.panel_header("By Hazard, Top Assets", "% of Value")
         hz_assets = assets[
             (assets["metric"] == metric)
             & (assets["scenario"] == scenario)
@@ -395,7 +419,7 @@ with tabs[1]:
             numeric={1, 2},
             raw_html={0},
         )
-    st.markdown('<div class="panel-h" style="margin-top:18px"><span>All assets</span></div>', unsafe_allow_html=True)
+    st.markdown('<div class="panel-h" style="margin-top:18px"><span>All Assets</span></div>', unsafe_allow_html=True)
     table = sel_assets.merge(portfolio[["asset_id", "region", "country", "value"]], on="asset_id")
     table = table[
         [
@@ -417,17 +441,21 @@ with tabs[1]:
         hide_index=True,
         width="stretch",
         column_config={
-            "value": st.column_config.NumberColumn(format="%.0f"),
-            "central": st.column_config.NumberColumn(f"loss ({unit})", format="%.0f"),
-            **{
-                c: st.column_config.NumberColumn(c.replace("_pct", " %"), format="%.2f")
-                for c in table.columns
-                if c.endswith("_pct")
-            },
+            "asset_id": st.column_config.TextColumn("Asset ID"),
+            "name": st.column_config.TextColumn("Name"),
+            "country": st.column_config.TextColumn("Country"),
+            "value": st.column_config.NumberColumn(f"Value ({unit})", format="%.0f"),
+            "central": st.column_config.NumberColumn(f"Loss ({unit})", format="%.0f"),
+            "central_pct": st.column_config.NumberColumn("Loss (% of Value)", format="%.2f"),
+            "low_pct": st.column_config.NumberColumn("Climate Low (%)", format="%.2f"),
+            "high_pct": st.column_config.NumberColumn("Climate High (%)", format="%.2f"),
+            "combined_low_pct": st.column_config.NumberColumn("All-Source Low (%)", format="%.2f"),
+            "combined_high_pct": st.column_config.NumberColumn("All-Source High (%)", format="%.2f"),
+            "flagged": st.column_config.CheckboxColumn("Flagged"),
         },
     )
     st.download_button(
-        "Download all results (CSV)",
+        "Download All Results (CSV)",
         result.assets.merge(portfolio[["asset_id", "name", "country"]], on="asset_id").to_csv(index=False),
         "stress_test_results.csv",
     )
@@ -454,7 +482,7 @@ with tabs[2]:
     pivot.loc[pivot["scenario"] == "baseline", "when"] = "Today"
     st.dataframe(
         pivot.pivot_table(index="when", columns="metric", values="central_pct")
-        .rename(columns=METRIC_LABELS)
+        .rename(columns=METRIC_TITLES)
         .style.format("{:.2f}%"),
         width="stretch",
     )
@@ -510,8 +538,8 @@ with tabs[3]:
         )
         c1, c2 = st.columns(2)
         for col, metric_name, title, unit_label in (
-            (c1, "work_loss_change_pp", "Change in work hours lost to heat stress", "percentage points"),
-            (c2, "cdd_change_pct", "Change in cooling demand (degree days > 18 °C)", "%"),
+            (c1, "work_loss_change_pp", "Change in Work Hours Lost to Heat Stress", "percentage points"),
+            (c2, "cdd_change_pct", "Change in Cooling Demand (Degree Days > 18 °C)", "%"),
         ):
             with col:
                 st.subheader(title)
@@ -536,9 +564,9 @@ with tabs[3]:
                     band="climate",
                     unit=" pp" if unit_label != "%" else "%",
                 )
-                fig.update_yaxes(title_text="Change vs. today (pp)" if unit_label != "%" else "Change vs. today (%)")
+                fig.update_yaxes(title_text="Change vs. Today (pp)" if unit_label != "%" else "Change vs. Today (%)")
                 st.plotly_chart(fig, width="stretch", config=PLOTLY_CONFIG)
-                with st.expander("Table view"):
+                with st.expander("Table View"):
                     st.dataframe(
                         t[["scenario", "horizon", "low_pct", "central_pct", "high_pct"]].round(2),
                         hide_index=True,
@@ -553,7 +581,7 @@ with tabs[3]:
             )
         money = ht[ht["metric"].isin(["labour_cost_increase", "cooling_cost_increase"])]
         if len(money):
-            st.subheader("In money (assets that supplied costs)")
+            st.subheader("In Money (Assets That Supplied Costs)")
             st.dataframe(money.round(0), hide_index=True, width="stretch")
         else:
             st.caption("Add `annual_labour_cost` or `annual_cooling_cost` columns to express heat in money.")
@@ -561,17 +589,17 @@ with tabs[3]:
 # --------------------------------------------------------------------------- Review & data quality
 
 with tabs[4]:
-    st.subheader("Assets flagged for review")
+    st.subheader("Assets Flagged for Review")
     if len(result.review):
         st.dataframe(result.review, hide_index=True, width="stretch")
     else:
         st.success("No assets flagged.")
-    st.subheader("Data warnings")
+    st.subheader("Data Warnings")
     if result.warnings:
         st.dataframe(pd.DataFrame({"warning": result.warnings}), hide_index=True, width="stretch")
     else:
         st.success("No data warnings.")
-    st.subheader("Flood defences used")
+    st.subheader("Flood Defences Used")
     p = result.protection.assign(
         asset=result.protection["asset_id"].map(names), hazard=result.protection["hazard"].map(HAZARD_NAMES)
     )
@@ -588,3 +616,22 @@ with tabs[4]:
 
 with tabs[5]:
     st.markdown((ROOT / "README.md").read_text().split("## Method", 1)[1].split("## Project layout", 1)[0])
+
+# --------------------------------------------------------------------------- footer
+
+theme.footer(
+    [
+        ("Portfolio", f"{choice} · {len(portfolio)} assets · {fmt_money(total_value, unit)}"),
+        ("Coverage", PORTFOLIO_NOTES.get(choice, "User-supplied portfolio.")),
+        (
+            "Data Sources",
+            "WRI Aqueduct Floods v2 · FLOPROS · JRC global depth-damage functions · OS-Climate CMIP6 heat indicators",
+        ),
+        (
+            "Basis",
+            f"{PROTECTION_TITLES[protection]} · "
+            + ("defence heights held fixed" if dynamic else "defence return periods held fixed")
+            + " · screening-grade, ~1 km flood resolution",
+        ),
+    ]
+)

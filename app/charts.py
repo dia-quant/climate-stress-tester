@@ -102,7 +102,7 @@ def trajectory(
             font=dict(color=INK, size=12),
         )
     _layout(fig, hovermode="closest")
-    fig.update_yaxes(title_text="% of portfolio value per year" if unit == "%" else unit, rangemode="tozero")
+    fig.update_yaxes(title_text="% of Portfolio Value per Year" if unit == "%" else unit, rangemode="tozero")
     # Category axis: otherwise Plotly reads "2030" as a number and drops "Today".
     present = ["Today", *[HORIZON_LABELS[h] for h in HORIZON_ORDER[1:] if h in set(totals["horizon"])]]
     fig.update_xaxes(
@@ -115,10 +115,10 @@ def source_ranges(sources: pd.DataFrame, total_value: float) -> go.Figure:
     """Uncertainty by source: low-high range per source with the shared central marker."""
     order = ["climate", "vulnerability", "protection", "combined"]
     labels = {
-        "climate": "Climate models",
-        "vulnerability": "Damage curves",
-        "protection": "Flood defences",
-        "combined": "All sources",
+        "climate": "Climate Models",
+        "vulnerability": "Damage Curves",
+        "protection": "Flood Defences",
+        "combined": "All Sources",
     }
     s = sources.set_index("source").reindex(order).dropna(subset=["central"])
     y = [labels[i] for i in s.index][::-1]
@@ -150,12 +150,18 @@ def source_ranges(sources: pd.DataFrame, total_value: float) -> go.Figure:
         )
     )
     _layout(fig, height=220, showlegend=False, bargap=0.5)
-    fig.update_xaxes(title_text="% of portfolio value", showgrid=True, gridcolor=GRID, rangemode="tozero")
+    fig.update_xaxes(title_text="% of Portfolio Value", showgrid=True, gridcolor=GRID, rangemode="tozero")
     fig.update_yaxes(showgrid=False)
     return fig
 
 
-def concentration(assets: pd.DataFrame, n: int = 15, value_col: str = "central", money_unit: str = "") -> go.Figure:
+def concentration(
+    assets: pd.DataFrame,
+    n: int = 15,
+    value_col: str = "central",
+    money_unit: str = "",
+    metric_title: str = "Expected Annual Loss",
+) -> go.Figure:
     """Top-n assets by loss, horizontal bars (one series, one colour), review flags marked."""
     top = assets.sort_values(value_col, ascending=False).head(n).iloc[::-1]
     labels = [f"⚠ {nm}" if flag else nm for nm, flag in zip(top["name"], top["flagged"])]
@@ -172,7 +178,7 @@ def concentration(assets: pd.DataFrame, n: int = 15, value_col: str = "central",
         )
     )
     _layout(fig, height=max(260, 26 * len(top) + 60), showlegend=False)
-    fig.update_xaxes(title_text=f"Expected annual loss, {money_unit} millions per year", showgrid=True, gridcolor=GRID)
+    fig.update_xaxes(title_text=f"{metric_title}, {money_unit} Millions", showgrid=True, gridcolor=GRID)
     fig.update_yaxes(showgrid=False, automargin=True)
     return fig
 
@@ -232,26 +238,55 @@ def depth_curves(
         fig.add_hline(
             y=elevation_m,
             line=dict(color=AXIS, width=1),
-            annotation_text=f"Floor level {elevation_m:.1f} m",
+            annotation_text=f"Floor Level {elevation_m:.1f} m",
             annotation_font_color=INK_2,
         )
     if design_depth:
         fig.add_hline(
             y=design_depth,
             line=dict(color=INK_2, width=1),
-            annotation_text=f"Defence design depth {design_depth:.2f} m",
+            annotation_text=f"Defence Design Depth {design_depth:.2f} m",
             annotation_position="bottom right",
             annotation_font_color=INK_2,
         )
     _layout(fig, height=300, legend=dict(orientation="h", yanchor="bottom", y=1.04, x=0, font=dict(color=INK_2)))
     fig.update_xaxes(
-        type="log", title_text="Return period (years, log scale)", tickvals=rp, ticktext=[f"{int(r)}" for r in rp]
+        type="log", title_text="Return Period (Years, Log Scale)", tickvals=rp, ticktext=[f"{int(r)}" for r in rp]
     )
-    fig.update_yaxes(title_text="Flood depth (m)", rangemode="tozero")
+    fig.update_yaxes(title_text="Flood Depth (m)", rangemode="tozero")
     return fig
 
 
-def asset_map(df: pd.DataFrame, value_label: str) -> go.Figure:
+OCEAN = "#d4e3d7"
+
+
+def _mercator_y(lat: float) -> float:
+    return float(np.log(np.tan(np.pi / 4 + np.radians(lat) / 2)))
+
+
+def _inverse_mercator(y: float) -> float:
+    return float(np.degrees(2 * np.arctan(np.exp(y)) - np.pi / 2))
+
+
+def _window(lats: pd.Series, lons: pd.Series, aspect: float, pad: float = 0.12) -> tuple[list[float], list[float]]:
+    """Lon/lat ranges around the points whose Mercator shape is width/height = ``aspect``."""
+    lon0, lon1 = float(lons.min()), float(lons.max())
+    y0, y1 = _mercator_y(float(lats.min())), _mercator_y(float(lats.max()))
+    lon_span = max(lon1 - lon0, 4.0) * (1 + 2 * pad)
+    y_span = max(y1 - y0, 0.05) * (1 + 2 * pad)
+    # Widen whichever axis is short so the window matches the panel's shape.
+    if np.radians(lon_span) / y_span < aspect:
+        lon_span = np.degrees(y_span * aspect)
+    else:
+        y_span = np.radians(lon_span) / aspect
+    lon_c, y_c = (lon0 + lon1) / 2, (y0 + y1) / 2
+    return (
+        [lon_c - lon_span / 2, lon_c + lon_span / 2],
+        [_inverse_mercator(y_c - y_span / 2), _inverse_mercator(y_c + y_span / 2)],
+    )
+
+
+def asset_map(df: pd.DataFrame, value_label: str, height: int = 440, aspect: float = 1.75) -> go.Figure:
     """Assets as dots on a quiet world map: size = asset value, shade = loss as % of value.
 
     ``df`` columns: name, lat, lon, value, central_pct, flagged.
@@ -275,27 +310,31 @@ def asset_map(df: pd.DataFrame, value_label: str) -> go.Figure:
             "<br>%{customdata[2]}<extra></extra>",
         )
     )
-    span_lat = df["lat"].max() - df["lat"].min()
-    span_lon = df["lon"].max() - df["lon"].min()
     fig.update_geos(
-        projection_type="natural earth",
         showland=True,
         landcolor="#e4e0d6",
         showocean=True,
-        oceancolor="#d4e3d7",
+        oceancolor=OCEAN,
         showcountries=True,
         countrycolor=PAPER,
         countrywidth=0.8,
         showcoastlines=False,
         showframe=False,
         showlakes=False,
-        bgcolor=PAPER,
-        fitbounds="locations" if span_lat < 60 and span_lon < 120 else False,
+        bgcolor=OCEAN,
+        domain=dict(x=[0, 1], y=[0, 1]),
     )
+    span_lon = df["lon"].max() - df["lon"].min()
+    if span_lon < 120:
+        # Regional portfolio: a Mercator window shaped like the panel, so the map fills it edge to edge.
+        lon_range, lat_range = _window(df["lat"], df["lon"], aspect)
+        fig.update_geos(projection_type="mercator", lonaxis_range=lon_range, lataxis_range=lat_range)
+    else:
+        fig.update_geos(projection_type="natural earth", lataxis_range=[-58, 84])
     fig.update_layout(
-        height=430,
+        height=height,
         margin=dict(l=0, r=0, t=0, b=0),
-        paper_bgcolor=PAPER,
+        paper_bgcolor=OCEAN,
         hoverlabel=dict(bgcolor=PAPER, bordercolor=INK, font=dict(color=INK, family=FONT)),
     )
     return fig
@@ -310,5 +349,6 @@ def map_legend_html(value_label: str) -> str:
         f'<div style="height:10px;width:260px;background:linear-gradient(90deg,{stops})"></div>'
         '<div style="display:flex;justify-content:space-between;width:260px;font-size:11px;color:#5f5b53">'
         "<span>&lt;0.1%</span><span>0.5%</span><span>2%</span><span>&ge;5%</span></div>"
-        '<div style="font-size:11px;color:#5f5b53;margin-top:4px">Hollow: no loss · dot size: asset value</div>'
+        '<div style="font-size:11px;color:#5f5b53;margin-top:4px;padding-bottom:10px">'
+        "Hollow: No Loss · Dot Size: Asset Value</div>"
     )

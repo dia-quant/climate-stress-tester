@@ -31,15 +31,18 @@ CSS = f"""
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap');
 :root {{ --ink: {INK}; --ink2: {INK_2}; --paper: {PAPER}; --rule: {RULE}; --hair: {HAIRLINE}; }}
 .stApp, [data-testid="stHeader"] {{ background: var(--paper); }}
-.block-container {{ padding-top: 2.2rem; max-width: 1400px; }}
+/* Clear Streamlit's top bar (it overlapped the masthead) */
+.block-container {{ padding-top: 4.75rem; padding-bottom: 3rem; max-width: 1400px; }}
 h1, h2, h3, .masthead, .panel-h, .kpi-label, .ledger th {{
   font-family: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }}
 /* Panels: square, black-ruled */
 div[class*="st-key-panel"] {{
   border: 1.5px solid var(--rule) !important; border-radius: 0 !important;
-  background: var(--paper); padding: 18px 20px 14px 20px !important;
+  background: var(--paper); padding: 18px 22px 22px 22px !important; height: 100%;
 }}
+/* Panels side by side share the height of the tallest one */
+[data-testid="stLayoutWrapper"]:has(> div[class*="st-key-panel"]) {{ flex: 1 1 auto !important; }}
 .panel-h {{
   font-weight: 600; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase;
   color: var(--ink); padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--rule);
@@ -54,32 +57,46 @@ div[class*="st-key-panel"] {{
 .masthead .brand {{ display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 15px;
   letter-spacing: .06em; text-transform: uppercase; line-height: 1.1; }}
 .masthead .title {{ font-weight: 600; font-size: 17px; letter-spacing: .12em; text-transform: uppercase; }}
-.subline {{ color: var(--ink2); font-size: 13px; margin: -6px 0 10px 0; }}
+.footer {{ margin-top: 28px; border-top: 1.5px solid var(--rule); padding: 14px 0 4px 0;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }}
+.footer .k {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 11px;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--ink); margin-bottom: 4px; }}
+.footer .v {{ font-size: 12.5px; color: var(--ink2); line-height: 1.5; }}
 /* Numbers at a glance */
-.kpi {{ display: grid; grid-template-columns: 1.15fr 34px 1.5fr; align-items: center; gap: 16px; margin: 0 0 14px 0; }}
+.kpi {{ display: grid; grid-template-columns: minmax(0, 1fr) 30px minmax(0, 1.55fr); align-items: center;
+  gap: 14px; margin: 0 0 16px 0; }}
 .kpi-label {{ font-weight: 600; font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
   text-align: right; line-height: 1.25; }}
 .kpi-icon svg {{ width: 30px; height: 30px; stroke: var(--ink); fill: none; stroke-width: 1.5; }}
-.kpi-pill {{ background: var(--ink); color: var(--paper); border-radius: 12px; padding: 9px 16px;
-  font-size: 25px; font-weight: 500; text-align: center; font-family: 'Space Grotesk', system-ui, sans-serif; }}
+.kpi-pill {{ background: var(--ink); color: var(--paper); border-radius: 12px; padding: 9px 10px;
+  font-size: clamp(16px, 1.45vw, 25px); font-weight: 500; text-align: center; white-space: nowrap;
+  overflow: hidden; text-overflow: clip; font-family: 'Space Grotesk', system-ui, sans-serif; }}
 .kpi-note {{ grid-column: 3; font-size: 12px; color: var(--ink2); text-align: center; margin-top: -10px; }}
 /* Ledger tables */
-table.ledger {{ width: 100%; border-collapse: collapse; font-size: 12.5px; }}
+table.ledger {{ width: 100%; border-collapse: collapse; font-size: 12.5px; border: none !important;
+  margin: 2px 0 6px 0; }}
+/* Streamlit gives markdown tables a border on every cell; keep only our horizontal rules */
+.ledger th, .ledger td {{ border: none !important; background: transparent !important; }}
+.ledger tr {{ background: transparent !important; border: none !important; }}
 .ledger th {{ font-weight: 600; font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
-  text-align: left; padding: 0 0 8px 0; border-bottom: 1px solid var(--rule); vertical-align: bottom; }}
+  text-align: left; padding: 0 12px 9px 0 !important; border-bottom: 1px solid var(--rule) !important;
+  vertical-align: bottom; }}
 .ledger th.num, .ledger td.num {{ text-align: right; font-variant-numeric: tabular-nums; }}
-.ledger td {{ padding: 4px 0; border-bottom: 1px solid var(--hair); }}
-.ledger tr:last-child td {{ border-bottom: none; }}
+.ledger td {{ padding: 7px 12px 7px 0 !important; border-bottom: 1px solid var(--hair) !important; }}
+.ledger th:last-child, .ledger td:last-child {{ padding-right: 0 !important; }}
+.ledger tr:last-child td {{ border-bottom: none !important; }}
 .ledger .muted {{ color: var(--ink2); font-style: italic; }}
 .ledger .swatch {{ display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 8px;
   vertical-align: -1px; }}
-.flag {{ color: {CRITICAL}; font-weight: 600; font-size: 11px; letter-spacing: .06em; }}
+.flag {{ color: {CRITICAL}; font-weight: 600; font-size: 11px; letter-spacing: .06em; white-space: nowrap; }}
 /* Segmented bar */
 .segbar {{ display: flex; height: 26px; gap: 2px; margin: 4px 0 6px 0; }}
 .segbar div {{ height: 100%; }}
 .segbar div:first-child {{ border-radius: 4px 0 0 4px; }}
 .segbar div:last-child {{ border-radius: 0 4px 4px 0; }}
-.note {{ font-size: 12px; color: var(--ink2); line-height: 1.45; }}
+.note {{ font-size: 12px; color: var(--ink2); line-height: 1.5; padding-bottom: 6px; }}
+.subhead {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 13px;
+  color: var(--ink); margin: 2px 0 8px 0; }}
 /* Widgets: quieter, square */
 div[data-baseweb="select"] > div, .stTextInput input {{
   border-radius: 0 !important; border-color: var(--rule) !important; background: var(--paper) !important; }}
@@ -173,3 +190,9 @@ def segmented_bar(parts: list[tuple[str, float, str]]) -> None:
 
 def swatch(colour: str) -> str:
     return f'<span class="swatch" style="background:{colour}"></span>'
+
+
+def footer(items: list[tuple[str, str]]) -> None:
+    """A ruled colophon at the foot of the page: (key, value) pairs in a row."""
+    cells = "".join(f'<div><div class="k">{esc(k)}</div><div class="v">{esc(v)}</div></div>' for k, v in items)
+    st.markdown(f'<div class="footer">{cells}</div>', unsafe_allow_html=True)

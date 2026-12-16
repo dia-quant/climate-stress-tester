@@ -25,15 +25,15 @@ def _run() -> AppTest:
 
 def test_dashboard_renders_without_exceptions():
     html = _html(_run())
-    assert "Numbers at a glance" in html and "Annual loss (USD)" in html
-    assert "Flagged for review" in html and "Most exposed assets" in html
+    assert "Numbers at a Glance" in html and "Annual loss (USD)" in html
+    assert "Flagged for review" in html and "Most Exposed Assets" in html
 
 
 def test_switching_portfolio_and_metric():
     at = _run()
-    at.sidebar.radio[0].set_value("Global sample (16 fictional assets)").run()
+    at.sidebar.radio[0].set_value("Global Sample Portfolio").run()
     assert not at.exception, [e.value for e in at.exception]
-    next(r for r in at.radio if r.label == "Flood metric").set_value("loss_rp100").run()
+    next(r for r in at.radio if r.label == "Flood Metric").set_value("loss_rp100").run()
     assert not at.exception, [e.value for e in at.exception]
     assert "Event loss (USD)" in _html(at)
 
@@ -42,4 +42,4 @@ def test_what_if_reports_change():
     at = _run()
     at.sidebar.checkbox[0].check().run()
     assert not at.exception, [e.value for e in at.exception]
-    assert "vs. no what-if" in _html(at)
+    assert "vs. No Adaptation" in _html(at)
