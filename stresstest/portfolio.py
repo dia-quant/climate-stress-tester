@@ -1,0 +1,71 @@
+"""Load and validate a portfolio of physical assets."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pandas as pd
+
+from .damage import ASSET_TYPES
+from .regions import locate
+
+REQUIRED = ["asset_id", "lat", "lon", "value", "asset_type"]
+OPTIONAL_DEFAULTS = {
+    "name": None,
+    # Height of the ground floor above surrounding ground, in metres. Inundation
+    # depth is reduced by this amount before applying the damage curve.
+    "elevation_m": 0.0,
+    # Flood protection standard as a return period in years (e.g. 100). Blank
+    # means no protection is assumed, which is conservative.
+    "flood_protection_rp": None,
+}
+
+
+class PortfolioError(ValueError):
+    pass
+
+
+def validate(df: pd.DataFrame) -> pd.DataFrame:
+    """Return a cleaned copy of ``df`` or raise :class:`PortfolioError`."""
+    df = df.copy()
+    df.columns = [c.strip().lower() for c in df.columns]
+    missing = [c for c in REQUIRED if c not in df.columns]
+    if missing:
+        raise PortfolioError(f"Missing required column(s): {', '.join(missing)}")
+
+    for col, default in OPTIONAL_DEFAULTS.items():
+        if col not in df.columns:
+            df[col] = default
+
+    df["asset_id"] = df["asset_id"].astype(str).str.strip()
+    if df["asset_id"].duplicated().any():
+        dupes = df.loc[df["asset_id"].duplicated(), "asset_id"].tolist()
+        raise PortfolioError(f"Duplicate asset_id values: {dupes[:5]}")
+    df["name"] = df["name"].fillna(df["asset_id"])
+
+    for col in ("lat", "lon", "value", "elevation_m", "flood_protection_rp"):
+        df[col] = pd.to_numeric(df[col], errors="coerce")
+    df["elevation_m"] = df["elevation_m"].fillna(0.0)
+
+    problems = []
+    if df[["lat", "lon", "value"]].isna().any().any():
+        problems.append("lat, lon and value must all be numeric")
+    if not df["lat"].between(-90, 90).all() or not df["lon"].between(-180, 180).all():
+        problems.append("lat must be in [-90, 90] and lon in [-180, 180]")
+    if (df["value"] < 0).any():
+        problems.append("value must be non-negative")
+    df["asset_type"] = df["asset_type"].astype(str).str.strip().str.lower()
+    unknown = sorted(set(df["asset_type"]) - set(ASSET_TYPES))
+    if unknown:
+        problems.append(f"unknown asset_type {unknown}; use one of {sorted(ASSET_TYPES)}")
+    if problems:
+        raise PortfolioError("; ".join(problems))
+
+    located = [locate(lat, lon) for lat, lon in zip(df["lat"], df["lon"])]
+    df["region"] = [r for r, _ in located]
+    df["country"] = [c for _, c in located]
+    return df.reset_index(drop=True)
+
+
+def load(path: str | Path) -> pd.DataFrame:
+    return validate(pd.read_csv(path))
