@@ -45,6 +45,7 @@ def main(argv: list[str] | None = None) -> int:
         default=1.0,
         help="Damageable share of value where the portfolio's structure_share is blank (default: 1.0)",
     )
+    parser.add_argument("--no-heat", action="store_true", help="Skip the heat indicators")
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE_PATH, help="Hazard point cache (Parquet)")
     parser.add_argument("--out", type=Path, help="Write per-asset results to this CSV")
     args = parser.parse_args(argv)
@@ -63,6 +64,7 @@ def main(argv: list[str] | None = None) -> int:
         tuple(args.year or FUTURE_YEARS),
         protection=args.protection,
         dynamic_protection=not args.static_protection,
+        include_heat=not args.no_heat,
         progress=progress,
     )
     if len(result.warnings) <= 5:
@@ -120,6 +122,32 @@ def main(argv: list[str] | None = None) -> int:
             }
         ).to_string(index=False)
     )
+
+    if result.heat is not None and len(result.heat.totals):
+        h = result.heat.totals.set_index(["scenario", "horizon", "metric"])
+        print("\nHeat (value-weighted portfolio average; range across climate models)")
+        heat_rows = []
+        for scenario, horizon in sorted(h.index.droplevel("metric").unique(), key=lambda k: (k[1], k[0])):
+            if scenario == "baseline":
+                continue
+            row = {"scenario": scenario, "horizon": horizon}
+            for metric, label in (
+                ("work_loss_change_pp", "work hours lost, change (pp)"),
+                ("cdd_change_pct", "cooling degree days, change"),
+            ):
+                if (scenario, horizon, metric) in h.index:
+                    r = h.loc[(scenario, horizon, metric)]
+                    unit = "pp" if metric.endswith("_pp") else "%"
+                    row[label] = f"{r.central:+.1f}{unit} ({r.low:+.1f} to {r.high:+.1f})"
+                else:
+                    row[label] = "n/a"
+            heat_rows.append(row)
+        print(pd.DataFrame(heat_rows).to_string(index=False))
+        if ("baseline", "baseline", "work_loss_pct") in h.index:
+            print(
+                f"Work hours lost today: {h.loc[('baseline', 'baseline', 'work_loss_pct')].central:.1f}% "
+                "(assumes un-cooled conditions; overstates air-conditioned sites)"
+            )
 
     if len(result.review):
         print(f"\nFlagged for review ({result.review['asset_id'].nunique()} assets):")

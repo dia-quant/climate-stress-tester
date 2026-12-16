@@ -7,6 +7,7 @@ from pathlib import Path
 import pandas as pd
 
 from .damage import ASSET_TYPES
+from .hazards.heat import DEFAULT_INTENSITY, WORK_INTENSITIES
 from .regions import locate
 
 REQUIRED = ["asset_id", "lat", "lon", "value", "asset_type"]
@@ -22,6 +23,12 @@ OPTIONAL_DEFAULTS = {
     # Flood protection standard as a return period in years (e.g. 100). Blank
     # means no protection is assumed, which is conservative.
     "flood_protection_rp": None,
+    # Heat: work intensity of the workforce (low / medium / high / none).
+    # Blank -> a default by asset type.
+    "work_intensity": None,
+    # Optional annual costs, so heat impacts can be expressed in money.
+    "annual_labour_cost": None,
+    "annual_cooling_cost": None,
 }
 
 
@@ -50,7 +57,8 @@ def validate(df: pd.DataFrame, default_structure_share: float = 1.0) -> pd.DataF
         raise PortfolioError(f"Duplicate asset_id values: {dupes[:5]}")
     df["name"] = df["name"].fillna(df["asset_id"])
 
-    for col in ("lat", "lon", "value", "elevation_m", "flood_protection_rp", "structure_share"):
+    numeric = ("lat", "lon", "value", "elevation_m", "flood_protection_rp", "structure_share")
+    for col in (*numeric, "annual_labour_cost", "annual_cooling_cost"):
         df[col] = pd.to_numeric(df[col], errors="coerce")
     df["elevation_m"] = df["elevation_m"].fillna(0.0)
     df["structure_share"] = df["structure_share"].fillna(default_structure_share)
@@ -68,6 +76,13 @@ def validate(df: pd.DataFrame, default_structure_share: float = 1.0) -> pd.DataF
     unknown = sorted(set(df["asset_type"]) - set(ASSET_TYPES))
     if unknown:
         problems.append(f"unknown asset_type {unknown}; use one of {sorted(ASSET_TYPES)}")
+    intensity = df["work_intensity"].astype("string").str.strip().str.lower()
+    intensity = intensity.mask(intensity.isna() | (intensity == ""), df["asset_type"].map(DEFAULT_INTENSITY))
+    intensity = intensity.replace("none", pd.NA)
+    bad_intensity = sorted(set(intensity.dropna()) - set(WORK_INTENSITIES))
+    if bad_intensity:
+        problems.append(f"unknown work_intensity {bad_intensity}; use one of {list(WORK_INTENSITIES)} or none")
+    df["work_intensity"] = intensity.astype(object).where(intensity.notna(), None)
     if problems:
         raise PortfolioError("; ".join(problems))
 

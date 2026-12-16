@@ -22,10 +22,37 @@ def synthetic_fetcher(calls: list | None = None):
     gcm_factor = {"NorESM1-M": 0.8, "GFDL-ESM2M": 1.0, "HadGEM2-ES": 1.2, "IPSL-CM5A-LR": 1.4, "MIROC-ESM-CHEM": 1.6}
     rp = np.array(FLOOD_RETURN_PERIODS)
 
+    heat_gcms = [
+        "ACCESS-CM2",
+        "CMCC-ESM2",
+        "CNRM-CM6-1",
+        "MIROC6",
+        "MPI-ESM1-2-LR",
+        "NorESM2-MM",
+        "EC-Earth3",
+        "GFDL-ESM4",
+        "MRI-ESM2-0",
+        "TaiESM1",
+    ]
+
+    def heat(dataset: str, n: int) -> np.ndarray:
+        # Each model carries its own bias, identical in its historical and future runs,
+        # so model-consistent changes are exact: +2 pp work loss and +10% cooling per decade after 2020.
+        bias = next(i for i, g in enumerate(heat_gcms) if f"_{g}_" in dataset)
+        year = 2020 if "historical" in dataset else int(dataset.rsplit("_", 1)[1])
+        decades = (year - 2020) / 10
+        if "mean_work_loss" in dataset:
+            level = {"low": 0.05, "medium": 0.10, "high": 0.20}[dataset.split("mean_work_loss_")[1].split("_")[0]]
+            return np.full((n, 1), level + 0.01 * bias + 0.02 * decades)
+        cdd = (1000.0 + 100 * bias) * (1 + 0.1 * decades)
+        return np.tile([cdd, cdd / 2, cdd / 3], (n, 1))
+
     def fetch(dataset: str, lats: np.ndarray, lons: np.ndarray) -> np.ndarray:
         if calls is not None:
             calls.append((dataset, len(lats)))
         n = len(lats)
+        if dataset.startswith("chronic_heat"):
+            return heat(dataset, n)
         if "flopros" in dataset:
             return np.full((n, 2), np.nan)
         profile = np.zeros(N_RP)

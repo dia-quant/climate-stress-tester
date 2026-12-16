@@ -14,6 +14,7 @@ Reproduce:
 ```bash
 python scripts/build_india_power_portfolio.py   # downloads GPPD, writes data/portfolios/india_thermal_fleet.csv
 stresstest data/portfolios/india_thermal_fleet.csv --out india_results.csv
+streamlit run app/streamlit_app.py               # the fleet is the dashboard's default portfolio
 ```
 
 ## Portfolio and assumptions
@@ -26,7 +27,8 @@ stresstest data/portfolios/india_thermal_fleet.csv --out india_results.csv
 | Damage curve | JRC industrial buildings, Asia (no power-plant-specific curve is used) |
 | Damageable share | 100% of value (`structure_share` = 1) |
 | Flood defences | FLOPROS minimum, defence heights held fixed under future climate |
-| Hazards | Riverine and coastal flood only (no rainfall-driven flooding, cyclone wind or heat) |
+| Hazards | Riverine and coastal flood; heat (work hours lost, cooling demand). No rainfall-driven flooding, cyclone wind or water stress |
+| Heat | Medium work intensity (industrial default), 6 CMIP6 models, each compared with its own historical run |
 
 The capital costs are round-number assumptions for illustration. They set the weighting between
 fuels but do not change percentage results within a fuel type.
@@ -57,6 +59,22 @@ The "main driver" column below is the hazard that dominates each plant's 2080 EA
 - **The tail is much larger than the mean.** If each exposed plant were hit by its own 1-in-100 year
   flood, losses would sum to 5.1% of portfolio value in 2080. 21 plants have a non-zero 1-in-100
   year loss, and 18 of them would lose more than 10% of their value in that event.
+
+## Heat
+
+Heat does not damage plants the way floods do, but it raises operating costs across the whole
+fleet, whereas flood loss is concentrated in two dozen plants.
+
+| Scenario | Horizon | Change in work hours lost | Change in cooling demand |
+|---|---|---|---|
+| SSP2-4.5 | 2050 | +7.2 pp (5.2 to 10.0) | +13.7% (9.3 to 19.9) |
+| SSP5-8.5 | 2050 | +9.5 pp (6.9 to 11.7) | +20.8% (13.2 to 27.6) |
+| SSP5-8.5 | 2080 | n/a (data to 2050) | +44.6% (36.1 to 53.0) |
+
+Ranges are across climate models. Work hours lost is value-weighted over the fleet; cooling demand is the change in value-weighted degree days. Today the indicator puts work
+hours lost at about 29%. It assumes un-cooled conditions, so read it as a measure of outdoor and
+plant-floor exposure, not of control rooms. The bigger heat risk for a thermal plant, lower output
+and cooling-water limits in hot spells, is not modelled yet.
 
 ## Most exposed plants (SSP5-8.5, 2080)
 

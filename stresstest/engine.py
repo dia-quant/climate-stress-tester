@@ -24,6 +24,7 @@ from .damage import CurveVariant, get_curve
 from .eal import event_loss, expected_annual_loss
 from .hazards import flood_members, sample_members
 from .hazards.flood import FLOOD_HAZARDS, RETURN_PERIODS
+from .heat import HeatResult, run_heat
 from .protection import ProtectionMode, effective_protection, protection_table
 from .uncertainty import BANDS, KEYS, add_total, combine_sources, summarise
 
@@ -60,6 +61,7 @@ class StressTestResult:
     sources: pd.DataFrame  # portfolio uncertainty broken down by source
     review: pd.DataFrame  # assets flagged for manual review, with reasons
     warnings: list[str]
+    heat: HeatResult | None = None  # work hours lost and cooling demand
 
 
 def _portfolio_protection(portfolio: pd.DataFrame) -> pd.DataFrame:
@@ -178,6 +180,7 @@ def run(
     years: tuple[int, ...] = FUTURE_YEARS,
     protection: ProtectionMode = "flopros_min",
     dynamic_protection: bool = True,
+    include_heat: bool = True,
     progress: ProgressCallback | None = None,
 ) -> StressTestResult:
     """Run the flood stress test for a validated portfolio.
@@ -230,6 +233,7 @@ def run(
     _add_pct(totals, values.sum())
 
     depths = depths.merge(member_metrics[MEMBER_KEYS + ["protection_rp"]], on=MEMBER_KEYS)
+    heat = run_heat(portfolio, cache, scenarios, years, progress=progress) if include_heat else None
     return StressTestResult(
         portfolio,
         prot,
@@ -240,6 +244,7 @@ def run(
         _source_table(totals),
         review,
         nodata_warnings(depths, portfolio),
+        heat,
     )
 
 

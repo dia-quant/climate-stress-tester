@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from stresstest import PointCache, load  # noqa: E402
 from stresstest.config import DEFAULT_CACHE_PATH  # noqa: E402
 from stresstest.hazards import flood_members  # noqa: E402
+from stresstest.hazards.heat import heat_members  # noqa: E402
 from stresstest.protection import FLOPROS_DATASETS  # noqa: E402
 
 
@@ -29,9 +30,11 @@ def main() -> int:
     args = parser.parse_args()
 
     cache = PointCache(args.cache)
-    datasets = [m.dataset for m in flood_members()] + list(FLOPROS_DATASETS.values())
     for path in args.portfolios:
         portfolio = load(path)
+        intensities = set(portfolio["work_intensity"].dropna())
+        datasets = [m.dataset for m in [*flood_members(), *heat_members(intensities)]]
+        datasets += list(FLOPROS_DATASETS.values())
         start = time.time()
         fetched = cache.ensure(
             datasets,
