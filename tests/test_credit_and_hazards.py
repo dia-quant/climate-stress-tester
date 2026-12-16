@@ -155,3 +155,22 @@ def test_screening_levels(cache, plants):
     assert [level(v, edges) for v in (0.0, 0.1, 0.2, 0.4, 0.9, float("nan"))] == [0, 1, 2, 3, 4, 0]
     s = run(plants, cache, ["ssp585"], (2050,), include_heat=False).screening
     assert set(s["screen"]) == {"wildfire", "hail"} and set(s["period"]) == {"today", "2050"}
+
+
+def test_riverine_delta_starts_every_model_at_the_observed_baseline():
+    import pandas as pd
+
+    from stresstest.engine import MEMBER_KEYS, delta_correct_riverine
+
+    rows = [
+        ("A", "riverine_flood", "baseline", "baseline", "WATCH", [0.0, 0.5, 1.0]),
+        ("A", "riverine_flood", "ssp585", "2030", "M1", [0.0, 0.2, 0.4]),  # model drier than observed
+        ("A", "riverine_flood", "ssp585", "2050", "M1", [0.1, 0.3, 0.2]),
+        ("A", "coastal_flood", "ssp585", "2050", "p50", [0.0, 9.0, 9.0]),  # untouched
+    ]
+    depths = pd.DataFrame([[*r[:5], *r[5]] for r in rows], columns=[*MEMBER_KEYS, 10, 100, 1000])
+    out = delta_correct_riverine(depths, "2030").set_index(MEMBER_KEYS)
+    assert list(out.loc[("A", "riverine_flood", "ssp585", "2030", "M1")].round(6)) == [0.0, 0.5, 1.0]
+    # +0.1 / +0.1 / -0.2 change on top of the baseline, kept rising with return period.
+    assert list(out.loc[("A", "riverine_flood", "ssp585", "2050", "M1")].round(6)) == [0.1, 0.6, 0.8]
+    assert list(out.loc[("A", "coastal_flood", "ssp585", "2050", "p50")]) == [0.0, 9.0, 9.0]

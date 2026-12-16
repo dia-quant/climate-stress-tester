@@ -41,4 +41,4 @@ def test_explain_is_built_from_the_data(cache, portfolio):
     assert any("1-in-100 year flood reaches" in p for p in exp["points"])
     assert any("elevation_m" in a for a in exp["actions"])
     dry = quality.explain(result, "C", "ssp585", "2050")
-    assert dry["points"] == [] and "No flood loss" in dry["headline"]
+    assert dry["points"] == [] and "No flood or wind loss" in dry["headline"]

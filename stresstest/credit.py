@@ -4,12 +4,12 @@ For each asset, treated as the collateral and cash-flow source of one loan:
 
 1. **Annual climate cost.** Expected annual flood damage (net of any insurance)
    plus business interruption: expected downtime days x earnings lost per day
-   offline. The same for the 1-in-100 year flood year.
+   offline. The same for the 1-in-100 year event year.
 2. **Collateral haircut.** The annual climate cost capitalised over the asset's
    remaining life (an income-approach valuation): ``cost x annuity factor``.
 3. **LTV.** Loan / value, before and after the haircut.
 4. **DSCR.** (EBITDA - annual climate cost) / debt service, for an average year
-   and for the 1-in-100 year flood year (the stress that triggers defaults).
+   and for the 1-in-100 year event year (the stress that triggers defaults).
 5. **Grade and PD.** Average-year DSCR mapped to a grade on an *illustrative*
    master scale (``DSCR_SCALE``); replace it with your institution's own.
 6. **Expected loss.** PD x LGD x exposure, with LGD rising as the collateral
@@ -62,12 +62,14 @@ class CreditAssumptions:
     interest_rate: float = 0.085
     asset_life_years: float = 25  # horizon over which climate costs are capitalised
     discount_rate: float = 0.09
-    insured_share: float = 0.0  # share of flood damage covered by insurance
+    insured_share: float = 0.0  # share of physical damage (flood, wind) covered by insurance
     # Share of carbon cost recovered through tariffs (e.g. "change in law" clauses in regulated PPAs).
     # Results are highly sensitive to it.
     carbon_pass_through: float = 0.75
-    recovery_rate: float = 0.60  # share of adjusted collateral value realised in a default
-    lgd_floor: float = 0.10
+    # Share of the climate-adjusted collateral value realised in a distressed sale. With the floor, typical
+    # LGD lands near 20-25%, in line with published project-finance recovery studies.
+    recovery_rate: float = 0.45
+    lgd_floor: float = 0.15
     lgd_cap: float = 0.90
     # Power plants (assets with capacity_mw), by fuel; "default" for anything else
     tariff_per_mwh: float = 60.0  # in the portfolio currency
@@ -164,7 +166,7 @@ def credit_metrics(
     for col in ("downtime_days", "downtime_rp100"):
         if col not in m:
             m[col] = 0.0
-    # Chronic downtime (heat output loss, drought) adds to flood downtime in every year, flood year included.
+    # Chronic downtime (heat output loss, drought) adds to flood downtime in every year, event year included.
     m["flood_downtime_days"] = m["downtime_days"]
     m["chronic_days"] = 0.0
     if result.chronic is not None and not result.chronic.empty:
@@ -177,7 +179,11 @@ def credit_metrics(
     damage_net = 1 - m["insured_share"]
     m["bi_loss"] = m["downtime_days"] * m["lost_per_day"]
     m["climate_cost"] = m["eal"] * damage_net + m["bi_loss"]
-    m["event_cost"] = m["loss_rp100"] * damage_net + m["downtime_rp100"] * m["lost_per_day"]
+    # The 1-in-100 year event year: that event's damage and downtime. Where defences stop the event (or
+    # most loss sits in rarer events), it can be below the average year; a stress year never costs less.
+    m["event_cost"] = np.maximum(
+        m["loss_rp100"] * damage_net + m["downtime_rp100"] * m["lost_per_day"], m["climate_cost"]
+    )
 
     paths = carbon_paths or CARBON_PRICE_PATHS
     m["carbon_price"] = [

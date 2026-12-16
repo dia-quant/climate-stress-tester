@@ -27,7 +27,8 @@ streamlit run app/streamlit_app.py               # the fleet is the dashboard's 
 | Damage curve | JRC industrial buildings, Asia (no power-plant-specific curve is used) |
 | Damageable share | 100% of value (`structure_share` = 1) |
 | Flood defences | FLOPROS minimum, defence heights held fixed under future climate |
-| Hazards | Riverine and coastal flood; heat (work hours lost, cooling demand). No rainfall-driven flooding, cyclone wind or water stress |
+| Riverine baseline | Climate-model changes applied to today's observed-weather baseline (delta method, see the README) |
+| Hazards | Flood sections: riverine and coastal flood. Credit view adds cyclone wind and plant downtime from flood, hot air and drought. Heat: work hours lost, cooling demand. No rainfall-driven flooding |
 | Heat | Medium work intensity (industrial default), 6 CMIP6 models, each compared with its own historical run |
 
 The capital costs are round-number assumptions for illustration. They set the weighting between
@@ -40,25 +41,28 @@ Portfolio flood expected annual loss (EAL), % of total value:
 | Scenario | Horizon | EAL | Climate range | All-source range |
 |---|---|---|---|---|
 | Baseline | today | 0.10% | – | 0.05% – 0.12% |
-| SSP2-4.5 | 2050 | 0.12% | 0.07% – 0.29% | 0.04% – 0.30% |
-| SSP2-4.5 | 2080 | 0.21% | 0.13% – 0.50% | 0.07% – 0.50% |
-| SSP5-8.5 | 2050 | 0.13% | 0.07% – 0.27% | 0.04% – 0.28% |
-| SSP5-8.5 | 2080 | 0.25% | 0.13% – 0.69% | 0.07% – 0.70% |
+| SSP2-4.5 | 2030 | 0.11% | 0.11% – 0.12% | 0.05% – 0.14% |
+| SSP2-4.5 | 2050 | 0.15% | 0.11% – 0.20% | 0.06% – 0.21% |
+| SSP2-4.5 | 2080 | 0.23% | 0.16% – 0.38% | 0.09% – 0.41% |
+| SSP5-8.5 | 2050 | 0.17% | 0.10% – 0.25% | 0.06% – 0.27% |
+| SSP5-8.5 | 2080 | 0.28% | 0.16% – 0.58% | 0.09% – 0.60% |
 
-By 2080 under SSP5-8.5, expected annual flood loss on the fleet is about **USD 650 m a year**
+By 2080 under SSP5-8.5, expected annual flood loss on the fleet is about **USD 720 m a year**
 (central estimate), against about USD 270 m today.
 
 The "main driver" column below is the hazard that dominates each plant's 2080 EAL in the model output.
 
-- **Flood risk is concentrated.** Only 24 of 168 plants show any loss, and **10 plants carry 85% of
+- **Flood risk is concentrated.** Only 27 of 168 plants show any loss, and **10 plants carry 81% of
   the 2080 EAL**. For a lender this is a name-concentration question, not a portfolio-wide one.
 - **Coastal risk grows fastest.** Coastal flooding rises from 0.012% to 0.105% of value by 2080 (×9)
-  as sea levels rise, while riverine flooding rises from 0.093% to 0.143%.
-- **2030 sits below today.** This is the known baseline inconsistency (riverine baseline from
-  observed weather, projections from climate models), not a forecast of falling risk.
+  as sea levels rise, while riverine flooding rises from 0.093% to 0.172%.
+- **Risk rises steadily from today.** Riverine projections are bias-corrected against today's
+  observed-weather baseline. Compared raw, the climate models start out drier than observed here,
+  and riverine loss appeared to fall by 2030 (0.093% to 0.055–0.061%). That was model bias, not a
+  forecast of falling risk.
 - **The tail is much larger than the mean.** If each exposed plant were hit by its own 1-in-100 year
-  flood, losses would sum to 5.1% of portfolio value in 2080. 21 plants have a non-zero 1-in-100
-  year loss, and 18 of them would lose more than 10% of their value in that event.
+  flood, losses would sum to 7.0% of portfolio value in 2080. 23 plants have a non-zero 1-in-100
+  year loss, and 20 of them would lose more than 10% of their value in that event.
 
 ## Heat
 
@@ -74,37 +78,37 @@ fleet, whereas flood loss is concentrated in two dozen plants.
 Ranges are across climate models. Work hours lost is value-weighted over the fleet; cooling demand is the change in value-weighted degree days. Today the indicator puts work
 hours lost at about 29%. It assumes un-cooled conditions, so read it as a measure of outdoor and
 plant-floor exposure, not of control rooms. The bigger heat risk for a thermal plant, lower output
-and cooling-water limits in hot spells, is not modelled yet.
+and cooling-water limits in hot spells, enters the credit view below as downtime.
 
 ## Most exposed plants (SSP5-8.5, 2080)
 
 | Plant | Fuel | MW | EAL today | EAL 2080 | Climate range | Main driver |
 |---|---|---|---|---|---|---|
 | Budge Budge | Coal | 750 | 1.7% | 10.4% | 8.6 – 13.7% | Coastal (Hooghly estuary) |
-| Barh STPP II | Coal | 1,320 | 1.9% | 5.9% | 1.9 – 17.6% | Riverine (Ganges) |
-| Uran GT | Gas | 672 | 0.4% | 18.2% | 13.6 – 22.9% | Coastal (Navi Mumbai) |
-| Simhadri | Coal | 2,000 | 0.7% | 3.1% | 0.8 – 4.3% | Riverine (near Visakhapatnam) |
+| Barh STPP II | Coal | 1,320 | 1.9% | 6.2% | 1.9 – 16.3% | Riverine (Ganges) |
+| Uran GT | Gas | 672 | 0.4% | 18.0% | 13.6 – 22.9% | Coastal (Navi Mumbai) |
+| Simhadri | Coal | 2,000 | 0.7% | 2.8% | 0.9 – 4.2% | Riverine (near Visakhapatnam) |
 | Mundra UMPP | Coal | 4,000 | 0.0% | 0.9% | 0.8 – 1.2% | Coastal (Gulf of Kutch) |
-| Dahanu | Coal | 500 | 1.6% | 7.3% | 3.3 – 11.6% | Riverine (coastal Maharashtra site) |
-| Ukai | Coal | 1,110 | 1.8% | 3.3% | 1.0 – 7.0% | Riverine (Tapi) |
+| Dahanu | Coal | 500 | 1.6% | 6.2% | 2.7 – 9.2% | Riverine (coastal Maharashtra site) |
+| Ukai | Coal | 1,110 | 1.8% | 2.9% | 0.8 – 9.0% | Riverine (Tapi) |
 | Haldia | Coal | 600 | 1.7% | 4.4% | 3.6 – 5.8% | Coastal (Hooghly estuary) |
 
 Four plants (Uran, Budge Budge, Barh II, Dahanu) exceed the 5%-a-year review threshold and are
 flagged. They are the first candidates for a site visit or a high-resolution flood study. The wide
-climate range at Barh (1.9–17.6%) shows that the climate models disagree strongly about the Ganges.
+climate range at Barh (1.9–16.3%) shows that the climate models disagree strongly about the Ganges.
 
 ## What the five methodology fixes changed
 
 | Variant | EAL today | EAL SSP5-8.5 2080 |
 |---|---|---|
-| **Current method** (defence heights fixed) | 0.10% | **0.25%** |
-| Defence return periods fixed (previous method) | 0.10% | 0.11% |
-| FLOPROS maximum protection | 0.06% | 0.16% |
+| **Current method** (defence heights fixed) | 0.10% | **0.28%** |
+| Defence return periods fixed (previous method) | 0.10% | 0.14% |
+| FLOPROS maximum protection | 0.06% | 0.17% |
 | No flood defences | 0.83% | 1.50% |
 
 - **Defence heights fixed:** holding the defence return period constant, as the previous version
-  did, would have reported almost no climate change for this fleet (0.10% → 0.11%). The climate
-  signal is two to three times larger once defences are allowed to be overtopped more often as
+  did, would have reported little climate change for this fleet (0.10% → 0.14%). The climate
+  signal is about four times larger once defences are allowed to be overtopped more often as
   floods worsen.
 - **Defence data is the dominant assumption.** With no defences, losses are eight times higher, so
   site-level defence data is worth more than any other refinement.
@@ -118,24 +122,24 @@ plants are excluded from totals.
 
 | | Today | SSP5-8.5, 2050 | SSP5-8.5, 2080 |
 |---|---|---|---|
-| Expected annual loss, all hazards (% of value) | 0.20% | 0.26% | 0.38% |
+| Expected annual loss, all hazards (% of value) | 0.18% | 0.24% | 0.29% |
 | of which cyclone wind | 0.10% | 0.13% | 0.13% |
-| Physical climate cost a year (damage + downtime) | USD 556M | USD 649M | USD 928M |
-| Expected credit loss, physical only | 17 bps | 20 bps | 36 bps |
-| Loans with DSCR < 1.0× in a 1-in-100 year event year | 38 | 49 | 50 |
-| Expected credit loss, with NGFS-style Current Policies carbon cost | 17 bps | 63 bps | 130 bps |
+| Physical climate cost a year (damage + downtime) | USD 556M | USD 757M | USD 1,016M |
+| Expected credit loss, physical only | 39 bps | 52 bps | 72 bps |
+| Loans with DSCR < 1.0× in a 1-in-100 year event year (of 164) | 38 | 51 | 52 |
+| Expected credit loss, with NGFS-style Current Policies carbon cost | 39 bps | 170 bps | 262 bps |
 
 - **Wind is the largest single hazard for this fleet today**, driven by east-coast plants. It is
-  as large as river and coastal flooding combined.
-- **Physical risk alone doubles expected credit loss by 2080** under SSP5-8.5 (17 → 36 bps). Most
-  loans hold their grade, with a tail of downgrades: 7 BB loans fall to B by 2080, and 6 loans end
-  at CCC or CC.
+  larger than river and coastal flooding combined (0.10% against 0.08% of value).
+- **Physical risk alone nearly doubles expected credit loss by 2080** under SSP5-8.5 (39 → 72 bps).
+  Most loans hold their grade, with a tail of downgrades: 8 BB loans fall to B, 5 B loans fall to
+  CCC or CC, and 2 CCC loans fall to CC. 9 loans end at CCC or CC.
 - **Event-year coverage is the binding constraint.** About a quarter of loans would breach 1.0× DSCR
   in a 1-in-100 year event year even today, because the plants are assumed to sit at ground level
   behind the same default 50-year defences.
 - **Transition risk dwarfs physical risk for coal**, even at a low carbon price. A Current-Policies
   path (USD 5–15/t), with 75% of the cost passed through to tariffs, adds USD 2.5bn a year of
-  carbon cost by 2050 and lifts expected loss to 63 bps. The Credit tab's sensitivity map shows
+  carbon cost by 2050 and lifts expected loss to 170 bps. The Credit tab's sensitivity map shows
   outcomes hinge on pass-through: at 100% pass-through, transition adds nothing in this model;
   at 50% or less, steeper paths push most loans to the bottom grade. Utilisation decline is not
   modelled, so this understates risk where costs are passed through.

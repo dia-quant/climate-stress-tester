@@ -16,6 +16,7 @@ import pandas as pd
 
 from .engine import NODATA_THRESHOLD, REVIEW_CHRONIC_DAYS, REVIEW_EAL_PCT, TOTAL, StressTestResult
 from .hazards.flood import COASTAL, RETURN_PERIODS, RIVERINE
+from .hazards.wind import WIND, v_half_for
 from .screening import LEVELS
 
 SEVERITY = {"critical": 3, "warning": 2, "info": 1, "ok": 0}
@@ -176,8 +177,37 @@ def _depth_at(curve: np.ndarray, rp: float) -> float:
     return float(np.interp(np.log(rp), np.log(RETURN_PERIODS), np.clip(curve, 0, None)))
 
 
+def _explain_wind(
+    result: StressTestResult, asset_id: str, scenario: str, horizon: str, today: float, future: float
+) -> dict:
+    pf = result.portfolio.set_index("asset_id").loc[asset_id]
+    w = result.assets[(result.assets["asset_id"] == asset_id) & (result.assets["hazard"] == WIND)]
+    r100 = w[(w["metric"] == "loss_rp100") & (w["scenario"] == scenario) & (w["horizon"] == horizon)]
+    pct100 = float(r100["central_pct"].iloc[0]) if len(r100) else 0.0
+    _, basin = v_half_for(pf.get("country"))
+    basin_text = "the global calibration" if basin == "global" else f"the {basin} basin calibration"
+    points = [
+        f"Loss is driven by tropical cyclone wind: {today:.1f}% of value a year today, {future:.1f}% in this "
+        "scenario (all hazards).",
+        f"A 1-in-100 year storm would damage about {pct100:.0f}% of the asset's value in this scenario.",
+        f"Damage follows {basin_text} of Eberenz et al. (2021), fitted to aggregate economic losses (mostly "
+        "housing), so it likely overstates damage to an engineered plant.",
+        "There is no defence or design-wind-speed adjustment: the plant's actual wind rating is not used.",
+    ]
+    if horizon == "2080":
+        points.append("Cyclone projections run to 2050; 2080 is held at the 2050 level.")
+    return {
+        "headline": "Tropical cyclone wind drives this result.",
+        "points": points,
+        "actions": [
+            "Confirm the plant's design wind speed and structural standard.",
+            "Check property insurance cover for windstorm (insured_share).",
+        ],
+    }
+
+
 def explain(result: StressTestResult, asset_id: str, scenario: str, horizon: str) -> dict:
-    """Plain-English reasons behind an asset's flood result.
+    """Plain-English reasons behind an asset's flood or wind result.
 
     Returns ``headline`` (one sentence), ``points`` (short bullet strings) and
     ``actions`` (what data would firm the number up).
@@ -187,13 +217,15 @@ def explain(result: StressTestResult, asset_id: str, scenario: str, horizon: str
     sel = a[(a["scenario"] == scenario) & (a["horizon"] == horizon) & (a["hazard"] != TOTAL)]
     if sel.empty or sel["central"].sum() <= 0:
         return {
-            "headline": "No flood loss is expected here in this scenario.",
+            "headline": "No flood or wind loss is expected here in this scenario.",
             "points": [],
             "actions": [],
         }
     hazard = sel.sort_values("central", ascending=False)["hazard"].iloc[0]
     today = a[(a["scenario"] == "baseline") & (a["hazard"] == TOTAL)]["central_pct"].iloc[0]
     future = a[(a["scenario"] == scenario) & (a["horizon"] == horizon) & (a["hazard"] == TOTAL)]["central_pct"].iloc[0]
+    if hazard == WIND:
+        return _explain_wind(result, asset_id, scenario, horizon, today, future)
 
     d = result.depths[(result.depths["asset_id"] == asset_id) & (result.depths["hazard"] == hazard)]
     rp = list(RETURN_PERIODS)

@@ -129,6 +129,14 @@ with st.sidebar:
         csv_bytes = upload.getvalue()
     else:
         csv_bytes = PORTFOLIOS[choice].read_bytes()
+    try:
+        preview = validate(pd.read_csv(io.BytesIO(csv_bytes)))
+    except UnicodeDecodeError:
+        st.error("Portfolio problem: the file is not a UTF-8 text CSV. Re-save it as 'CSV UTF-8' and upload again.")
+        st.stop()
+    except (PortfolioError, ValueError) as err:  # pandas parse errors are ValueErrors
+        st.error(f"Portfolio problem: {err}")
+        st.stop()
 
     st.header("Assumptions")
     protection = st.selectbox(
@@ -154,7 +162,6 @@ with st.sidebar:
 
     st.header("Adaptation Measures")
     st.caption("Test protective investments. Headline figures show the change against no adaptation.")
-    preview = validate(pd.read_csv(io.BytesIO(csv_bytes)))
     override_on = st.checkbox("Upgrade Flood Defences Across the Portfolio")
     defence_override = (
         float(st.select_slider("Defence Standard (Return Period, Years)", [10, 25, 50, 100, 250, 500, 1000], value=100))
@@ -193,7 +200,7 @@ with st.sidebar:
             5.0,
             help="In the portfolio currency. Applies to assets with a capacity_mw column.",
         )
-        ca_insured = st.slider("Insured Share of Flood Damage (%)", 0, 100, 0, 5)
+        ca_insured = st.slider("Insured Share of Physical Damage (%)", 0, 100, 0, 5)
         ca_life = st.slider(
             "Remaining Asset Life (Years)",
             5,
@@ -249,7 +256,7 @@ scenario = f1.selectbox(
     format_func=lambda s: f"{charts.SCENARIO_NAMES[s]} ({SCENARIOS[s].warming_2100} by 2100)",
 )
 horizon = f2.selectbox("Horizon", HORIZONS[::-1])
-metric = f3.radio("Flood Metric", ["eal", "loss_rp100", "loss_rp250"], format_func=METRIC_TITLES.get, horizontal=True)
+metric = f3.radio("Loss Metric", ["eal", "loss_rp100", "loss_rp250"], format_func=METRIC_TITLES.get, horizontal=True)
 is_eal = metric == "eal"
 
 with masthead_slot.container():
@@ -264,6 +271,7 @@ st.markdown(
 totals = result.totals
 flood_totals = totals[(totals["hazard"] == TOTAL) & (totals["metric"] == metric)]
 sel_total = flood_totals[(flood_totals["scenario"] == scenario) & (flood_totals["horizon"] == horizon)].iloc[0]
+flagged_share = (sel_total["central_under_review"] / sel_total["central"]) if sel_total["central"] > 0 else 0.0
 base_total = flood_totals[flood_totals["scenario"] == "baseline"].iloc[0]
 
 assets = result.assets
@@ -324,7 +332,13 @@ with tab_dash:
                     fmt_money(sel_total.central, ""),
                     whatif_note or ("Per Year, Central Estimate" if is_eal else "Sum Over Assets: Upper Bound"),
                 ),
-                ("Share of value", "pct", f"{sel_total.central_pct:.2f}%", f"{change_pp:+.2f} pp vs. Today"),
+                (
+                    "Share of value",
+                    "pct",
+                    f"{sel_total.central_pct:.2f}%",
+                    f"{change_pp:+.2f} pp vs. Today"
+                    + (f" · {flagged_share:.0%} From Flagged Assets" if flagged_share >= 0.005 else ""),
+                ),
                 (
                     "Range, all sources",
                     "range",
@@ -547,7 +561,8 @@ with tab_credit:
             (
                 "1-in-100 Year Breaches",
                 f"{int(c_fut['event_breaches'])}",
-                f"Today {int(c_now['event_breaches'])} · DSCR below 1.0×",
+                f"Today {int(c_now['event_breaches'])} · DSCR below 1.0×"
+                + (" · no insurance assumed" if ca_insured == 0 else f" · {ca_insured}% insured"),
                 c_fut["event_breaches"] > c_now["event_breaches"],
             ),
             (
@@ -597,6 +612,13 @@ with tab_credit:
 
     with st.container(border=True, key="panel-transition-sensitivity"):
         theme.panel_header("Transition Sensitivity", f"Expected Credit Loss, bps · {scen_word} Physical")
+        if unit != "USD":
+            st.markdown(
+                f'<div class="note flagged-text" style="margin-bottom:8px">Carbon prices are in USD per tonne; this '
+                f"portfolio is in {theme.esc(unit)}. Convert or replace the price paths before reading transition "
+                "figures.</div>",
+                unsafe_allow_html=True,
+            )
         pass_levels = (0, 50, 75, 100)
         sens = []
         for t_key in TRANSITION_NAMES:
@@ -826,9 +848,30 @@ with tab_detail:
             .sort_values("central", ascending=False)["hazard"]
             .iloc[0]
         )
-        design = prot_now.at[(asset_id, dominant), "protection_rp"]
-        eff = d_sel.loc[d_sel["hazard"] == dominant, "protection_rp"].median()
-        defence_value = "None" if np.isnan(design) else f"1-in-{design:,.0f} → {eff:,.0f}"
+        if dominant == WIND:
+            # Wind has no defence model: show the 1-in-100 storm instead.
+            w100 = assets[
+                (assets["asset_id"] == asset_id)
+                & (assets["hazard"] == WIND)
+                & (assets["metric"] == "loss_rp100")
+                & (assets["scenario"] == scenario)
+                & (assets["horizon"] == horizon)
+            ]["central_pct"]
+            defence_tile = (
+                "1-in-100 Year Storm",
+                f"{(w100.iloc[0] if len(w100) else 0):.0f}% damage",
+                "Cyclone wind: share of value, no defence model",
+                False,
+            )
+        else:
+            design = prot_now.at[(asset_id, dominant), "protection_rp"]
+            eff = d_sel.loc[d_sel["hazard"] == dominant, "protection_rp"].median()
+            defence_tile = (
+                "Defences Hold To (Years)",
+                "None" if np.isnan(design) else f"1-in-{design:,.0f} → {eff:,.0f}",
+                f"{HAZARD_NAMES[dominant]}: design → {horizon} (model median)",
+                False,
+            )
         theme.tiles(
             [
                 ("Annual Loss Today", f"{asset_pct('baseline', 'baseline', 'eal'):.2f}%", "% of value per year", False),
@@ -839,17 +882,12 @@ with tab_detail:
                     asset_pct(scenario, horizon, "eal") > 5,
                 ),
                 (
-                    "1-in-100 Year Flood Loss",
+                    "1-in-100 Year Loss",
                     f"{asset_pct(scenario, horizon, 'loss_rp100'):.1f}%",
                     f"% of value, {charts.SCENARIO_NAMES[scenario]} {horizon}",
                     False,
                 ),
-                (
-                    "Defences Hold To (Years)",
-                    defence_value,
-                    f"{HAZARD_NAMES[dominant]}: design → {horizon} (model median)",
-                    False,
-                ),
+                defence_tile,
             ]
         )
         title = "Why This Asset Is Flagged" if is_flagged else exp["headline"]

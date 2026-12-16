@@ -51,13 +51,13 @@ $ stresstest data/portfolios/india_thermal_power_fleet.csv --year 2080 --transit
 
 Portfolio damage, flood + cyclone wind, % of total value (EAL = expected annual loss)
 scenario  horizon   EAL climate range all-source range 1-in-100 (sum) EAL under review
-baseline baseline 0.20% 0.20% - 0.20%    0.15% - 0.22%          7.65%            0.02%
-  ssp585     2080 0.38% 0.26% - 0.82%    0.20% - 0.83%          8.79%            0.12%
+baseline baseline 0.20% 0.20% - 0.20%    0.12% - 0.22%          7.63%            0.02%
+  ssp585     2080 0.41% 0.30% - 0.71%    0.18% - 0.72%         10.56%            0.12%
   ...
 Credit (illustrative loan terms; transition: NGFS-Style Current Policies; flagged assets excluded)
 scenario  horizon expected credit loss physical cost / yr carbon cost / yr  1-in-100 DSCR < 1.0x  LTV > 80%
-baseline baseline             17.1 bps        556,304,917                0                    38          1
-  ssp585     2080            130.1 bps        927,647,974    3,813,064,394                    52         18
+baseline baseline             38.8 bps        556,304,917                0                    38          1
+  ssp585     2080            261.5 bps      1,015,978,929    3,813,064,394                    54         20
 ```
 
 ## Quick start
@@ -142,9 +142,16 @@ asset (lat, lon) ──► hazard: flood depth at 9 return periods (2 to 1000 y)
    2080. The design height is read from:
    - **Coastal:** the historical baseline, which comes from the same model chain as the
      projections.
-   - **Riverine:** each climate model's own 2030 run. The riverine baseline is built from observed
-     weather while projections come from climate models, so comparing the two would count model
-     bias as climate change. This ignores any change before 2030, so it understates risk slightly.
+   - **Riverine:** today's observed-weather baseline, after the bias correction below.
+
+   **Riverine bias correction.** Aqueduct's riverine baseline is driven by observed weather (WATCH,
+   1980), while its projections come from five climate models that have no historical run of
+   their own. Compared raw, the models' bias looks like climate change: at many sites they start
+   out drier than observed, and risk appears to fall by 2030. We use the change-factor (delta)
+   method instead. Each future depth is today's depth plus that model's own change in depth since
+   its 2030 run, for every return period. So every model starts from today's baseline in 2030 and
+   adds only its own projected change after that. Change between 1980 and 2030 cannot be separated
+   from model bias in this data and is taken as zero, which understates near-term risk slightly.
    ![Budge Budge: today's 50-year flood depth is reached by about the 1-in-9 year flood by 2080](docs/img/depth_curve.png)
 
 4. **Metrics** ([`eal.py`](stresstest/eal.py)):
@@ -155,7 +162,8 @@ asset (lat, lon) ──► hazard: flood depth at 9 return periods (2 to 1000 y)
      flood in the same year. A true portfolio PML needs a spatially correlated event set.
 5. **Uncertainty** ([`uncertainty.py`](stresstest/uncertainty.py)):
    - **Climate:** the spread across climate models (10th–90th percentile of 5 riverine GCMs) and
-     sea-level percentiles (coastal).
+     sea-level percentiles (coastal). Because of the bias correction, the riverine spread starts at
+     zero in 2030 and widens after it.
    - **Vulnerability:** JRC curves at mean ± 1 standard deviation.
    - **Protection:** FLOPROS maximum vs minimum.
    - **Combined:** each source's deviation from the central estimate, added in quadrature as if
@@ -234,11 +242,17 @@ This is a **screening tool**, not an engineering or underwriting model.
   often the main flood risk. Landslide and subsidence data are Europe-only and not used.
 - **Credit inputs are assumptions.** Loan terms, tariffs, margins, the master scale and the carbon
   price paths are illustrative defaults. Replace them with real loan data, an institution's master
-  scale and NGFS Scenario Explorer values before using any credit figure.
+  scale and NGFS Scenario Explorer values before using any credit figure. Insurance defaults to
+  none, so event-year covenant breaches are a gross, before-insurance view.
+- **Cyclone damage curves** come from building losses and probably overstate damage to engineered
+  plants. The range uses the paper's alternative calibration, which is usually milder.
 - **Transition volume risk** (falling utilisation, early retirement) is not modelled, so transition
   results understate risk where carbon costs are passed through.
-- **Baseline vs. models.** Riverine EAL still compares observed-weather baseline levels with
-  climate-model projections, which is why some 2030 results sit below the baseline.
+- **Model disagreement.** The five riverine climate models disagree on direction at some sites,
+  so the median can fall between horizons or sit lower under SSP5-8.5 than SSP2-4.5 for one asset.
+  That reflects the source data, not an error; the climate band shows the disagreement.
+- **Mixed hazard eras.** Floods use CMIP5 (RCPs), heat and drought CMIP6, wind IRIS (to 2050,
+  held flat after). Scenario labels pair them by nearest pathway.
 - **Single-asset view.** Supply chains, grid outages and correlated defaults are out of scope.
 - **No backtest** against observed losses yet.
 
@@ -283,8 +297,7 @@ tests/                  offline tests against a synthetic hazard store
 - [x] **M3:** credit translation (collateral haircut, LTV, DSCR, rating migration, expected loss),
       business interruption for power plants (flood, heat, drought), cyclone wind, wildfire and hail
       screening, transition risk with NGFS-style carbon prices and NGFS scenario mapping
-- [ ] **Later:** official NGFS carbon price paths, transition volume risk, pluvial flood, flood
-      baseline bias correction, nearest-land snapping for shoreline assets, backtesting
+- [ ] **Later:** official NGFS carbon price paths, transition volume risk, pluvial flood, nearest-land snapping for shoreline assets, backtesting
 
 ## Data sources and credits
 

@@ -24,7 +24,7 @@ from .damage import CurveVariant, get_curve
 from .downtime import MAX_DAYS, downtime_days
 from .eal import event_loss, expected_annual_loss
 from .hazards import flood_members, sample_members
-from .hazards.flood import FLOOD_HAZARDS, RETURN_PERIODS
+from .hazards.flood import FLOOD_HAZARDS, RETURN_PERIODS, RIVERINE
 from .hazards.wind import RETURN_PERIODS as WIND_RETURN_PERIODS
 from .hazards.wind import WIND, damage_fraction, speeds_for_horizon, v_half_for, wind_members
 from .heat import HeatResult, run_heat
@@ -205,6 +205,7 @@ def wind_metrics(
     scenarios: list[str] | None,
     years: tuple[int, ...],
     progress: ProgressCallback | None = None,
+    variant: str = "mean",
 ) -> pd.DataFrame:
     """Tropical cyclone wind loss metrics per asset, scenario and horizon (see ``hazards.wind``)."""
     ids = [sid for sid in (scenarios or list(SCENARIOS)) if sid != "baseline"]
@@ -240,7 +241,7 @@ def wind_metrics(
             if (asset_id, "baseline") in speeds.index
             else no_wind
         )
-        v_half, _ = v_half_for(attrs.at[asset_id, "country"])
+        v_half, _ = v_half_for(attrs.at[asset_id, "country"], variant)
         damageable = float(attrs.at[asset_id, "value"] * attrs.at[asset_id, "structure_share"])
         add(asset_id, "baseline", "baseline", np.nan_to_num(base), v_half, damageable)
         for sid in ids:
@@ -273,6 +274,38 @@ def chronic_review(chronic: pd.DataFrame | None, portfolio: pd.DataFrame) -> pd.
     )
 
 
+def delta_correct_riverine(depths: pd.DataFrame, first_horizon: str) -> pd.DataFrame:
+    """Put riverine futures on the same footing as today's observed-weather baseline.
+
+    Aqueduct's riverine baseline is driven by observed weather (WATCH, 1980) but
+    its futures come from five climate models with no historical run of their
+    own, so "today versus 2030" mixes model bias with climate change: at many
+    sites the models start out drier or wetter than the observed baseline, and
+    the raw numbers show risk falling sharply by 2030. The standard fix is the
+    change-factor (delta) method: future depth = baseline depth + the model's own
+    change in depth since its first horizon, for each return period, floored at
+    zero and kept rising with return period. Every model therefore starts from
+    today's baseline in 2030; changes from 1980 to 2030 cannot be separated from
+    model bias with this data and are taken as zero.
+    """
+    rp_cols = [c for c in depths.columns if c not in MEMBER_KEYS]
+    riv = depths["hazard"] == RIVERINE
+    base = depths[riv & (depths["scenario"] == "baseline")].set_index("asset_id")[rp_cols]
+    future = depths[riv & (depths["scenario"] != "baseline")]
+    if base.empty or future.empty:
+        return depths
+    first = future[future["horizon"] == first_horizon].set_index(["asset_id", "scenario", "member"])[rp_cols]
+    keys = pd.MultiIndex.from_frame(future[["asset_id", "scenario", "member"]])
+    anchor = first.reindex(keys).to_numpy()
+    observed = base.reindex(future["asset_id"]).to_numpy()
+    raw = future[rp_cols].to_numpy()
+    corrected = np.maximum.accumulate(np.clip(observed + raw - anchor, 0.0, None), axis=1)
+    usable = ~(np.isnan(anchor).any(axis=1) | np.isnan(observed).any(axis=1))
+    out = depths.copy()
+    out.loc[future.index[usable], rp_cols] = corrected[usable]
+    return out
+
+
 def run(
     portfolio: pd.DataFrame,
     cache: PointCache,
@@ -284,12 +317,15 @@ def run(
     include_chronic: bool = True,
     include_wind: bool = True,
     include_screening: bool = True,
+    riverine_delta: bool = True,
     progress: ProgressCallback | None = None,
 ) -> StressTestResult:
     """Run the flood stress test for a validated portfolio.
 
     The earliest horizon (2030) is always computed: riverine defences are
-    anchored to it (see ``protection.PROTECTION_ANCHOR``).
+    anchored to it (see ``protection.PROTECTION_ANCHOR``), and with
+    ``riverine_delta`` riverine depths are measured as each model's change from it
+    (see ``delta_correct_riverine``).
     """
     years = tuple(sorted({*years, min(FUTURE_YEARS)}))
     members = flood_members(scenarios, years)
@@ -297,13 +333,21 @@ def run(
     depths = samples.pivot_table(index=MEMBER_KEYS, columns="idx", values="value", aggfunc="first")
     depths.columns = [RETURN_PERIODS[int(i)] for i in depths.columns]
     depths = depths.reset_index()
+    if riverine_delta:
+        depths = delta_correct_riverine(depths, f"{min(years)}")
 
     prot = protection_table(cache, portfolio, protection)
-    wind = wind_metrics(cache, portfolio, scenarios, years, progress) if include_wind else None
+    wind = (
+        {v: wind_metrics(cache, portfolio, scenarios, years, progress, v) for v in ("mean", "low", "high")}
+        if include_wind
+        else None
+    )
 
     def metrics(prot_table: pd.DataFrame, variant: CurveVariant = "mean") -> pd.DataFrame:
         flood = flood_metrics(depths, portfolio, prot_table, variant, dynamic_protection)
-        return flood if wind is None or wind.empty else pd.concat([flood, wind], ignore_index=True)
+        if wind is None or wind[variant].empty:
+            return flood
+        return pd.concat([flood, wind[variant]], ignore_index=True)
 
     # Central assumptions, climate band from the ensemble.
     member_metrics = metrics(prot)
@@ -321,6 +365,7 @@ def run(
         prot_high = protection_table(cache, portfolio, "flopros_min")
     assets["prot_low"] = _central_only(metrics(prot_low)).reindex(idx).to_numpy()
     assets["prot_high"] = _central_only(metrics(prot_high)).reindex(idx).to_numpy()
+    _cap_totals(assets, portfolio)
     _add_combined(assets)
 
     values = portfolio.set_index("asset_id")["value"]
@@ -355,6 +400,30 @@ def run(
         chronic,
         screening(cache, portfolio, progress=progress) if include_screening else None,
     )
+
+
+MONEY_METRICS = ("eal", "loss_rp100", "loss_rp250")
+DOWNTIME_METRICS = ("downtime_days", "downtime_rp100")
+
+
+def _cap_totals(assets: pd.DataFrame, portfolio: pd.DataFrame) -> None:
+    """Keep all-hazard totals physically possible.
+
+    Summing each hazard's 1-in-100 year loss treats the events as striking in the same year, which can
+    add up to more than the asset. An asset cannot lose more than its damageable value, nor be offline
+    more than 365 days a year.
+    """
+    attrs = portfolio.set_index("asset_id")
+    damageable = (attrs["value"] * attrs["structure_share"]).astype(float)
+    band_cols = [
+        c for c in ("low", "central", "high", "vuln_low", "vuln_high", "prot_low", "prot_high") if c in assets.columns
+    ]
+    is_total = assets["hazard"] == TOTAL
+    money = is_total & assets["metric"].isin(MONEY_METRICS)
+    cap = assets.loc[money, "asset_id"].map(damageable).to_numpy()[:, None]
+    assets.loc[money, band_cols] = np.minimum(assets.loc[money, band_cols].to_numpy(dtype=float), cap)
+    days = is_total & assets["metric"].isin(DOWNTIME_METRICS)
+    assets.loc[days, band_cols] = assets.loc[days, band_cols].clip(upper=365.0)
 
 
 def _add_combined(df: pd.DataFrame) -> None:

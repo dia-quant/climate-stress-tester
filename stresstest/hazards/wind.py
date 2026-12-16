@@ -9,8 +9,9 @@
   cyclone impact functions*, NHESS 21: damage = v^3 / (1 + v^3) with
   v = max(V - 25.7, 0) / (V_half - 25.7). V_half is calibrated per ocean basin
   (RMSF calibration, Table A2); outside the nine basins the global calibration
-  is used. The functions were calibrated on aggregate economic losses, so they
-  describe a typical mix of assets rather than any one structure.
+  is used. The paper's second calibration (TDR) sets the vulnerability band.
+  The functions were calibrated on aggregate economic losses, dominated by
+  housing, so they likely overstate damage to engineered plants.
 """
 
 from __future__ import annotations
@@ -81,17 +82,33 @@ GLOBAL_ROW = "Global calibration"
 
 
 @lru_cache(maxsize=1)
-def _v_half() -> dict[str, float]:
+def _v_half() -> dict[str, tuple[float, float]]:
+    """(RMSF calibration, TDR calibration) half-damage speeds per basin (Table A2, columns b and c)."""
     table = pd.read_csv(REFERENCE_DIR / "eberenz_tc_impact_functions.csv").set_index("region")
-    return {region: float(table.at[region, "vhalf_b"]) for region in [*BASINS, GLOBAL_ROW]}
+    return {
+        region: (float(table.at[region, "vhalf_b"]), float(table.at[region, "vhalf_c"]))
+        for region in [*BASINS, GLOBAL_ROW]
+    }
 
 
-def v_half_for(country: str | None) -> tuple[float, str]:
-    """Half-damage wind speed (m/s) and the basin it comes from."""
+def v_half_for(country: str | None, variant: str = "mean") -> tuple[float, str]:
+    """Half-damage wind speed (m/s) and the basin it comes from.
+
+    ``mean``: the RMSF calibration. ``low`` / ``high`` (less / more damage): the slower or faster of the
+    paper's two calibrations (RMSF and TDR), which gives the vulnerability band a published spread.
+    """
     for basin, countries in BASINS.items():
         if country in countries:
-            return _v_half()[basin], basin
-    return _v_half()[GLOBAL_ROW], "global"
+            key = basin
+            break
+    else:
+        key, basin = GLOBAL_ROW, "global"
+    rmsf, tdr = _v_half()[key]
+    if variant == "low":
+        return max(rmsf, tdr), basin
+    if variant == "high":
+        return min(rmsf, tdr), basin
+    return rmsf, basin
 
 
 def damage_fraction(speed: np.ndarray, v_half: float) -> np.ndarray:
