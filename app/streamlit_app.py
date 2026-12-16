@@ -40,13 +40,14 @@ def _reload_engine_if_changed() -> None:
         return
     for name in [m for m in sys.modules if m == "stresstest" or m.startswith("stresstest.")]:
         del sys.modules[name]
-    if getattr(sys, "_stresstest_source_hash", None) is not None:
-        st.cache_data.clear()
-        st.cache_resource.clear()
+    # Results cached by an older engine (or by a process that predates this check) are dropped too.
+    st.cache_data.clear()
+    st.cache_resource.clear()
     sys._stresstest_source_hash = current
 
 
 _reload_engine_if_changed()
+ENGINE_VERSION = sys._stresstest_source_hash
 
 from stresstest import PointCache, PortfolioError, quality, run, validate  # noqa: E402
 from stresstest.config import DATA_DIR, DEFAULT_CACHE_PATH, FUTURE_YEARS, SCENARIOS  # noqa: E402
@@ -105,7 +106,9 @@ def compute(
     defence_override: float | None,
     raise_ids: tuple[str, ...],
     raise_m: float,
+    engine_version: str = "",
 ):
+    """Run the stress test; ``engine_version`` (the engine's source hash) keys the cache to the code."""
     portfolio = validate(pd.read_csv(io.BytesIO(csv_bytes)), default_structure_share=structure_share)
     if defence_override:
         portfolio["flood_protection_rp"] = defence_override
@@ -267,9 +270,15 @@ with st.sidebar:
 
 try:
     with st.spinner("Running the stress test…"):
-        result = compute(csv_bytes, protection, dynamic, structure_share, defence_override, raise_ids, raise_m)
+        result = compute(
+            csv_bytes, protection, dynamic, structure_share, defence_override, raise_ids, raise_m, ENGINE_VERSION
+        )
         whatif_active = bool(defence_override or (raise_ids and raise_m))
-        reference = compute(csv_bytes, protection, dynamic, structure_share, None, (), 0.0) if whatif_active else None
+        reference = (
+            compute(csv_bytes, protection, dynamic, structure_share, None, (), 0.0, ENGINE_VERSION)
+            if whatif_active
+            else None
+        )
 except PortfolioError as err:
     st.error(f"Portfolio problem: {err}")
     st.stop()
