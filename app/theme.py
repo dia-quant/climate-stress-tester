@@ -46,9 +46,11 @@ div[class*="st-key-panel"] {{
 .panel-h {{
   font-weight: 600; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase;
   color: var(--ink); padding-bottom: 10px; margin-bottom: 14px; border-bottom: 1px solid var(--rule);
-  display: flex; justify-content: space-between; align-items: baseline;
+  display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 4px 20px;
 }}
-.panel-h .aside {{ font-weight: 500; color: var(--ink2); letter-spacing: .08em; }}
+.panel-h > span:first-child {{ white-space: nowrap; }}
+/* Side note: right-aligned; drops to its own line rather than crowding the title */
+.panel-h .aside {{ font-weight: 500; color: var(--ink2); letter-spacing: .08em; margin-left: auto; text-align: right; }}
 /* Masthead */
 .masthead {{
   display: flex; justify-content: space-between; align-items: center;
@@ -96,6 +98,12 @@ table.ledger {{ width: 100%; border-collapse: collapse; font-size: 12.5px; borde
 .segbar div {{ height: 100%; }}
 .segbar div:first-child {{ border-radius: 4px 0 0 4px; }}
 .segbar div:last-child {{ border-radius: 0 4px 4px 0; }}
+/* Web map: sea colour behind the canvas, square corners */
+[data-testid="stDeckGlJsonChart"] {{ background: #d4e3d7; border-radius: 0; }}
+/* Asset ledgers: long names cut with an ellipsis (full name on hover) so row height stays fixed */
+.ledger td.num {{ white-space: nowrap; }}
+.ledger.tight td:first-child {{ width: 100%; max-width: 0; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; }}
 .note {{ font-size: 12px; color: var(--ink2); line-height: 1.5; padding-bottom: 6px; }}
 .subhead {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 13px;
   color: var(--ink); margin: 2px 0 8px 0; }}
@@ -226,6 +234,7 @@ def ledger(
     numeric: set[int],
     raw_html: set[int] | None = None,
     flagged_rows: set[int] | None = None,
+    tight: bool = False,
 ) -> None:
     """A ruled table. Cells in ``raw_html`` columns are trusted HTML built by the app; the rest are escaped.
 
@@ -243,8 +252,9 @@ def ledger(
         + "</tr>"
         for n, row in enumerate(rows)
     )
+    cls = "ledger tight" if tight else "ledger"
     st.markdown(
-        f'<table class="ledger"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>', unsafe_allow_html=True
+        f'<table class="{cls}"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>', unsafe_allow_html=True
     )
 
 

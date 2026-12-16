@@ -39,8 +39,6 @@ PORTFOLIOS = {
 HORIZONS = [str(y) for y in FUTURE_YEARS]
 WORK_LOSS_LAST = str(max(WORK_LOSS_YEARS))
 PLOTLY_CONFIG = {"displayModeBar": False}
-# World outlines served from app/static (Streamlit static serving), not from cdn.plot.ly.
-MAP_CONFIG = {**PLOTLY_CONFIG, "topojsonURL": "app/static/topojson/"}
 HAZARD_NAMES = {RIVERINE: "Riverine Flood", COASTAL: "Coastal Flood", TOTAL: "Flood (Total)"}
 UPLOAD = "Upload Your Own (CSV)"
 # Display labels: standalone phrases in Title Case
@@ -309,14 +307,13 @@ with tabs[0]:
                 unsafe_allow_html=True,
             )
 
-    row2_left, row2_right = st.columns([8, 4], gap="small")
+    row2_left, row2_right = st.columns([7, 5], gap="small")
     with row2_left, st.container(border=True, key="panel-map"):
         theme.panel_header("Asset Locations", f"Shade: {metric_word}")
         m = sel_assets.merge(portfolio[["asset_id", "lat", "lon", "value"]], on="asset_id")
-        # Height and shape chosen so the map fills the panel beside the 14-row ledger.
-        st.plotly_chart(
-            charts.asset_map(m, metric_word.lower(), height=540, aspect=1.2), width="stretch", config=MAP_CONFIG
-        )
+        # A web map: it fills the panel at any screen size. Height matches the 14-row ledger beside it.
+        # Zoom is chosen for a narrow panel, so every asset stays in view on smaller screens.
+        st.pydeck_chart(charts.asset_map(m, metric_word.lower(), width=330), height=540)
         st.markdown(charts.map_legend_html(metric_word), unsafe_allow_html=True)
     with row2_right, st.container(border=True, key="panel-ledger"):
         theme.panel_header("Most Exposed Assets")
@@ -326,7 +323,7 @@ with tabs[0]:
         loss_total = top["central"].sum()
         rows = [
             [
-                theme.esc(r.name),
+                f'<span title="{theme.esc(r.name)}">{theme.esc(r.name)}</span>',
                 f"{r.central_pct:.2f}%",
                 f"{(r.central / loss_total * 100) if loss_total else 0:.1f}%",
             ]
@@ -346,6 +343,7 @@ with tabs[0]:
             numeric={1, 2},
             raw_html={0},
             flagged_rows={i for i, r in enumerate(shown.itertuples()) if r.flagged},
+            tight=True,
         )
         st.markdown('<div class="note" style="margin-top:6px">Red: flagged for review.</div>', unsafe_allow_html=True)
 
@@ -379,27 +377,42 @@ with tabs[0]:
     with row3_right, st.container(border=True, key="panel-heat"):
         theme.panel_header("Heat", "Operating Cost Pressure")
         if result.heat is not None and len(result.heat.totals):
-            ht = result.heat.totals.set_index(["scenario", "horizon", "metric"])
+            ht_all = result.heat.totals
+            ht = ht_all.set_index(["scenario", "horizon", "metric"])
 
-            def heat_value(metric_name: str, fmt: str, h: str = horizon) -> tuple[str, str | None]:
+            def heat_value(metric_name: str, fmt: str, h: str) -> tuple[str, str]:
                 key = (scenario, h, metric_name)
                 if key not in ht.index:
-                    return "n/a", "Data Runs to 2050" if metric_name.startswith("work") else None
+                    return "n/a", "No data for this horizon"
                 r = ht.loc[key]
-                return fmt.format(r.central), f"Model Range: {fmt.format(r.low)} to {fmt.format(r.high)}"
+                return fmt.format(r.central), f"Models {fmt.format(r.low)} to {fmt.format(r.high)}"
 
             wl_h = horizon if (scenario, horizon, "work_loss_change_pp") in ht.index else WORK_LOSS_LAST
             wl, wl_note = heat_value("work_loss_change_pp", "{:+.1f} pp", wl_h)
-            cdd, cdd_note = heat_value("cdd_change_pct", "{:+.0f}%")
-            theme.kpi_rows(
+            cdd, cdd_note = heat_value("cdd_change_pct", "{:+.0f}%", horizon)
+            theme.tiles(
                 [
-                    (f"Work Hours Lost, Change ({wl_h})", "heat", wl, wl_note),
-                    (f"Cooling Demand, Change ({horizon})", "heat", cdd, cdd_note),
+                    ("Work Hours Lost", wl, f"Change to {wl_h} · {wl_note}", False),
+                    ("Cooling Demand", cdd, f"Change to {horizon} · {cdd_note}", False),
                 ]
             )
+            # Cooling demand runs to the last horizon, so it carries the trend chart.
+            t = ht_all[ht_all["metric"] == "cdd_change_pct"].rename(
+                columns={"central": "central_pct", "low": "low_pct", "high": "high_pct"}
+            )
+            t = t.assign(combined_low_pct=t["low_pct"], combined_high_pct=t["high_pct"])
+            base_row = pd.DataFrame(
+                [
+                    dict.fromkeys(["central_pct", "low_pct", "high_pct", "combined_low_pct", "combined_high_pct"], 0.0)
+                    | {"scenario": "baseline", "horizon": "baseline"}
+                ]
+            )
+            fig = charts.trajectory(pd.concat([base_row, t], ignore_index=True), band="climate", unit="%", height=250)
+            fig.update_yaxes(title_text="Cooling Demand Change (%)")
+            st.plotly_chart(fig, width="stretch", config=PLOTLY_CONFIG)
             st.markdown(
-                '<div class="note">Change from each climate model\'s own historical run, value-weighted. Work '
-                "hours assume un-cooled conditions. Details in the Heat tab.</div>",
+                '<div class="note">Changes are measured against each climate model\'s own historical run and '
+                "value-weighted. Work hours assume un-cooled conditions. Details in the Heat tab.</div>",
                 unsafe_allow_html=True,
             )
         else:
@@ -410,7 +423,7 @@ with tabs[0]:
 with tabs[1]:
     c1, c2 = st.columns([1, 1])
     with c1, st.container(border=True, key="panel-conc"):
-        theme.panel_header("Concentration", f"{metric_word}, {unit} millions")
+        theme.panel_header("Concentration", f"{unit} Millions")
         st.plotly_chart(
             charts.concentration(sel_assets, money_unit=unit, metric_title=metric_word),
             width="stretch",
@@ -655,7 +668,7 @@ with tabs[2]:
                             False,
                         ),
                         (
-                            "Change by 2050",
+                            f"Change by {WORK_LOSS_LAST}",
                             hv(scenario, WORK_LOSS_LAST, "work_loss_change_pp", "{:+.1f} pp"),
                             "Model median",
                             False,
@@ -673,62 +686,120 @@ with tabs[2]:
 
 with tabs[3]:
     if result.heat is None or result.heat.totals.empty:
-        st.info("No heat results.")
+        st.markdown('<div class="note">No heat results for this portfolio.</div>', unsafe_allow_html=True)
     else:
         ht = result.heat.totals
-        st.markdown(
-            "Heat does not damage assets the way floods do; it raises operating costs. Two indicators, each "
-            "measured against the same climate model's own historical run so model bias cancels out."
+        hti = ht.set_index(["scenario", "horizon", "metric"])
+
+        def heat_total(scen: str, hor: str, met: str, fmt: str) -> str:
+            key = (scen, hor, met)
+            return fmt.format(hti.at[key, "central"]) if key in hti.index else "n/a"
+
+        cdd_last = max(h for s_, h, m_ in hti.index if s_ == scenario and m_ == "cdd_change_pct")
+        theme.tiles(
+            [
+                (
+                    "Work Hours Lost Today",
+                    heat_total("baseline", "baseline", "work_loss_pct", "{:.1f}%"),
+                    "Value-weighted, un-cooled conditions",
+                    False,
+                ),
+                (
+                    f"Work Hours Lost, Change to {WORK_LOSS_LAST}",
+                    heat_total(scenario, WORK_LOSS_LAST, "work_loss_change_pp", "{:+.1f} pp"),
+                    f"{charts.SCENARIO_NAMES[scenario]}, model median",
+                    False,
+                ),
+                (
+                    f"Cooling Demand, Change to {cdd_last}",
+                    heat_total(scenario, cdd_last, "cdd_change_pct", "{:+.0f}%"),
+                    f"{charts.SCENARIO_NAMES[scenario]}, degree days above 18 °C",
+                    False,
+                ),
+            ]
         )
-        c1, c2 = st.columns(2)
-        for col, metric_name, title, unit_label in (
-            (c1, "work_loss_change_pp", "Change in Work Hours Lost to Heat Stress", "percentage points"),
-            (c2, "cdd_change_pct", "Change in Cooling Demand (Degree Days > 18 °C)", "%"),
-        ):
-            with col:
-                st.subheader(title)
-                t = ht[ht["metric"] == metric_name].copy()
+        c1, c2 = st.columns(2, gap="small")
+        panels = (
+            (
+                c1,
+                "work_loss_change_pp",
+                "Work Hours Lost to Heat Stress",
+                "Change vs. Today (pp)",
+                " pp",
+                "panel-heat-wl",
+            ),
+            (c2, "cdd_change_pct", "Cooling Demand", "Change vs. Today (%)", "%", "panel-heat-cdd"),
+        )
+        for col, metric_name, title, axis_title, unit_suffix, key in panels:
+            with col, st.container(border=True, key=key):
+                theme.panel_header(title, "Change vs. Today, Model Range Shaded")
+                t = ht[ht["metric"] == metric_name].rename(
+                    columns={"central": "central_pct", "low": "low_pct", "high": "high_pct"}
+                )
+                t = t.assign(combined_low_pct=t["low_pct"], combined_high_pct=t["high_pct"])
                 base_row = pd.DataFrame(
                     [
-                        {
-                            "scenario": "baseline",
-                            "horizon": "baseline",
-                            "central_pct": 0.0,
-                            "low_pct": 0.0,
-                            "high_pct": 0.0,
-                            "combined_low_pct": 0.0,
-                            "combined_high_pct": 0.0,
-                        }
+                        dict.fromkeys(
+                            ["central_pct", "low_pct", "high_pct", "combined_low_pct", "combined_high_pct"], 0.0
+                        )
+                        | {"scenario": "baseline", "horizon": "baseline"}
                     ]
                 )
-                t = t.rename(columns={"central": "central_pct", "low": "low_pct", "high": "high_pct"})
-                t["combined_low_pct"], t["combined_high_pct"] = t["low_pct"], t["high_pct"]
-                fig = charts.trajectory(
-                    pd.concat([base_row, t], ignore_index=True),
-                    band="climate",
-                    unit=" pp" if unit_label != "%" else "%",
-                )
-                fig.update_yaxes(title_text="Change vs. Today (pp)" if unit_label != "%" else "Change vs. Today (%)")
+                fig = charts.trajectory(pd.concat([base_row, t], ignore_index=True), band="climate", unit=unit_suffix)
+                fig.update_yaxes(title_text=axis_title)
                 st.plotly_chart(fig, width="stretch", config=PLOTLY_CONFIG)
                 with st.expander("Table View"):
                     st.dataframe(
-                        t[["scenario", "horizon", "low_pct", "central_pct", "high_pct"]].round(2),
+                        t[["scenario", "horizon", "low_pct", "central_pct", "high_pct"]]
+                        .rename(
+                            columns={
+                                "scenario": "Scenario",
+                                "horizon": "Horizon",
+                                "low_pct": "Low",
+                                "central_pct": "Central",
+                                "high_pct": "High",
+                            }
+                        )
+                        .round(2),
                         hide_index=True,
                         width="stretch",
                     )
-        today = ht[(ht["metric"] == "work_loss_pct") & (ht["scenario"] == "baseline")]
-        if len(today):
-            st.caption(
-                f"Work hours lost today: {today['central'].iloc[0]:.1f}% (value-weighted). The indicator assumes "
-                "outdoor or un-cooled conditions, so it overstates losses at air-conditioned sites. Work-loss "
-                "projections stop at 2050; cooling demand runs to 2080."
-            )
         money = ht[ht["metric"].isin(["labour_cost_increase", "cooling_cost_increase"])]
-        if len(money):
-            st.subheader("In Money (Assets That Supplied Costs)")
-            st.dataframe(money.round(0), hide_index=True, width="stretch")
-        else:
-            st.caption("Add `annual_labour_cost` or `annual_cooling_cost` columns to express heat in money.")
+        with st.container(border=True, key="panel-heat-notes"):
+            theme.panel_header("Reading These Numbers")
+            notes = [
+                "Heat does not damage assets the way floods do; it raises operating costs.",
+                "Each change is measured against the same climate model's own historical run, so model bias "
+                "cancels out.",
+                "Work hours lost assumes outdoor or un-cooled conditions, so it overstates losses at "
+                "air-conditioned sites.",
+                f"Work-loss data runs to {WORK_LOSS_LAST}; cooling demand runs to {cdd_last}.",
+            ]
+            if not len(money):
+                notes.append(
+                    "Add annual_labour_cost or annual_cooling_cost columns to the portfolio to see these in money."
+                )
+            st.markdown(
+                '<ul class="note" style="margin:0 0 0 18px">'
+                + "".join(f"<li>{theme.esc(n)}</li>" for n in notes)
+                + "</ul>",
+                unsafe_allow_html=True,
+            )
+            if len(money):
+                theme.ledger(
+                    ["Scenario", "Horizon", "Cost", "Central", "Range"],
+                    [
+                        [
+                            charts.SCENARIO_NAMES.get(r.scenario, r.scenario),
+                            r.horizon,
+                            "Labour" if r.metric.startswith("labour") else "Cooling",
+                            fmt_money(r.central, unit),
+                            f"{fmt_money(r.low, unit)} – {fmt_money(r.high, unit)}",
+                        ]
+                        for r in money.itertuples()
+                    ],
+                    numeric={3, 4},
+                )
 
 # --------------------------------------------------------------------------- Review & data quality
 
