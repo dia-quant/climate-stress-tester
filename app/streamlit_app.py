@@ -21,6 +21,33 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import charts  # noqa: E402
 import theme  # noqa: E402
 
+
+def _reload_engine_if_changed() -> None:
+    """Re-import the engine after its source changes.
+
+    Streamlit reruns this script on every change but only reloads modules inside ``app/``. After a
+    deploy, the running process would otherwise keep the old ``stresstest`` modules and fail on any
+    new name. A hash of the engine's source is kept on ``sys``; when it changes, the cached modules
+    and cached results are dropped so both are rebuilt from the new code.
+    """
+    import hashlib
+
+    digest = hashlib.sha1()
+    for path in sorted((ROOT / "stresstest").rglob("*.py")):
+        digest.update(path.read_bytes())
+    current = digest.hexdigest()
+    if getattr(sys, "_stresstest_source_hash", None) == current:
+        return
+    for name in [m for m in sys.modules if m == "stresstest" or m.startswith("stresstest.")]:
+        del sys.modules[name]
+    if getattr(sys, "_stresstest_source_hash", None) is not None:
+        st.cache_data.clear()
+        st.cache_resource.clear()
+    sys._stresstest_source_hash = current
+
+
+_reload_engine_if_changed()
+
 from stresstest import PointCache, PortfolioError, quality, run, validate  # noqa: E402
 from stresstest.config import DATA_DIR, DEFAULT_CACHE_PATH, FUTURE_YEARS, SCENARIOS  # noqa: E402
 from stresstest.credit import (  # noqa: E402
