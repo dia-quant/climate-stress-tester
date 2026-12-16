@@ -11,7 +11,7 @@ assets, today and under future scenarios:
 - **Screening levels** for wildfire and hail, and heat impacts on labour and cooling demand.
 
 > **Status:** milestones 1–3 done. The engine, the CLI and a Streamlit dashboard work end to end
-> on two real portfolios of power plants ([case study](docs/case-study-india-thermal-fleet.md)). The full method, with every assumption explained, is in the [methodology paper (PDF)](docs/methodology.pdf).
+> on two real portfolios of power plants ([case study](docs/case-study-india-thermal-fleet.md)).
 > See [Roadmap](#roadmap).
 
 ![Dashboard: global large power plants, SSP5-8.5 2080](docs/img/dashboard.png)
