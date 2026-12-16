@@ -18,36 +18,42 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import charts  # noqa: E402
-import theme  # noqa: E402
+APP_DIR = Path(__file__).resolve().parent
+HELPER_MODULES = ("charts", "theme")  # the app's own modules next to this script
 
 
-def _reload_engine_if_changed() -> None:
-    """Re-import the engine after its source changes.
+def _reload_code_if_changed() -> None:
+    """Re-import the engine and the app's helper modules after their source changes.
 
-    Streamlit reruns this script on every change but only reloads modules inside ``app/``. After a
-    deploy, the running process would otherwise keep the old ``stresstest`` modules and fail on any
-    new name. A hash of the engine's source is kept on ``sys``; when it changes, the cached modules
-    and cached results are dropped so both are rebuilt from the new code.
+    On Streamlit Cloud a push reruns this script, but modules it imported earlier (the ``stresstest``
+    engine, and ``charts`` / ``theme`` next to this file) stay cached in the running process. The app
+    would then mix new and old code: missing names, stale results, old styling. A hash of all that
+    source is kept on ``sys``; when it changes, those modules and every cached result are dropped and
+    rebuilt from the new code.
     """
     import hashlib
 
     digest = hashlib.sha1()
-    for path in sorted((ROOT / "stresstest").rglob("*.py")):
+    sources = [*sorted((ROOT / "stresstest").rglob("*.py")), *(APP_DIR / f"{m}.py" for m in HELPER_MODULES)]
+    for path in sources:
         digest.update(path.read_bytes())
     current = digest.hexdigest()
     if getattr(sys, "_stresstest_source_hash", None) == current:
         return
-    for name in [m for m in sys.modules if m == "stresstest" or m.startswith("stresstest.")]:
+    stale = [m for m in sys.modules if m in HELPER_MODULES or m == "stresstest" or m.startswith("stresstest.")]
+    for name in stale:
         del sys.modules[name]
-    # Results cached by an older engine (or by a process that predates this check) are dropped too.
+    # Results cached by older code (or by a process that predates this check) are dropped too.
     st.cache_data.clear()
     st.cache_resource.clear()
     sys._stresstest_source_hash = current
 
 
-_reload_engine_if_changed()
+_reload_code_if_changed()
 ENGINE_VERSION = sys._stresstest_source_hash
+
+import charts  # noqa: E402
+import theme  # noqa: E402
 
 from stresstest import PointCache, PortfolioError, quality, run, validate  # noqa: E402
 from stresstest.config import DATA_DIR, DEFAULT_CACHE_PATH, FUTURE_YEARS, SCENARIOS  # noqa: E402
