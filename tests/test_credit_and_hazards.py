@@ -174,3 +174,25 @@ def test_riverine_delta_starts_every_model_at_the_observed_baseline():
     # +0.1 / +0.1 / -0.2 change on top of the baseline, kept rising with return period.
     assert list(out.loc[("A", "riverine_flood", "ssp585", "2050", "M1")].round(6)) == [0.1, 0.6, 0.8]
     assert list(out.loc[("A", "coastal_flood", "ssp585", "2050", "p50")]) == [0.0, 9.0, 9.0]
+
+
+def test_ngfs_carbon_prices():
+    from stresstest.transition import TRANSITION_NAMES, USD2010_TO_USD2024, price_region, price_table
+
+    t = price_table()
+    assert set(TRANSITION_NAMES) - {"none"} == set(t["scenario"])
+    assert {"India", "World"} <= set(t["region"]) and t.groupby(["region", "scenario"])["model"].nunique().eq(3).all()
+    # Every scenario and region is priced at every horizon, and today carries no price.
+    for s in set(t["scenario"]):
+        for region in ("India", "World"):
+            assert carbon_price(s, "baseline", region) == 0
+            assert all(carbon_price(s, h, region) >= 0 for h in ("2030", "2050", "2080"))
+    # Median of the three models; a single model can be picked.
+    models = [carbon_price("net_zero_2050", "2050", "India", m) for m in ("GCAM", "MESSAGEix-GLOBIOM", "REMIND-MAgPIE")]
+    assert carbon_price("net_zero_2050", "2050", "India") == sorted(models)[1]
+    # Converts 2010 to 2024 dollars.
+    row = t[(t.region == "World") & (t.model == "GCAM") & (t.scenario == "ndcs")].set_index("year")
+    expected = row.at[2050, "price_usd2010_per_t"] * USD2010_TO_USD2024
+    assert abs(carbon_price("ndcs", "2050", "World", "GCAM") - expected) < 1e-6
+    # Countries without their own path use the world price.
+    assert price_region("India") == "India" and price_region("Brazil") == "World" and price_region(None) == "World"

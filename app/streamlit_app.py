@@ -36,7 +36,7 @@ from stresstest.hazards.flood import COASTAL, RETURN_PERIODS, RIVERINE  # noqa: 
 from stresstest.hazards.heat import WORK_LOSS_YEARS  # noqa: E402
 from stresstest.hazards.wind import WIND  # noqa: E402
 from stresstest.protection import PROTECTION_MODES  # noqa: E402
-from stresstest.transition import TRANSITION_NAMES  # noqa: E402
+from stresstest.transition import CARBON_MODELS, MEDIAN, PRICE_UNIT, TRANSITION_NAMES  # noqa: E402
 
 st.set_page_config(page_title="Climate Portfolio Stress Tester", page_icon="🌊", layout="wide")
 theme.inject()
@@ -214,8 +214,14 @@ with st.sidebar:
         list(TRANSITION_NAMES),
         index=list(TRANSITION_NAMES).index("current_policies"),
         format_func=TRANSITION_NAMES.get,
-        help="Carbon price path applied to plant emissions. Illustrative paths shaped like NGFS scenarios, "
-        "not NGFS data.",
+        help="NGFS Phase 5 (Nov 2024) carbon price path applied to plant emissions: the country's own path "
+        "where NGFS reports it (India), the world path otherwise.",
+    )
+    carbon_model = st.selectbox(
+        "Carbon Price Model",
+        list(CARBON_MODELS),
+        format_func=CARBON_MODELS.get,
+        help="The three NGFS models give different prices for the same scenario. The median is the central case.",
     )
     ca_pass = st.slider(
         "Carbon Cost Passed Through to Tariffs (%)",
@@ -311,7 +317,7 @@ credit_assumptions = CreditAssumptions(
     discount_rate=ca_disc / 100,
     carbon_pass_through=ca_pass / 100,
 )
-credit = credit_metrics(result, credit_assumptions, transition=transition)
+credit = credit_metrics(result, credit_assumptions, transition=transition, carbon_model=carbon_model)
 credit_excluded = set() if include_flagged else flagged_ids
 tab_dash, tab_credit, tab_assets, tab_detail, tab_heat, tab_review, tab_method = st.tabs(
     ["Dashboard", "Credit", "Assets", "Asset Detail", "Heat", "Review & Data Quality", "Method"]
@@ -614,8 +620,8 @@ with tab_credit:
         theme.panel_header("Transition Sensitivity", f"Expected Credit Loss, bps · {scen_word} Physical")
         if unit != "USD":
             st.markdown(
-                f'<div class="note flagged-text" style="margin-bottom:8px">Carbon prices are in USD per tonne; this '
-                f"portfolio is in {theme.esc(unit)}. Convert or replace the price paths before reading transition "
+                '<div class="note flagged-text" style="margin-bottom:8px">Carbon prices are in 2024 USD per '
+                f"tonne; this portfolio is in {theme.esc(unit)}. Convert them before reading transition "
                 "figures.</div>",
                 unsafe_allow_html=True,
             )
@@ -625,11 +631,13 @@ with tab_credit:
             row_vals = []
             for pt in pass_levels:
                 ca = dataclasses.replace(credit_assumptions, carbon_pass_through=pt / 100)
-                pcs = portfolio_credit(credit_metrics(result, ca, transition=t_key), credit_excluded)
+                pcs = portfolio_credit(
+                    credit_metrics(result, ca, transition=t_key, carbon_model=carbon_model), credit_excluded
+                )
                 row_vals.append(float(pcs.set_index(["scenario", "horizon"]).at[(scenario, horizon), "el_bps"]))
             sens.append(row_vals)
         theme.heat_table(
-            [TRANSITION_NAMES[k].replace("NGFS-Style ", "") for k in TRANSITION_NAMES],
+            [TRANSITION_NAMES[k].replace("NGFS ", "") for k in TRANSITION_NAMES],
             [f"{pt}% Passed Through" for pt in pass_levels],
             sens,
             fmt="{:,.0f}",
@@ -687,13 +695,20 @@ with tab_credit:
     with st.container(border=True, key="panel-credit-basis"):
         theme.panel_header("Basis")
         sc = SCENARIOS[scenario]
+        priced = credit[(credit["scenario"] == scenario) & (credit["horizon"] == horizon)]
+        price_note = ", ".join(
+            f"{region} {p:,.0f}" for region, p in priced.groupby("carbon_region")["carbon_price"].first().items()
+        )
+        price_note = f"{price_note} {PRICE_UNIT}" if priced["carbon_price"].gt(0).any() else ""
         basis = [
             f"Physical: {charts.SCENARIO_NAMES[scenario]} reaches {sc.warming_2100} by 2100 (IPCC AR6 best "
             f"estimate): {sc.ngfs}.",
             "Physical hazards in the numbers: riverine and coastal flood, tropical cyclone wind (damage), and flood, "
             "heat and drought downtime for power plants. Wildfire and hail are screening levels only.",
-            f"Transition: {TRANSITION_NAMES[transition]}. Carbon price paths are illustrative, shaped like NGFS "
-            "scenario families; replace them with NGFS Scenario Explorer values for real use.",
+            f"Transition: {TRANSITION_NAMES[transition]}, NGFS Climate Scenarios Phase 5 (Nov 2024), "
+            + (CARBON_MODELS[carbon_model].lower() if carbon_model == MEDIAN else f"{carbon_model} model")
+            + "."
+            + (f" Carbon price in {horizon}: {price_note}." if price_note else ""),
             "Annual cost = expected damage (net of insurance) + downtime × earnings lost per day offline "
             "+ carbon cost after pass-through.",
             f"Collateral haircut = annual cost capitalised over {ca_life} years at {ca_disc:.1f}%.",

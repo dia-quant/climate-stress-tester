@@ -1,54 +1,102 @@
-"""Transition risk: carbon cost on plant earnings, by NGFS-style scenario.
+"""Transition risk: carbon cost on plant earnings, under the NGFS Phase 5 scenarios.
 
 Annual carbon cost = emissions x carbon price x (1 - pass-through to tariffs).
 
 * **Emissions.** ``annual_emissions_t`` where the portfolio gives it; otherwise,
   for power plants, generation (capacity x capacity factor x 8760 h) x a fuel
   emission factor. Other assets without the column have no transition cost.
-* **Carbon price.** ``CARBON_PRICE_PATHS`` are *illustrative* paths shaped like
-  the NGFS scenario families (Phase IV/V), in USD per tonne of CO2. They are not
-  NGFS data: replace them with values from the NGFS Scenario Explorer for the
-  region and model of interest, converted to the portfolio currency.
+* **Carbon price.** NGFS Climate Scenarios Phase 5 (November 2024), variable
+  ``Price|Carbon`` from the NGFS Scenario Explorer, in
+  ``data/reference/ngfs_phase5_carbon_price.csv`` (rebuilt by
+  ``scripts/fetch_ngfs_carbon_prices.py``). Each asset takes its country's price
+  where the table has that country (India) and the world price otherwise. The
+  central path is the median of the three NGFS models (GCAM, MESSAGEix-GLOBIOM,
+  REMIND-MAgPIE); a single model can be chosen instead. MESSAGEix-GLOBIOM reports
+  South Asia rather than India, used as the proxy. Prices are converted from
+  2010 to 2024 US dollars with the US consumer price index.
 * **Pass-through.** Share of the carbon cost recovered through tariffs (for
   example under cost-plus power purchase agreements). The rest hits EBITDA.
 
-Today (the baseline) carries no carbon price.
+Today (the baseline) carries no carbon price: India has no economy-wide explicit
+carbon price, and the NGFS paths are projections from 2025.
 """
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 import numpy as np
 import pandas as pd
+
+from .config import REPO_ROOT
+
+PRICE_TABLE = REPO_ROOT / "data" / "reference" / "ngfs_phase5_carbon_price.csv"
+# US CPI-U annual averages (BLS): 2010 = 218.056, 2024 = 313.689.
+USD2010_TO_USD2024 = 313.689 / 218.056
+PRICE_UNIT = "USD (2024) per tCO2"
+WORLD = "World"
+MEDIAN = "median"
 
 # Approximate direct CO2 emission factors, tCO2 per MWh generated (fleet-average order of magnitude).
 EMISSION_FACTORS = {"Coal": 1.00, "Oil": 0.75, "Gas": 0.40, "Nuclear": 0.0, "default": 0.0}
 
 NONE = "none"
-# Illustrative carbon price paths, USD/tCO2, shaped like the NGFS scenario families.
-CARBON_PRICE_PATHS: dict[str, dict[int, float]] = {
-    "current_policies": {2030: 5, 2050: 10, 2080: 15},
-    "ndcs": {2030: 30, 2050: 70, 2080: 110},
-    "delayed_transition": {2030: 10, 2050: 350, 2080: 500},
-    "below_2c": {2030: 60, 2050: 200, 2080: 350},
-    "net_zero_2050": {2030: 150, 2050: 400, 2080: 600},
-}
+# Ordered from least to most ambitious climate policy.
 TRANSITION_NAMES = {
     NONE: "No Transition Scenario",
-    "current_policies": "NGFS-Style Current Policies",
-    "ndcs": "NGFS-Style NDCs",
-    "delayed_transition": "NGFS-Style Delayed Transition",
-    "below_2c": "NGFS-Style Below 2 °C",
-    "net_zero_2050": "NGFS-Style Net Zero 2050",
+    "current_policies": "NGFS Current Policies",
+    "ndcs": "NGFS NDCs",
+    "fragmented_world": "NGFS Fragmented World",
+    "delayed_transition": "NGFS Delayed Transition",
+    "below_2c": "NGFS Below 2 °C",
+    "low_demand": "NGFS Low Demand",
+    "net_zero_2050": "NGFS Net Zero 2050",
+}
+CARBON_MODELS = {
+    MEDIAN: "Median of NGFS Models",
+    "GCAM": "GCAM",
+    "MESSAGEix-GLOBIOM": "MESSAGEix-GLOBIOM",
+    "REMIND-MAgPIE": "REMIND-MAgPIE",
 }
 
 
-def carbon_price(scenario: str, horizon: str) -> float:
-    """Carbon price for a horizon ("baseline" = today = no price)."""
+@lru_cache(maxsize=1)
+def price_table() -> pd.DataFrame:
+    """NGFS carbon prices in 2024 USD per tonne, by region, scenario, model and year."""
+    df = pd.read_csv(PRICE_TABLE, comment="#")
+    df["price"] = df["price_usd2010_per_t"] * USD2010_TO_USD2024
+    return df
+
+
+@lru_cache(maxsize=1)
+def price_regions() -> frozenset[str]:
+    return frozenset(price_table()["region"])
+
+
+def price_region(country: object) -> str:
+    """NGFS region used for an asset's country: the country where the table has it, else the world."""
+    return country if isinstance(country, str) and country in price_regions() else WORLD
+
+
+@lru_cache(maxsize=512)
+def carbon_price(scenario: str, horizon: str, region: str = WORLD, model: str = MEDIAN) -> float:
+    """Carbon price (2024 USD/tCO2) for a horizon; "baseline" (today) and NONE carry no price."""
     if scenario == NONE or horizon == "baseline":
         return 0.0
-    path = CARBON_PRICE_PATHS[scenario]
-    years = np.array(sorted(path))
-    return float(np.interp(int(horizon), years, [path[y] for y in years]))
+    t = price_table()
+    t = t[(t["scenario"] == scenario) & (t["region"] == price_region(region))]
+    if t.empty:
+        raise KeyError(f"No NGFS carbon price for {scenario} in {region}")
+    year = int(horizon)
+
+    def at(series: pd.DataFrame) -> float:
+        series = series.sort_values("year")
+        return float(np.interp(year, series["year"], series["price"]))
+
+    by_model = {m: at(g) for m, g in t.groupby("model")}
+    if model == MEDIAN:
+        return float(np.median(list(by_model.values())))
+    return by_model[model]
 
 
 def annual_emissions(portfolio: pd.DataFrame, capacity_factor: pd.Series) -> pd.Series:

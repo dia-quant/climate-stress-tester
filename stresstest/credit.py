@@ -33,7 +33,7 @@ import numpy as np
 import pandas as pd
 
 from .engine import TOTAL, StressTestResult
-from .transition import CARBON_PRICE_PATHS, NONE, annual_emissions
+from .transition import MEDIAN, NONE, annual_emissions, carbon_price, price_region
 
 HOURS_PER_YEAR = 8760.0
 
@@ -148,14 +148,15 @@ def credit_metrics(
     a: CreditAssumptions | None = None,
     band: str = "central",
     transition: str = NONE,
-    carbon_paths: dict[str, dict[int, float]] | None = None,
+    carbon_model: str = MEDIAN,
 ) -> pd.DataFrame:
     """Credit metrics per asset, scenario and horizon (including today's baseline).
 
     ``band`` picks which climate estimate to use: "central", "low" or "high".
-    ``transition`` adds the carbon cost of a transition scenario (see ``transition``), using
-    ``carbon_paths`` where given. Also returns no-climate reference columns (``ltv_pre``,
-    ``dscr_pre``, ``grade_pre``) and the physical / transition split of the annual cost.
+    ``transition`` adds the carbon cost of an NGFS scenario (see ``transition``), priced for
+    each asset's country with ``carbon_model`` (the median of the NGFS models by default).
+    Also returns no-climate reference columns (``ltv_pre``, ``dscr_pre``, ``grade_pre``) and
+    the physical / transition split of the annual cost.
     """
     a = a or CreditAssumptions()
     book = loan_book(result.portfolio, a)
@@ -185,15 +186,11 @@ def credit_metrics(
         m["loss_rp100"] * damage_net + m["downtime_rp100"] * m["lost_per_day"], m["climate_cost"]
     )
 
-    paths = carbon_paths or CARBON_PRICE_PATHS
-    m["carbon_price"] = [
-        0.0
-        if transition == NONE or h == "baseline"
-        else float(
-            np.interp(int(h), sorted(paths[transition]), [paths[transition][y] for y in sorted(paths[transition])])
-        )
-        for h in m["horizon"]
-    ]
+    pf = result.portfolio.set_index("asset_id")
+    country = pf["country"] if "country" in pf.columns else pd.Series(None, index=pf.index, dtype=object)
+    regions = {asset: price_region(c) for asset, c in country.items()}
+    m["carbon_region"] = m["asset_id"].map(regions)
+    m["carbon_price"] = [carbon_price(transition, h, r, carbon_model) for h, r in zip(m["horizon"], m["carbon_region"])]
     m["transition_cost"] = m["emissions_t"] * m["carbon_price"] * (1 - a.carbon_pass_through)
     m["total_cost"] = m["climate_cost"] + m["transition_cost"]
 
@@ -241,6 +238,7 @@ def credit_metrics(
         "flood_downtime_days",
         "chronic_days",
         "emissions_t",
+        "carbon_region",
         "carbon_price",
         "transition_cost",
         "total_cost",

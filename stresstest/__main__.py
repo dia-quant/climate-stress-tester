@@ -13,7 +13,7 @@ from .config import DEFAULT_CACHE_PATH, FUTURE_YEARS, SCENARIOS
 from .credit import credit_metrics, portfolio_credit
 from .engine import TOTAL
 from .protection import PROTECTION_MODES
-from .transition import TRANSITION_NAMES
+from .transition import CARBON_MODELS, MEDIAN, TRANSITION_NAMES
 
 
 def _pct(v: float) -> str:
@@ -51,7 +51,13 @@ def main(argv: list[str] | None = None) -> int:
         "--transition",
         choices=list(TRANSITION_NAMES),
         default="none",
-        help="Carbon price path for the credit view (illustrative, NGFS-style; default: none)",
+        help="NGFS Phase 5 carbon price scenario for the credit view (default: none)",
+    )
+    parser.add_argument(
+        "--carbon-model",
+        choices=list(CARBON_MODELS),
+        default=MEDIAN,
+        help="NGFS model for carbon prices (default: median of the three models)",
     )
     parser.add_argument("--no-heat", action="store_true", help="Skip the heat indicators")
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE_PATH, help="Hazard point cache (Parquet)")
@@ -157,7 +163,7 @@ def main(argv: list[str] | None = None) -> int:
                 "(assumes un-cooled conditions; overstates air-conditioned sites)"
             )
 
-    credit = credit_metrics(result, transition=args.transition)
+    credit = credit_metrics(result, transition=args.transition, carbon_model=args.carbon_model)
     pc = portfolio_credit(credit, set(result.review["asset_id"])).set_index(["scenario", "horizon"])
     print(
         f"\nCredit (illustrative loan terms; transition: {TRANSITION_NAMES[args.transition]}; flagged assets excluded)"

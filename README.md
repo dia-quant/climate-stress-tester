@@ -7,7 +7,7 @@ assets, today and under future scenarios:
   loss (EAL)** and **1-in-100 / 1-in-250 year event losses**, with uncertainty broken down by source.
 - **Business interruption** for power plants: downtime from floods, hot air and drought.
 - **Credit translation:** collateral haircut, LTV, DSCR, rating migration and expected credit loss,
-  with **transition risk** (carbon cost under NGFS-style scenarios) alongside physical risk.
+  with **transition risk** (carbon cost under the NGFS Phase 5 scenarios) alongside physical risk.
 - **Screening levels** for wildfire and hail, and heat impacts on labour and cooling demand.
 
 > **Status:** milestones 1–3 done. The engine, the CLI and a Streamlit dashboard work end to end
@@ -54,10 +54,10 @@ scenario  horizon   EAL climate range all-source range 1-in-100 (sum) EAL under 
 baseline baseline 0.20% 0.20% - 0.20%    0.12% - 0.22%          7.63%            0.02%
   ssp585     2080 0.41% 0.30% - 0.71%    0.18% - 0.72%         10.56%            0.12%
   ...
-Credit (illustrative loan terms; transition: NGFS-Style Current Policies; flagged assets excluded)
+Credit (illustrative loan terms; transition: NGFS Current Policies; flagged assets excluded)
 scenario  horizon expected credit loss physical cost / yr carbon cost / yr  1-in-100 DSCR < 1.0x  LTV > 80%
 baseline baseline             38.8 bps        556,304,917                0                    38          1
-  ssp585     2080            261.5 bps      1,015,978,929    3,813,064,394                    54         20
+  ssp585     2080            188.4 bps      1,015,978,929    2,298,001,487                    54         10
 ```
 
 ## Quick start
@@ -75,7 +75,8 @@ pytest
 | `--protection flopros_min\|flopros_max\|none` | Default flood defences where the portfolio gives none |
 | `--static-protection` | Keep defence return periods fixed under future climate (not recommended) |
 | `--structure-share 0.6` | Damageable share of value where the portfolio leaves `structure_share` blank |
-| `--transition current_policies` | Carbon price path for the credit view (illustrative, NGFS-style; default none) |
+| `--transition current_policies` | NGFS Phase 5 carbon price scenario for the credit view (default none) |
+| `--carbon-model GCAM` | NGFS model for carbon prices (default: median of the three models) |
 | `--no-heat` | Skip the heat indicators |
 | `--out results.csv` | Per-asset results for every hazard, scenario, horizon and metric |
 
@@ -204,8 +205,14 @@ asset (lat, lon) ──► hazard: flood depth at 9 return periods (2 to 1000 y)
     - Loans without terms are sized as a project-finance lender would: the lower of an LTV cap and
       the debt a minimum DSCR supports.
 11. **Transition risk** ([`transition.py`](stresstest/transition.py)). Carbon cost = emissions ×
-    carbon price × (1 − pass-through to tariffs). The carbon price paths are **illustrative**, shaped
-    like the NGFS scenario families; they are not NGFS data. Volume risk (plants dispatched less as
+    carbon price × (1 − pass-through to tariffs). Carbon prices are the **NGFS Climate Scenarios Phase 5**
+    (November 2024) paths for all seven scenarios, from the NGFS Scenario Explorer
+    ([`ngfs_phase5_carbon_price.csv`](data/reference/ngfs_phase5_carbon_price.csv), rebuilt by
+    [`fetch_ngfs_carbon_prices.py`](scripts/fetch_ngfs_carbon_prices.py)). Assets in India take
+    India's price, others the world price. The central path is the median of the three NGFS models
+    (GCAM, MESSAGEix-GLOBIOM, REMIND-MAgPIE), and each can be chosen on its own; MESSAGEix-GLOBIOM
+    reports South Asia, used as India's proxy. Prices are converted from 2010 to 2024 US dollars
+    with the US consumer price index. Today carries no carbon price. Volume risk (plants dispatched less as
     renewables grow) is not modelled.
 12. **Review flags.** An asset is flagged rather than trusted when the baseline 2-year flood puts
     more than 0.1 m of water above floor level with no defence (chronic flooding or a mislocated
@@ -240,14 +247,16 @@ This is a **screening tool**, not an engineering or underwriting model.
   every Indian plant the same 50-year standard, so supply `flood_protection_rp` where you can.
 - **Missing hazards.** Rainfall-driven (pluvial) flooding is not modelled; in Indian cities it is
   often the main flood risk. Landslide and subsidence data are Europe-only and not used.
-- **Credit inputs are assumptions.** Loan terms, tariffs, margins, the master scale and the carbon
-  price paths are illustrative defaults. Replace them with real loan data, an institution's master
-  scale and NGFS Scenario Explorer values before using any credit figure. Insurance defaults to
+- **Credit inputs are assumptions.** Loan terms, tariffs, margins and the master scale are
+  illustrative defaults. Replace them with real loan data and an institution's master scale before
+  using any credit figure. Insurance defaults to
   none, so event-year covenant breaches are a gross, before-insurance view.
 - **Cyclone damage curves** come from building losses and probably overstate damage to engineered
   plants. The range uses the paper's alternative calibration, which is usually milder.
 - **Transition volume risk** (falling utilisation, early retirement) is not modelled, so transition
-  results understate risk where carbon costs are passed through.
+  results understate risk where carbon costs are passed through. The reverse also holds: plants keep
+  running and pay for every tonne, so under the ambitious NGFS scenarios (prices of USD 100–1,000/t)
+  most coal loans fall to the bottom grade. In reality plants would retire or run less.
 - **Model disagreement.** The five riverine climate models disagree on direction at some sites,
   so the median can fall between horizons or sit lower under SSP5-8.5 than SSP2-4.5 for one asset.
   That reflects the source data, not an error; the climate band shows the disagreement.
@@ -276,7 +285,7 @@ stresstest/
   plant_risk.py      heat and drought downtime for power plants
   screening.py       wildfire and hail screening levels
   credit.py          collateral, LTV, DSCR, grades, expected credit loss, migration
-  transition.py      carbon cost under NGFS-style carbon price paths
+  transition.py      carbon cost under NGFS Phase 5 carbon price paths
   quality.py         check matrix and plain-English explanations
   engine.py          runs the pipeline, review flags
   __main__.py        CLI
@@ -296,8 +305,9 @@ tests/                  offline tests against a synthetic hazard store
 - [x] **M2:** heat (work hours lost, cooling demand), Streamlit dashboard with what-ifs
 - [x] **M3:** credit translation (collateral haircut, LTV, DSCR, rating migration, expected loss),
       business interruption for power plants (flood, heat, drought), cyclone wind, wildfire and hail
-      screening, transition risk with NGFS-style carbon prices and NGFS scenario mapping
-- [ ] **Later:** official NGFS carbon price paths, transition volume risk, pluvial flood, nearest-land snapping for shoreline assets, backtesting
+      screening, transition risk and NGFS scenario mapping
+- [x] **NGFS Phase 5 carbon prices** for India and the world, three models
+- [ ] **Later:** transition volume risk, pluvial flood, nearest-land snapping for shoreline assets, backtesting
 
 ## Data sources and credits
 
@@ -311,6 +321,7 @@ tests/                  offline tests against a synthetic hazard store
 | Plant downtime curves | Luo et al. (2023), WRI working paper doi:10.46830/wriwp.21.00060; table via OS-Climate physrisk | see source; physrisk Apache-2.0 |
 | Cyclone wind | IRIS (Sparks & Toumi), via OS-Climate | see source |
 | Cyclone damage | Eberenz, Lüthi & Bresch (2021), NHESS 21; table via OS-Climate physrisk | CC BY 4.0 (paper); physrisk Apache-2.0 |
+| Carbon prices | NGFS Climate Scenarios Phase 5 (Nov 2024), `Price|Carbon` from the NGFS Scenario Explorer hosted by IIASA; converted with US BLS CPI-U | see source (attribution required) |
 | Drought, air temperature | OS-Climate indicators from NEX-GDDP-CMIP6 (SPEI, days above thresholds) | see source |
 | Wildfire, hail | Jupiter Intelligence indicators in the OS-Climate public bucket | check terms before commercial use |
 | Country boundaries | Natural Earth 1:110m | Public domain |
