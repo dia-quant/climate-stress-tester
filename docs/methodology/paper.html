@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Climate Portfolio Stress Tester: Methodology</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+@page { size: A4; margin: 22mm 20mm 22mm 20mm; }
+@page :first { margin: 0; }
+:root { --ink:#1d1d1b; --muted:#6b6862; --rule:#1d1d1b; --soft:#dcd8cf; --paper:#ffffff; --tint:#f4f1ea;
+  --accent:#d0603f; --teal:#009b8f; --river:#6f9e3a; --coast:#35609a; --wind:#8e4f9e; --crit:#c0392b; }
+* { box-sizing: border-box; }
+html { font-family: "Bitstream Charter", Charter, "Liberation Serif", Georgia, serif; font-size: 10.4pt;
+  line-height: 1.5; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; }
+h1, h2, h3, h4, .sg, .kicker, th, .figcap b, .box-title, .toc, .chip { font-family: "Space Grotesk", Inter, sans-serif; }
+h1 { font-size: 22pt; line-height: 1.15; margin: 0 0 6pt; font-weight: 600; letter-spacing: -0.01em; }
+h2 { font-size: 15pt; margin: 22pt 0 6pt; font-weight: 600; border-top: 1.4pt solid var(--rule); padding-top: 7pt;
+  break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 14pt 0 3pt; font-weight: 600; break-after: avoid; }
+h4 { font-size: 10pt; margin: 10pt 0 2pt; font-weight: 600; break-after: avoid; text-transform: uppercase;
+  letter-spacing: 0.06em; color: var(--muted); }
+p { margin: 0 0 7pt; orphans: 3; widows: 3; text-align: left; }
+ul, ol { margin: 0 0 7pt; padding-left: 15pt; }
+li { margin-bottom: 2.5pt; }
+a { color: inherit; text-decoration: none; }
+code, .mono { font-family: "JetBrains Mono", monospace; font-size: 8.4pt; background: var(--tint); padding: 0 2.5pt;
+  border-radius: 2pt; }
+.part { break-before: page; }
+.part-title { font-family: "Space Grotesk", sans-serif; text-transform: uppercase; letter-spacing: 0.14em; font-size: 9pt;
+  color: var(--muted); margin: 0 0 2pt; }
+.part h1 { border-bottom: 1.4pt solid var(--rule); padding-bottom: 8pt; margin-bottom: 12pt; }
+.lede { font-size: 11.4pt; line-height: 1.5; color: var(--ink); margin-bottom: 10pt; }
+.box { border: 1pt solid var(--rule); padding: 8pt 10pt 4pt; margin: 9pt 0 11pt; break-inside: avoid; background: var(--paper); }
+.box.tint { background: var(--tint); border-color: var(--tint); }
+.box.warn { border-color: var(--accent); }
+.box-title { font-weight: 600; font-size: 8.6pt; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4pt; }
+.box.warn .box-title { color: var(--accent); }
+.eq { font-family: "JetBrains Mono", monospace; font-size: 8.8pt; background: var(--tint); padding: 6pt 9pt;
+  margin: 6pt 0 9pt; white-space: pre-wrap; line-height: 1.55; break-inside: avoid; border-left: 2pt solid var(--ink); }
+table { border-collapse: collapse; width: 100%; margin: 6pt 0 11pt; font-family: Inter, sans-serif; font-size: 8.2pt;
+  line-height: 1.38; break-inside: auto; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { text-align: left; font-weight: 600; font-size: 7.6pt; text-transform: uppercase; letter-spacing: 0.05em;
+  border-bottom: 1pt solid var(--rule); padding: 4pt 5pt 3pt; vertical-align: bottom; }
+td { padding: 3.2pt 5pt; border-bottom: 0.5pt solid var(--soft); vertical-align: top; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.k { font-weight: 600; white-space: nowrap; }
+tr.sub td { color: var(--muted); }
+tr.total td { font-weight: 600; border-top: 1pt solid var(--rule); }
+.hot td.v { font-weight: 600; }
+figure { margin: 8pt 0 12pt; break-inside: avoid; }
+figure img { width: 92%; display: block; margin: 0 auto; }
+.figcap { font-size: 8.4pt; color: var(--muted); margin-top: 3pt; line-height: 1.4; }
+.figcap b { color: var(--ink); font-weight: 600; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12pt; }
+.small { font-size: 8.6pt; }
+.muted { color: var(--muted); }
+.chip { display: inline-block; font-size: 7.4pt; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em;
+  border: 0.8pt solid var(--ink); padding: 0 4pt; border-radius: 2pt; margin-right: 3pt; }
+.chip.in { background: var(--ink); color: #fff; }
+/* cover */
+.cover { height: 297mm; padding: 26mm 22mm 22mm; display: flex; flex-direction: column; background: var(--tint);
+  break-after: page; }
+.cover .mark { font-family: "Space Grotesk", sans-serif; font-weight: 600; letter-spacing: 0.12em; font-size: 9.5pt;
+  text-transform: uppercase; border-bottom: 1.4pt solid var(--ink); padding-bottom: 8pt; display: flex;
+  justify-content: space-between; }
+.cover h1 { font-size: 38pt; line-height: 1.04; margin: 44mm 0 10pt; letter-spacing: -0.02em; }
+.cover .sub { font-size: 14pt; line-height: 1.4; max-width: 140mm; color: var(--ink); }
+.cover .meta { margin-top: auto; font-family: Inter, sans-serif; font-size: 8.6pt; color: var(--muted);
+  border-top: 1pt solid var(--ink); padding-top: 8pt; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10pt; }
+.cover .meta b { display: block; color: var(--ink); font-family: "Space Grotesk", sans-serif; font-size: 8pt;
+  text-transform: uppercase; letter-spacing: 0.08em; }
+.cover .sun { width: 22mm; height: 22mm; margin-top: 18mm; }
+/* contents */
+.toc { break-after: page; }
+.toc ol { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 14mm; }
+.toc li { font-size: 9.2pt; margin: 0 0 3pt; break-inside: avoid; }
+.toc li.p { font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; font-size: 8pt; margin-top: 9pt;
+  border-bottom: 1pt solid var(--ink); padding-bottom: 2pt; }
+.toc .num { display: inline-block; width: 18pt; color: var(--muted); }
+/* flow diagram */
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5pt; margin: 8pt 0 4pt; font-family: Inter, sans-serif;
+  font-size: 7.6pt; line-height: 1.3; break-inside: avoid; }
+.flow .st { border: 1pt solid var(--ink); padding: 5pt 6pt; background: #fff; position: relative; }
+.flow .st b { font-family: "Space Grotesk", sans-serif; display: block; font-size: 8.4pt; margin-bottom: 2pt; }
+.flow .st i { color: var(--muted); font-style: normal; }
+.flow .lane { grid-column: 1 / -1; font-family: "Space Grotesk", sans-serif; text-transform: uppercase;
+  letter-spacing: 0.1em; font-size: 7pt; color: var(--muted); margin-top: 4pt; border-bottom: 0.6pt solid var(--soft); }
+.flow .st.dark { background: var(--ink); color: #fff; }
+.flow .st.dark i { color: #cfcac0; }
+.flow .st.acc { border-color: var(--accent); }
+.arrow { text-align: center; font-family: Inter; color: var(--muted); font-size: 9pt; grid-column: 1 / -1; margin: -1pt 0; }
+dl.gloss { margin: 0; columns: 2; column-gap: 12mm; font-size: 8.8pt; line-height: 1.42; }
+dl.gloss dt { font-family: "Space Grotesk", sans-serif; font-weight: 600; break-after: avoid; margin-top: 5pt; }
+dl.gloss dd { margin: 0 0 2pt; break-before: avoid; }
+.letter { font-family: "Space Grotesk"; font-weight: 700; font-size: 11pt; border-bottom: 1pt solid var(--ink);
+  margin-top: 8pt !important; break-after: avoid; column-span: none; }
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6pt; margin: 8pt 0 10pt; break-inside: avoid; }
+.kpi { border: 1pt solid var(--ink); padding: 6pt 7pt; font-family: Inter, sans-serif; }
+.kpi .l { font-family: "Space Grotesk"; font-size: 7pt; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+.kpi .v { font-family: "Space Grotesk"; font-size: 15pt; font-weight: 600; margin: 2pt 0 0; }
+.kpi .s { font-size: 7.4pt; color: var(--muted); }
+.kpi.red { border-color: var(--crit); } .kpi.red .v { color: var(--crit); }
+.step { display: grid; grid-template-columns: 22pt 1fr; gap: 6pt; margin: 0 0 8pt; break-inside: avoid; }
+.step .no { font-family: "Space Grotesk"; font-weight: 700; font-size: 13pt; line-height: 1.1; }
+.pb { break-before: page; }
+table.keep { break-inside: avoid; }
+.eq.sheet { break-inside: auto; font-size: 8pt; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- ============================================================ COVER -->
+<section class="cover">
+  <div class="mark"><span>Climate Stress Tester</span><span>Methodology Paper · v1.0</span></div>
+  <svg class="sun" viewBox="0 0 40 40"><circle cx="20" cy="20" r="6" fill="#1d1d1b"/><g stroke="#1d1d1b" stroke-width="2.6" stroke-linecap="round"><line x1="20" y1="2" x2="20" y2="8"/><line x1="20" y1="32" x2="20" y2="38"/><line x1="2" y1="20" x2="8" y2="20"/><line x1="32" y1="20" x2="38" y2="20"/><line x1="7.3" y1="7.3" x2="11.5" y2="11.5"/><line x1="28.5" y1="28.5" x2="32.7" y2="32.7"/><line x1="7.3" y1="32.7" x2="11.5" y2="28.5"/><line x1="28.5" y1="11.5" x2="32.7" y2="7.3"/></g></svg>
+  <h1>From Floodwater<br>to Default Probability</h1>
+  <div class="sub">A complete walk-through of the Climate Portfolio Stress Tester: the climate science it rests on,
+  every dataset, assumption and formula, and how each one flows through to a credit result. Written so that a
+  reader new to climate risk can follow every step.</div>
+  <div class="meta">
+    <div><b>Covers</b>Physical risk (flood, cyclone wind, heat, drought), transition risk (NGFS Phase 5 carbon prices), credit translation</div>
+    <div><b>Applied to</b>India's thermal power fleet (168 plants, 214 GW) and 239 large power plants in 31 other countries</div>
+    <div><b>Status</b>Screening tool for learning and demonstration. Not an engineering, underwriting or rating model.</div>
+  </div>
+</section>
+
+<!-- ============================================================ CONTENTS -->
+<section class="toc">
+  <div class="part-title">Contents</div>
+  <h1 style="border-bottom:1.4pt solid #1d1d1b;padding-bottom:8pt;margin-bottom:12pt">What Is in This Paper</h1>
+  <ol>
+    <li class="p">Part I · Foundations</li>
+    <li><span class="num">1</span>How to read this paper</li>
+    <li><span class="num">2</span>Climate risk in one page</li>
+    <li><span class="num">3</span>Climate scenarios and models</li>
+    <li><span class="num">4</span>The language of probability: return periods and expected loss</li>
+    <li class="p">Part II · The Physical Risk Engine</li>
+    <li><span class="num">5</span>The pipeline at a glance</li>
+    <li><span class="num">6</span>Inputs: the portfolio file</li>
+    <li><span class="num">7</span>Reading hazard data</li>
+    <li><span class="num">8</span>Flood hazard</li>
+    <li><span class="num">9</span>Flood defences</li>
+    <li><span class="num">10</span>Vulnerability: from water depth to damage</li>
+    <li><span class="num">11</span>Loss metrics</li>
+    <li><span class="num">12</span>Tropical cyclone wind</li>
+    <li><span class="num">13</span>Power plant downtime: flood, hot air, drought</li>
+    <li><span class="num">14</span>Heat and people</li>
+    <li><span class="num">15</span>Screening hazards: wildfire and hail</li>
+    <li><span class="num">16</span>Adding hazards together</li>
+    <li><span class="num">17</span>Uncertainty</li>
+    <li><span class="num">18</span>Review flags and data quality</li>
+    <li class="p">Part III · Credit Translation</li>
+    <li><span class="num">19</span>Credit vocabulary</li>
+    <li><span class="num">20</span>Building the loan book</li>
+    <li><span class="num">21</span>The annual climate cost</li>
+    <li><span class="num">22</span>Collateral, LTV and coverage</li>
+    <li><span class="num">23</span>Grades, PD, LGD and expected loss</li>
+    <li><span class="num">24</span>Transition risk and NGFS carbon prices</li>
+    <li class="p">Part IV · Putting It Together</li>
+    <li><span class="num">25</span>Worked example: Simhadri, start to finish</li>
+    <li><span class="num">26</span>What feeds what: the dependency map</li>
+    <li><span class="num">27</span>Results for India's thermal fleet</li>
+    <li><span class="num">28</span>Reading the dashboard</li>
+    <li class="p">Part V · Judgement</li>
+    <li><span class="num">29</span>Assumptions register</li>
+    <li><span class="num">30</span>Limitations and how they bias results</li>
+    <li><span class="num">31</span>How the model was checked</li>
+    <li class="p">Appendices</li>
+    <li><span class="num">A</span>Formula sheet</li>
+    <li><span class="num">B</span>Glossary</li>
+    <li><span class="num">C</span>Data sources and references</li>
+  </ol>
+</section>
+
+<!-- ============================================================ PART I -->
+<section class="part">
+<div class="part-title">Part I</div>
+<h1>Foundations</h1>
+<p class="lede">Before any formula, three ideas carry the whole project: what climate risk is, how scientists describe
+possible futures, and how a rare event becomes an annual number a lender can use.</p>
+
+<h2 id="s1">1 · How to Read This Paper</h2>
+<p>The Climate Portfolio Stress Tester asks a simple question about a set of assets, here power plants financed by
+a lender: <em>if the climate changes along a given path, how much money do these assets lose, and what does that do to
+the loans secured on them?</em> Answering it takes four steps, and the paper follows them in order:</p>
+<ol>
+  <li><b>Hazard.</b> How deep could floodwater get at each plant, how fast could cyclone winds blow, how hot and
+  dry will it get, and how often, today and in 2030, 2050 and 2080?</li>
+  <li><b>Vulnerability.</b> How much damage or lost output does each level of hazard cause?</li>
+  <li><b>Loss.</b> Combining the two across all possible events gives an expected loss per year, plus the loss in a
+  severe year.</li>
+  <li><b>Credit.</b> Those losses reduce the plant's earnings and collateral value, which changes the loan's
+  coverage ratio, grade, probability of default and expected credit loss. A carbon price adds transition risk.</li>
+</ol>
+<p>Every technical term is explained the first time it appears, and again in the glossary (Appendix B). Boxes
+marked <span class="chip">Why</span> explain the reasoning behind a choice; boxes in orange flag a known weakness.
+Section 25 traces one real plant through every step with actual numbers, and Section 26 maps which assumption feeds
+which result. If you read only three sections, read 4, 25 and 26.</p>
+<div class="box tint"><div class="box-title">What this tool is, and is not</div>
+<p>It is a <b>screening tool</b>: it uses free, global, roughly 1 km data to rank and size climate exposure across many
+assets quickly and transparently. It is not an engineering study of any plant, an insurance pricing model, or a credit
+rating. Plant-level numbers are indicative; portfolio patterns and the direction of change are more robust than any
+single figure.</p></div>
+
+<h2 id="s2">2 · Climate Risk in One Page</h2>
+<h3>Physical and transition risk</h3>
+<p>Supervisors and banks split climate-related financial risk into two families:</p>
+<ul>
+  <li><b>Physical risk:</b> losses from the climate itself. <b>Acute</b> physical risks are events: a flood, a
+  cyclone, a heatwave. <b>Chronic</b> physical risks are slow shifts: higher average temperatures, longer droughts,
+  rising seas.</li>
+  <li><b>Transition risk:</b> losses from the move to a low-carbon economy: carbon prices, regulation, new technology,
+  changing demand. For a coal plant, the clearest channel is a price on each tonne of CO<sub>2</sub> it emits.</li>
+</ul>
+<p>The two pull in opposite directions across scenarios. A world that cuts emissions fast has high transition risk and
+lower physical risk; a world that does not has the reverse. That is why every result in this tool is tied to a named
+scenario.</p>
+<h3>Hazard × exposure × vulnerability</h3>
+<p>Physical risk is conventionally broken into three parts, and every physical calculation in this tool follows that
+split:</p>
+<table>
+<thead><tr><th>Part</th><th>Question</th><th>In this tool</th></tr></thead>
+<tbody>
+<tr><td class="k">Hazard</td><td>What could happen here, and how often?</td><td>Flood depth by return period; cyclone wind speed by return period; days above temperature thresholds; months in drought</td></tr>
+<tr><td class="k">Exposure</td><td>What is in harm's way?</td><td>Each plant: location, value, capacity, fuel, cooling</td></tr>
+<tr><td class="k">Vulnerability</td><td>How badly is it hurt by a given hazard?</td><td>Depth-damage curves, wind damage curves, downtime curves; modified by defences and floor height</td></tr>
+</tbody></table>
+<p>A plant in a deep floodplain (high hazard) built on a raised platform behind a high levee (low vulnerability) may be
+safer than a plant in a shallower floodplain with no protection. This is why defences and elevation get so much attention
+later.</p>
+<h3>Why lenders care</h3>
+<p>Climate losses reach a loan through three channels, all modelled here:</p>
+<ol>
+  <li><b>Cash flow.</b> Repair costs and days offline reduce earnings (EBITDA), so less cash is left to pay the loan.</li>
+  <li><b>Collateral.</b> An asset that loses money every year to floods, or pays a carbon price, is worth less, so the
+  lender recovers less if it has to sell it.</li>
+  <li><b>Severe-year stress.</b> A single extreme event can wipe out a year's cash flow even if the average loss is small.
+  Defaults usually happen in bad years, not average ones.</li>
+</ol>
+
+<h2 id="s3">3 · Climate Scenarios and Models</h2>
+<h3>Scenarios: storylines, not forecasts</h3>
+<p>Nobody knows how much the world will emit, so climate science works with <b>scenarios</b>: internally consistent
+storylines of future emissions and socio-economic development. A scenario is not a prediction and carries no probability;
+it answers "what if?".</p>
+<ul>
+  <li><b>RCPs</b> (Representative Concentration Pathways), used in the 5th round of climate model experiments
+  (<b>CMIP5</b>, around 2013), are named after how much extra energy the atmosphere traps by 2100: RCP4.5 means 4.5 W/m².</li>
+  <li><b>SSPs</b> (Shared Socioeconomic Pathways), used in the 6th round (<b>CMIP6</b>, around 2021), pair a storyline
+  of society (SSP1 sustainability to SSP5 fossil-fuelled development) with a forcing level: SSP2-4.5 is "middle of the
+  road" society reaching 4.5 W/m².</li>
+</ul>
+<p>The tool offers two physical scenarios plus today's baseline. The flood data is RCP-based, while the heat, drought and
+wind data is SSP-based, so each RCP is paired with its nearest SSP:</p>
+<table>
+<thead><tr><th>Label in the tool</th><th>Flood data used</th><th>Warming by 2081–2100<br>(IPCC AR6 best estimate)</th><th>Closest NGFS family</th></tr></thead>
+<tbody>
+<tr><td class="k">Baseline (today)</td><td>Historical: riverine from observed weather centred on 1980; coastal present day</td><td class="n">≈1.1 °C so far</td><td>–</td></tr>
+<tr><td class="k">SSP2-4.5</td><td>RCP4.5</td><td class="n">≈2.7 °C</td><td>Hot House World (Current Policies, NDCs)</td></tr>
+<tr><td class="k">SSP5-8.5</td><td>RCP8.5</td><td class="n">≈4.4 °C</td><td>Beyond NGFS: severe physical stress</td></tr>
+</tbody></table>
+<p>Results are produced for three <b>horizons</b>: 2030, 2050 and 2080. In climate data a horizon is a window of years
+(typically 20–30) centred on that year, not a single year.</p>
+<h3>Climate models and ensembles</h3>
+<p>A <b>global climate model (GCM)</b> simulates the atmosphere, oceans, ice and land on a grid. Different research
+centres build different GCMs, and they disagree, especially about rainfall. Running several models on the same scenario
+gives an <b>ensemble</b>; the spread of the ensemble is one measure of uncertainty. This tool uses 5 GCMs for river
+flooding and 6 for heat and drought, and reports the spread as the <b>climate band</b> (Section 17).</p>
+<p><b>Model bias.</b> Every GCM has systematic errors: one may be too dry over India, another too wet. Comparing a model's
+future with <em>observations</em> today mixes that bias into the apparent climate change. The standard cure, used
+throughout this tool, is to compare each model only with itself (its own historical run) or to apply its <em>change</em>
+to observed conditions (the delta method, Section 8).</p>
+<h3>NGFS scenarios</h3>
+<p>The <b>Network for Greening the Financial System (NGFS)</b> is a group of central banks and supervisors that publishes
+standard climate scenarios for financial stress tests. Phase 5 (November 2024) has seven scenarios in four families:</p>
+<table>
+<thead><tr><th>Family</th><th>Scenarios</th><th>Story</th></tr></thead>
+<tbody>
+<tr><td class="k">Orderly</td><td>Net Zero 2050 · Below 2 °C · Low Demand</td><td>Early, smooth policy; high carbon prices soon, low physical risk</td></tr>
+<tr><td class="k">Disorderly</td><td>Delayed Transition</td><td>Little action until 2030, then abrupt, steep carbon prices</td></tr>
+<tr><td class="k">Hot House World</td><td>NDCs · Current Policies</td><td>Only today's pledges or policies; low carbon prices, high physical risk</td></tr>
+<tr><td class="k">Too Little, Too Late</td><td>Fragmented World</td><td>Uneven, late action; both transition and physical risk elevated</td></tr>
+</tbody></table>
+<p>This tool uses NGFS directly for transition risk (carbon prices, Section 24). For physical risk it uses the RCP/SSP
+data above and maps each scenario to the nearest NGFS family by end-of-century warming. The orderly NGFS scenarios stay
+below 2 °C, near SSP1-2.6, which the flood dataset does not provide; so the physical and transition scenarios are chosen
+separately in the tool, and a user should pick a coherent pair (for example SSP2-4.5 with Current Policies).</p>
+
+<h2 id="s4">4 · The Language of Probability</h2>
+<h3>Return period and annual exceedance probability</h3>
+<p>Hazard data is published by <b>return period</b>. The "100-year flood" at a site is the flood depth that is equalled
+or exceeded with probability 1/100 = 1% in any given year. That 1% is the <b>annual exceedance probability (AEP)</b>.</p>
+<div class="eq">AEP = 1 / return period          100-year flood ⇔ 1% chance each year
+P(at least one in N years) = 1 − (1 − 1/T)^N</div>
+<div class="box"><div class="box-title"><span class="chip in">Why</span> "1-in-100" does not mean "once a century"</div>
+<p>A 100-year flood can happen two years running. Over a 30-year loan, the chance of at least one 100-year flood is
+1 − 0.99<sup>30</sup> ≈ 26%. Over 100 years it is 63%. A lender holding many plants for decades will see several
+"100-year" events somewhere in the book.</p></div>
+<p>The flood data gives depths for nine return periods: <b>2, 5, 10, 25, 50, 100, 250, 500 and 1000 years</b>. Cyclone
+data gives wind speeds for 19 return periods from 10 to 1000 years.</p>
+<h3>From events to an annual number: the loss exceedance curve</h3>
+<p>For each return period we can compute the loss that event would cause. Plotting loss against AEP gives the
+<b>loss exceedance curve</b>: frequent events (right) cause small losses, rare events (left) cause large ones.</p>
+<p><b>Expected annual loss (EAL)</b> is the area under that curve: the long-run average loss per year, counting every
+possible event weighted by its probability. EAL is the climate equivalent of an expected loss in credit: it is the cost
+you should expect to bear on average, and it is what feeds the "average year" in the credit model.</p>
+<figure><img src="fig/loss_exceedance.svg">
+<div class="figcap"><b>Figure 1. Loss exceedance curve and EAL, Simhadri today (river flooding).</b> Each point is the loss
+in one return-period event. Defences built to the 50-year standard remove every event more frequent than that (right of
+the dashed line). The shaded area is the expected annual loss.</div></figure>
+<p>EAL alone hides the tail, so the tool also reports <b>event losses</b>: the loss in the 1-in-100 and 1-in-250 year
+event. A plant can have a small EAL (defences usually hold) and a large 1-in-100 year loss (when they fail, they fail
+badly). The credit model uses both: EAL for the average year and the 1-in-100 year loss for the stress year.</p>
+
+</section>
+
+<!-- ============================================================ PART II -->
+<section class="part">
+<div class="part-title">Part II</div>
+<h1>The Physical Risk Engine</h1>
+<p class="lede">How a list of plant coordinates becomes flood, wind, heat and drought losses with uncertainty ranges and
+quality flags.</p>
+
+<h2 id="s5">5 · The Pipeline at a Glance</h2>
+<div class="flow">
+  <div class="lane">Inputs</div>
+  <div class="st dark"><b>Portfolio CSV</b><i>id, lat, lon, value, asset type; optional capacity, fuel, cooling, elevation, defences, loan terms</i></div>
+  <div class="st"><b>Hazard grids</b><i>Aqueduct floods, IRIS cyclones, OSC heat &amp; drought, Jupiter fire &amp; hail</i></div>
+  <div class="st"><b>Vulnerability tables</b><i>JRC depth-damage, Eberenz wind, WRI plant downtime</i></div>
+  <div class="st"><b>Defences</b><i>FLOPROS standard of protection, or the portfolio's own value</i></div>
+  <div class="arrow">▼</div>
+  <div class="lane">Physical engine (per asset × hazard × scenario × horizon × climate model)</div>
+  <div class="st"><b>Sample hazard</b><i>value at the asset's grid cell for every return period</i></div>
+  <div class="st"><b>Correct &amp; protect</b><i>riverine delta correction; defence height fixed; floor elevation subtracted</i></div>
+  <div class="st"><b>Damage &amp; downtime</b><i>curves turn depth / speed / heat into % damaged and days offline</i></div>
+  <div class="st"><b>Loss metrics</b><i>EAL, 1-in-100, 1-in-250 loss; expected and event downtime</i></div>
+  <div class="arrow">▼</div>
+  <div class="lane">Summaries</div>
+  <div class="st"><b>Uncertainty bands</b><i>climate spread, vulnerability ±1 sd, defences min–max, combined</i></div>
+  <div class="st"><b>All-hazard totals</b><i>flood + wind, capped at asset value and 365 days</i></div>
+  <div class="st"><b>Review flags</b><i>implausible loss, chronic flooding, desert drought, data gaps</i></div>
+  <div class="st"><b>Screening</b><i>wildfire and hail levels (not money)</i></div>
+  <div class="arrow">▼</div>
+  <div class="lane">Credit translation (per loan)</div>
+  <div class="st acc"><b>Loan book</b><i>EBITDA from capacity × tariff; debt sized to LTV and DSCR limits</i></div>
+  <div class="st acc"><b>Climate cost</b><i>damage + lost generation + carbon cost after pass-through</i></div>
+  <div class="st acc"><b>Haircut, LTV, DSCR</b><i>average year and 1-in-100 year</i></div>
+  <div class="st acc"><b>Grade → PD, LGD → EL</b><i>master scale; migration; basis points of exposure</i></div>
+</div>
+<p class="figcap"><b>Figure 2. The pipeline.</b> Each box is a module in the code (<code>stresstest/</code>). Everything
+above the credit lane is computed once per run; the credit lane recomputes instantly when a credit slider moves.</p>
+<p>The engine works on a long table with one row per <b>asset × hazard × scenario × horizon × ensemble member</b>.
+For India's 168 plants that is about 8,400 rows of flood results alone (50 per plant). Members are then collapsed into bands
+(low / central / high), and assets are summed into portfolio totals.</p>
+
+<h2 id="s6">6 · Inputs: the Portfolio File</h2>
+<p>A portfolio is a CSV file with one row per asset. Only five columns are required; every other column has a default,
+and every default can be overridden per asset. This is deliberate: the same file format works for a list of factories
+with nothing but coordinates and values, and for a detailed loan tape.</p>
+<table>
+<thead><tr><th>Column</th><th>Needed</th><th>Meaning</th><th>Default if blank</th><th>Feeds</th></tr></thead>
+<tbody>
+<tr><td class="k">asset_id, lat, lon</td><td>yes</td><td>Identifier and location (decimal degrees)</td><td>–</td><td>All hazard lookups; region and country</td></tr>
+<tr><td class="k">value</td><td>yes</td><td>Replacement value of the asset</td><td>–</td><td>Damage in money; collateral; % results</td></tr>
+<tr><td class="k">asset_type</td><td>yes</td><td>residential, commercial, industrial, transport, infrastructure, agriculture</td><td>–</td><td>Which damage curve; default work intensity</td></tr>
+<tr><td class="k">name, currency</td><td>no</td><td>Display name; one currency per portfolio</td><td>asset_id; USD</td><td>Labels</td></tr>
+<tr><td class="k">structure_share</td><td>no</td><td>Share of value that can be damaged (excludes land)</td><td>1.0 (slider)</td><td>Damageable value</td></tr>
+<tr><td class="k">elevation_m</td><td>no</td><td>Floor height above surrounding ground (m)</td><td>0</td><td>Effective flood depth</td></tr>
+<tr><td class="k">flood_protection_rp</td><td>no</td><td>Defence standard in years (e.g. 100)</td><td>FLOPROS</td><td>Which floods are stopped</td></tr>
+<tr><td class="k">capacity_mw, fuel</td><td>no</td><td>Power plant size; Coal / Gas / Oil / Nuclear</td><td>not a plant</td><td>Revenue, EBITDA, downtime, emissions</td></tr>
+<tr><td class="k">cooling</td><td>no</td><td>seawater / freshwater / dry</td><td>seawater if ≤ 10 km from coast</td><td>Drought exposure</td></tr>
+<tr><td class="k">work_intensity</td><td>no</td><td>low / medium / high / none</td><td>by asset type</td><td>Heat work-loss indicator</td></tr>
+<tr><td class="k">annual_labour_cost, annual_cooling_cost</td><td>no</td><td>Operating costs</td><td>none (no money)</td><td>Heat costs in money</td></tr>
+<tr><td class="k">loan_amount, loan_tenor_years, interest_rate</td><td>no</td><td>Loan terms</td><td>sized; 20 y; 8.5%</td><td>Exposure, debt service</td></tr>
+<tr><td class="k">annual_ebitda, tariff_per_mwh, capacity_factor</td><td>no</td><td>Plant economics</td><td>computed; 60; by fuel</td><td>Earnings and lost earnings</td></tr>
+<tr><td class="k">insured_share</td><td>no</td><td>Share of physical damage insured</td><td>0</td><td>Net damage</td></tr>
+<tr><td class="k">annual_emissions_t</td><td>no</td><td>Tonnes CO<sub>2</sub> a year</td><td>generation × emission factor</td><td>Carbon cost</td></tr>
+</tbody></table>
+<p>On loading, every row is validated (coordinates in range, known asset types, one currency, non-negative values) and
+two columns are added from the location: the <b>region</b> (continent, which picks the damage curve) and the
+<b>country</b> (which picks the cyclone calibration and the carbon price). Both come from Natural Earth country outlines.</p>
+<h3>The two real portfolios</h3>
+<p>Both portfolios are built from the <b>WRI Global Power Plant Database (GPPD) v1.3.0</b>, a public list of about 35,000
+plants with coordinates, capacity and fuel (<code>scripts/build_power_portfolio.py</code>).</p>
+<ul>
+<li><b>India Thermal Power Fleet:</b> every Indian coal, gas and nuclear plant of at least 500 MW: 168 plants, 214 GW
+(147 coal, 16 gas, 5 nuclear), valued at USD 261 bn.</li>
+<li><b>Global Large Power Plants:</b> coal, gas, oil and nuclear plants of at least 2,500 MW outside India: 239 plants in
+31 countries, valued at USD 1.27 trillion.</li>
+</ul>
+<p>Plant <b>value</b> is a replacement-cost estimate: capacity × an assumed capital cost of USD 1,200 per kW for coal,
+700 for gas, 1,000 for oil and 2,800 for nuclear. These are round numbers; they set the weighting between fuels but do not
+change percentage results within a fuel. (The nuclear figure is low for OECD countries, where new nuclear costs several
+times more.)</p>
+
+<h2 id="s7">7 · Reading Hazard Data</h2>
+<p>All hazard data comes from the public <b>OS-Climate</b> data store (an open-source industry project for climate data),
+which mirrors the original datasets as <b>Zarr</b> arrays on Amazon S3. Zarr stores a large grid in small chunks, so the
+tool can download only the chunks that contain its assets instead of whole global files (<code>zarr_http.py</code>).</p>
+<p>For each asset and dataset, the tool reads the value in the grid cell containing the asset's coordinates (nearest
+cell; no interpolation between cells). Values are stored in a local <b>point cache</b>
+(<code>data/cache/hazard_points.parquet</code>, about 505,000 values) so the dashboard runs offline and instantly. An
+uploaded portfolio with new locations is fetched once (10–20 seconds) and cached.</p>
+<table>
+<thead><tr><th>Hazard</th><th>Dataset</th><th>Grid</th><th>Scenarios / horizons</th><th>Members</th></tr></thead>
+<tbody>
+<tr><td class="k">River flood</td><td>WRI Aqueduct Floods v2</td><td>~1 km</td><td>Baseline; RCP4.5, RCP8.5 × 2030, 2050, 2080</td><td>5 GCMs</td></tr>
+<tr><td class="k">Coastal flood</td><td>WRI Aqueduct Floods v2 (with subsidence)</td><td>~1 km</td><td>same</td><td>3 sea-level percentiles</td></tr>
+<tr><td class="k">Flood defences</td><td>FLOPROS</td><td>~2 km</td><td>present day</td><td>min, max</td></tr>
+<tr><td class="k">Cyclone wind</td><td>IRIS</td><td>~10 km</td><td>2010; SSP2-4.5, SSP5-8.5 in 2050</td><td>1</td></tr>
+<tr><td class="k">Hot air</td><td>OSC days above 25–55 °C (NEX-GDDP-CMIP6)</td><td>~25 km</td><td>historical; SSPs × 3 horizons</td><td>6 GCMs</td></tr>
+<tr><td class="k">Drought</td><td>OSC months below SPEI thresholds</td><td>~25 km</td><td>same</td><td>6 GCMs</td></tr>
+<tr><td class="k">Work heat, cooling</td><td>OSC work loss, cooling degree days</td><td>~25 km</td><td>to 2050 / 2080</td><td>6 GCMs</td></tr>
+<tr><td class="k">Wildfire, hail</td><td>Jupiter Intelligence</td><td>~25 km</td><td>SSP5-8.5, 2020 and 2050</td><td>1</td></tr>
+</tbody></table>
+<p>Points that fall on permanent water or outside a model's domain return a "no data" code (−9999). They are treated as
+dry for that hazard and reported as a warning, because a power plant on the shore of an estuary often lands on a water cell
+at 1 km resolution.</p>
+
+<h2 id="s8">8 · Flood Hazard</h2>
+<h3>What the data is</h3>
+<p><b>WRI Aqueduct Floods</b> (Ward et al., 2020) gives, for every ~1 km cell of the world, the depth of water in metres
+for each of the nine return periods. Two flood types are modelled separately:</p>
+<ul>
+<li><b>Riverine (fluvial) flooding:</b> rivers overtopping their banks after heavy rain upstream. Baseline from a
+hydrological model driven by observed weather (WATCH, 1960–1999, centred 1980); futures from the same model driven by 5
+CMIP5 GCMs: GFDL-ESM2M, HadGEM2-ES, IPSL-CM5A-LR, MIROC-ESM-CHEM and NorESM1-M.</li>
+<li><b>Coastal flooding:</b> storm surge and high tides on top of sea level. Futures add sea-level rise at three
+percentiles (5th, 50th, 95th) of the projection. The variant used includes <b>land subsidence</b> (ground sinking, often
+from groundwater extraction), which matters greatly in deltas such as the Hooghly near Kolkata.</li>
+</ul>
+<p><b>Not modelled:</b> pluvial (rainfall) flooding, where intense rain overwhelms drains far from any river. In Indian
+cities it is often the dominant flood risk. This is one of the largest gaps in the tool.</p>
+<h3>The riverine bias correction (delta method)</h3>
+<p>The riverine baseline comes from observed weather, but the futures come from climate models that have no historical
+run of their own in this dataset. If you compare them directly, model bias looks like climate change. In India the models
+start out drier than observed, so raw riverine flood loss appears to <em>fall</em> by 2030 (from 0.093% to about 0.06% of
+fleet value), which is not a credible forecast.</p>
+<p>The tool therefore uses the <b>change-factor (delta) method</b>, standard in climate impact studies. For every model,
+return period and horizon:</p>
+<div class="eq">depth_corrected(model, year, T) = depth_observed_today(T) + [ depth_model(year, T) − depth_model(2030, T) ]
+then floored at 0 and forced to rise with return period</div>
+<p>Each model therefore starts from today's observed baseline in 2030 and adds only its <em>own</em> projected change
+after 2030. Two consequences: riverine risk in 2030 equals today's (any change between 1980 and 2030 cannot be separated
+from bias with this data and is taken as zero, a slight understatement); and the climate band for riverine flooding is zero
+in 2030 and widens later.</p>
+<div class="box warn"><div class="box-title">Models disagree on direction</div>
+<p>At some sites the five models disagree on whether floods get worse. At Simhadri, two models show the 100-year flood
+deepening from 0.57 m to about 1.0 m by 2080 under SSP5-8.5 while another shows almost no change. The median can
+therefore fall between horizons, or sit lower under SSP5-8.5 than SSP2-4.5 for one asset. That is the source data, not an
+error. The climate band shows the disagreement.</p></div>
+
+<h2 id="s9">9 · Flood Defences</h2>
+<h3>Standard of protection</h3>
+<p>Levees, embankments and sea walls are designed to hold back floods up to a certain size, called the <b>standard of
+protection</b> and expressed as a return period. A "100-year defence" stops every flood up to the 100-year event; larger
+floods overtop it and the full flood reaches the asset.</p>
+<p>The default comes from <b>FLOPROS</b> (Scussolini et al., 2016), a global database of estimated protection standards,
+which the OS-Climate store provides as a <b>minimum</b> and <b>maximum</b> estimate for riverine and coastal flooding. The
+tool uses the minimum by default (the conservative choice); the sidebar can switch to the maximum or to no defences, and a
+value in the portfolio's <code>flood_protection_rp</code> column always wins.</p>
+<div class="box warn"><div class="box-title">FLOPROS has no site detail for India</div>
+<p>FLOPROS assigns all 167 covered Indian plants the same 50-year standard for both flood types. In practice, the "default
+protection" for India is a single national assumption. With no defences, the fleet's flood EAL is eight times higher
+(0.83% vs 0.10% of value), so site-level defence data is worth more than any other refinement.</p></div>
+<h3>Defences keep their height as floods worsen (dynamic protection)</h3>
+<p>A defence is a physical structure of fixed height. If today's 50-year flood reaches 0.48 m, the defence is built to
+hold back 0.48 m of water. As the climate changes, a 0.48 m flood becomes more frequent. The defence still holds back 0.48
+m, but that is now, say, the 13-year flood. So its effective standard of protection <em>falls</em>.</p>
+<div class="eq">design depth   = depth today at the design return period  (e.g. 50-year → 0.48 m)
+effective RP   = the future return period whose depth first reaches the design depth
+                 (interpolated in log return period)</div>
+<figure><img src="fig/depth_curve.svg">
+<div class="figcap"><b>Figure 3. Flood depth by return period at Simhadri.</b> Today (grey) the defence height, set by
+today's 50-year flood, sits at 0.48 m. By 2080 under SSP5-8.5 (median model, orange), that depth is reached by roughly the
+13-year flood: the same wall now protects against a much smaller share of events.</div></figure>
+<p>The alternative, holding the return period fixed ("the defence always protects to 50 years"), assumes defences are
+raised in step with climate change at no cost. On India's fleet it would report almost no climate change (flood EAL 0.10%
+→ 0.14% by 2080 instead of 0.10% → 0.28%). The sidebar toggle "Defences Keep Their Height as Floods Worsen" switches
+between the two. <b>Coastal</b> design heights are read from the historical baseline; <b>riverine</b> from each model's
+corrected 2030 run, which after the delta correction equals today's baseline.</p>
+
+<h2 id="s10">10 · Vulnerability: From Water Depth to Damage</h2>
+<h3>Effective depth</h3>
+<p>What matters is water above the floor, not above the ground:</p>
+<div class="eq">effective depth = max(0, flood depth − elevation_m)</div>
+<p>Raising a plant by 1 m (an adaptation option in the sidebar) removes all floods under 1 m and reduces deeper ones by 1
+m.</p>
+<h3>Depth-damage curves</h3>
+<p>A <b>depth-damage curve</b> gives the share of an asset's value destroyed at each water depth. The tool uses the
+<b>JRC global flood depth-damage functions</b> (Huizinga, de Moel and Szewczyk, 2017, European Commission Joint Research
+Centre), which give curves for six asset classes and six continents, each with a mean and a standard deviation. Power plants
+use the <b>industrial buildings</b> curve for their continent. There is no published global curve for power plants; this
+is a proxy.</p>
+<figure><img src="fig/damage_curve.svg">
+<div class="figcap"><b>Figure 4. JRC industrial buildings, Asia.</b> Half a metre of water damages 28% of value on the
+mean curve; 1 m damages 48%; 6 m destroys everything. The grey band is ±1 standard deviation, used for the vulnerability
+uncertainty (Section 17).</div></figure>
+<h3>Damageable value</h3>
+<p>The curves are calibrated on construction cost, not market value including land. So damage applies to</p>
+<div class="eq">damageable value = value × structure_share          loss(T) = damage_fraction(effective depth(T)) × damageable value</div>
+<p>For the power portfolios <code>structure_share</code> is 1 because the value is already a replacement cost.</p>
+
+<h2 id="s11">11 · Loss Metrics</h2>
+<h3>Expected annual loss</h3>
+<p>With losses L<sub>i</sub> at return periods T<sub>i</sub> (probabilities p<sub>i</sub> = 1/T<sub>i</sub>), EAL is the area
+under the loss exceedance curve, computed by the <b>trapezoidal rule</b> (straight lines between points):</p>
+<div class="eq">EAL = Σ ½ (L_i + L_i+1) × (p_i − p_i+1)  +  L_max × p_max
+      (body: between return periods)       (tail: events rarer than 1000 years cause the 1000-year loss)</div>
+<p>Two tail assumptions are explicit: events more frequent than the 2-year flood cause no loss, and events rarer than the
+1000-year flood cause the same loss as the 1000-year flood. With a defence standard S, all events more frequent than S
+are removed; the curve is interpolated in log(return period) to start exactly at S (Figure 1).</p>
+<h3>Event losses</h3>
+<p>The 1-in-100 and 1-in-250 year losses are read off the loss curve, interpolating linearly in log(return period), and
+set to zero if the defence holds against that event (effective standard ≥ 100 or 250 years).</p>
+<div class="box"><div class="box-title">Portfolio event losses are an upper bound</div>
+<p>Adding every plant's own 1-in-100 year loss assumes all plants flood in the same year. In reality floods are
+spatially correlated but not perfectly: a Ganges flood does not hit Gujarat. A true portfolio "probable maximum loss"
+(PML) needs a simulated event set, which this tool does not have. Treat portfolio 1-in-100 figures as a worst-case
+sum.</p></div>
+<h3>Flood downtime</h3>
+<p>For power plants, flooding also stops generation. The tool uses the depth-to-downtime curve from WRI's study of
+thermal power plants (Luo et al., 2023): 1 day at 0.1 m, 7 days at 0.3 m, 30 days at 0.5 m, 180 days at 0.7 m and a full
+year at 1 m. Expected downtime (days a year) is the EAL of this curve, computed exactly like money EAL, with the same
+defences; event downtime is the 1-in-100 year value.</p>
+<figure><img src="fig/plant_curves.svg">
+<div class="figcap"><b>Figure 5. Plant vulnerability curves (WRI, Luo et al. 2023).</b> Left: days of lost generation by
+flood depth. Right: share of output lost by degrees above the plant's design air temperature, for gas turbines (steeper)
+and steam units.</div></figure>
+<p>Five metrics are produced for every asset, hazard, scenario, horizon and model:</p>
+<table>
+<thead><tr><th>Metric</th><th>Unit</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td class="k">eal</td><td>money / year</td><td>Average-year damage; dashboard headline; credit average year</td></tr>
+<tr><td class="k">loss_rp100, loss_rp250</td><td>money</td><td>Severe-year damage; credit stress year (rp100)</td></tr>
+<tr><td class="k">downtime_days</td><td>days / year</td><td>Average-year lost generation</td></tr>
+<tr><td class="k">downtime_rp100</td><td>days</td><td>Lost generation in the 1-in-100 year flood</td></tr>
+</tbody></table>
+
+<h2 id="s12">12 · Tropical Cyclone Wind</h2>
+<h3>Hazard: IRIS</h3>
+<p><b>IRIS</b> (Imperial College Storm Model; Sparks and Toumi, 2024) simulates tens of thousands of years of synthetic
+tropical cyclones and gives the peak sustained wind speed (m/s) for return periods of 10 to 1000 years on a ~10 km grid,
+for today (2010) and for 2050 under SSP2-4.5 and SSP5-8.5. Cells with no cyclone activity are empty, meaning no wind risk.
+Because IRIS stops at 2050, <b>2030 is interpolated</b> between 2010 and 2050, and <b>2080 is held at the 2050 level</b>,
+which understates 2080.</p>
+<h3>Vulnerability: Eberenz et al. (2021)</h3>
+<p>Wind damage follows the regional impact functions of Eberenz, Lüthi and Bresch (2021), built for the CLIMADA model on the
+classic form of Emanuel (2011):</p>
+<div class="eq">v = max(V − 25.7, 0) / (V_half − 25.7)          damage fraction = v³ / (1 + v³)
+V        = wind speed (m/s);  25.7 m/s = threshold below which there is no damage
+V_half   = speed at which half the value is destroyed, calibrated per ocean basin</div>
+<p>V<sub>half</sub> is calibrated to historical cyclone losses for nine basins (for example "NI", the North Indian Ocean,
+covering India, Bangladesh, Myanmar, Sri Lanka, Pakistan and Oman); elsewhere the global calibration is used. The paper
+gives two calibrations; the tool uses the RMSF one as central and the TDR one for the uncertainty band. For India,
+V<sub>half</sub> = 58.7 m/s (central) and 70.8 m/s (milder).</p>
+<figure><img src="fig/wind_curve.svg">
+<div class="figcap"><b>Figure 6. Cyclone damage function, North Indian Ocean basin.</b> At 50 m/s, about 28% of value is
+damaged on the central calibration. The dashed line is the paper's alternative calibration, used as the lower end of the
+vulnerability band.</div></figure>
+<div class="box warn"><div class="box-title">Likely overstated for power plants</div>
+<p>These functions were calibrated on total economic losses, dominated by housing. Engineered plants built to wind codes
+are probably sturdier, so wind losses here are best read as an upper estimate. For India's fleet, wind is the largest
+single hazard today (0.10% of value a year), driven by east-coast plants.</p></div>
+<p>Wind losses are treated like flood losses (EAL, 1-in-100, 1-in-250) and join the all-hazard total. Wind is assumed to
+cause no downtime beyond repair (no published curve), and no defences apply.</p>
+
+<h2 id="s13">13 · Power Plant Downtime: Flood, Hot Air, Drought</h2>
+<p>Thermal power plants lose output in two slow-moving ways besides floods. Both follow the WRI study (Luo et al., 2023)
+as implemented by OS-Climate, and both are expressed as <b>equivalent full days of lost generation a year</b>, so they add
+directly to flood downtime.</p>
+<h3>Hot air (derating)</h3>
+<p>Turbines and cooling systems lose efficiency in hot air. Each plant is assumed to be designed for its local climate:
+its <b>design temperature</b> is the 90th percentile of daily air temperature in the historical run of the <em>same</em>
+climate model (so model bias cancels). For each temperature band above the design temperature, a published share of output
+is lost (Figure 5): gas turbines lose 10% at 10 °C above design and 50% at 30 °C; steam units 2% at 6 °C and 15% at 30 °C.
+Above 50 °C the plant shuts down.</p>
+<div class="eq">heat downtime (days) = 365 × Σ over bands [ share of the year in the band × output lost in the band ]</div>
+<h3>Drought (cooling water)</h3>
+<p>Steam plants (coal, oil, nuclear) need large volumes of cooling water. In drought, river and lake withdrawals can be
+curtailed. The hazard is the <b>SPEI-12</b> (Standardised Precipitation-Evapotranspiration Index over 12 months): 0 is
+normal, −1 moderately dry, −2 severely dry, below −3 exceptional. Output loss is zero above SPEI −2, 10% at −2.5,
+20% at −3 and 100% at −3.6.</p>
+<p>Only <b>freshwater-cooled steam units</b> are exposed. Gas turbines need little water, and seawater-cooled or dry-cooled
+(air-cooled) units do not depend on rivers. The <code>cooling</code> column says which; where it is blank, a plant within
+<b>10 km of the coast</b> is assumed seawater-cooled.</p>
+<div class="box warn"><div class="box-title">SPEI misbehaves in deserts</div>
+<p>SPEI measures dryness relative to each location's own normal. In a desert, warming alone pushes it to "extreme" most of
+the year, producing implausible downtime. Plants with more than 30 days a year of heat plus drought downtime are flagged
+for review rather than trusted.</p></div>
+<p>For India's fleet, heat and drought downtime is small: about 0.7 days a year on average today, rising to 2.7 days by
+2080 under SSP5-8.5. It is real but second-order next to flood and wind.</p>
+
+<h2 id="s14">14 · Heat and People</h2>
+<p>The Heat tab reports two further indicators that do not damage plants but raise operating costs:</p>
+<ul>
+<li><b>Work hours lost to heat stress</b>, from wet-bulb globe temperature (a measure of heat stress that combines
+temperature, humidity, sun and wind), at the asset's <b>work intensity</b> (light office work, medium industrial work, heavy
+manual work). Available to 2050. It assumes un-cooled conditions, so it overstates air-conditioned sites.</li>
+<li><b>Cooling degree days (CDD)</b> above 18 °C: the sum over the year of how far daily mean temperature exceeds 18 °C,
+a standard proxy for air-conditioning demand. Available to 2080.</li>
+</ul>
+<p>Both are computed per climate model relative to that model's own historical run. They become money only where the
+portfolio supplies annual labour or cooling costs: labour cost increase = change in hours lost × labour cost; cooling cost
+increase = % change in CDD × cooling cost. They are not part of the credit calculation.</p>
+
+<h2 id="s15">15 · Screening Hazards: Wildfire and Hail</h2>
+<p>For hazards without a damage model that fits power plants, the tool shows a <b>screening level</b> from Very Low to Very
+High instead of money, so they appear in the review matrix but never in loss or credit figures. Data: Jupiter Intelligence
+indicators (SSP5-8.5, 2020 and 2050).</p>
+<table>
+<thead><tr><th>Screen</th><th>Indicator</th><th class="n">Low from</th><th class="n">Medium</th><th class="n">High</th><th class="n">Very High</th></tr></thead>
+<tbody>
+<tr><td class="k">Wildfire</td><td>Annual probability of fire in the grid cell</td><td class="n">5%</td><td class="n">15%</td><td class="n">30%</td><td class="n">50%</td></tr>
+<tr><td class="k">Hail</td><td>Days a year with hailstones ≥ 5 cm</td><td class="n">0.05</td><td class="n">0.25</td><td class="n">0.75</td><td class="n">1.5</td></tr>
+</tbody></table>
+
+<h2 id="s16">16 · Adding Hazards Together</h2>
+<p>The <b>all-hazard total</b> for each asset adds the hazards that have a money model: riverine flood + coastal flood +
+cyclone wind. Downtime totals add flood downtime (credit adds heat and drought downtime later).</p>
+<p>Two physical caps keep totals possible:</p>
+<ul>
+<li>Money metrics are capped at the <b>damageable value</b>: summing each hazard's own 1-in-100 year loss assumes they all
+strike in one year, which can otherwise exceed the asset's value.</li>
+<li>Downtime is capped at <b>365 days</b> a year.</li>
+</ul>
+<p>Portfolio totals are the sum over assets. Assets flagged for review (Section 18) are reported separately: the dashboard
+shows what share of the total comes from them, and credit totals exclude them by default.</p>
+
+<h2 id="s17">17 · Uncertainty</h2>
+<p>A single number hides how much we do not know. The tool reports a <b>central estimate</b> and a range, and breaks the
+range down by source so you can see which assumption matters most.</p>
+<table>
+<thead><tr><th>Source</th><th>Low end</th><th>High end</th><th>How computed</th></tr></thead>
+<tbody>
+<tr><td class="k">Climate</td><td>10th percentile across models</td><td>90th percentile</td><td>Riverine: 5 GCMs; heat &amp; drought: 6 GCMs; coastal: sea-level p05 and p95 used directly. Central = median (p50).</td></tr>
+<tr><td class="k">Vulnerability</td><td>Damage curves − 1 sd; milder wind calibration</td><td>Damage curves + 1 sd</td><td>Re-run with everything else central</td></tr>
+<tr><td class="k">Protection</td><td>FLOPROS maximum</td><td>FLOPROS minimum (or none)</td><td>Re-run with everything else central</td></tr>
+<tr><td class="k">Combined</td><td colspan="2">central ± √(sum of squared deviations from central)</td><td>Adds sources "in quadrature", as if independent</td></tr>
+</tbody></table>
+<p>With only five or six models, the 10th–90th percentile range is an interpolated "spread of the models", not a
+calibrated confidence interval. When assets or hazards are added, like bands are added (low + low, high + high), which
+assumes everything goes wrong together, so portfolio ranges are wider than a full joint simulation would give.</p>
+<div class="box"><div class="box-title"><span class="chip in">Why</span> Climate is not the largest uncertainty</div>
+<p>On India's fleet, the defence assumption changes flood EAL by a factor of eight; the spread across climate models
+changes it by a factor of two to three. For a lender, collecting defence and elevation data for the most exposed plants
+reduces uncertainty far more than a better climate model.</p></div>
+
+<h2 id="s18">18 · Review Flags and Data Quality</h2>
+<p>Screening data at 1 km produces some results that are physically implausible. Rather than silently trusting or
+dropping them, the tool flags them for a human:</p>
+<table>
+<thead><tr><th>Flag</th><th>Rule</th><th>Usual cause</th></tr></thead>
+<tbody>
+<tr><td class="k">High loss</td><td>All-hazard EAL above 5% of value a year in any scenario</td><td>A plant in a channel or very low-lying cell; a standing plant rarely loses that much every year</td></tr>
+<tr><td class="k">Chronic flooding</td><td>More than 0.1 m above floor in today's 2-year flood, with no defence against it</td><td>Point mislocated into a river, or site that floods most years</td></tr>
+<tr><td class="k">Chronic downtime</td><td>Heat + drought downtime above 30 days a year</td><td>SPEI in a desert</td></tr>
+</tbody></table>
+<p>Four Indian plants are flagged (Uran gas plant, Budge Budge, Barh II and Dahanu), all for high loss. In the global
+portfolio, 32 plants are flagged and they dominate the raw totals, which is why the dashboard reports the flagged share
+and credit totals leave them out unless the "Include Flagged Assets" toggle is on.</p>
+<p>The <b>Review &amp; Data Quality</b> tab shows a check matrix: one row per asset with an issue, one column per check
+(loss level, chronic flooding, model agreement, flood data coverage, defence data source, wildfire, hail, plant downtime),
+each cell coloured by status. Model agreement is flagged when the climate range is more than twice the central estimate.</p>
+</section>
+
+<!-- ============================================================ PART III -->
+<section class="part">
+<div class="part-title">Part III</div>
+<h1>Credit Translation</h1>
+<p class="lede">How annual climate costs become loan-level coverage ratios, grades, probabilities of default and expected
+credit loss. Each plant is treated as the collateral and the source of cash for one loan.</p>
+
+<h2 id="s19">19 · Credit Vocabulary</h2>
+<table>
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td class="k">EBITDA</td><td>Earnings before interest, tax, depreciation and amortisation: the cash a business generates from operations, before paying lenders and tax.</td></tr>
+<tr><td class="k">EAD / exposure</td><td>Exposure at default: how much the lender has lent and stands to lose. Here, the loan amount.</td></tr>
+<tr><td class="k">Debt service</td><td>The annual payment of interest plus principal on the loan.</td></tr>
+<tr><td class="k">DSCR</td><td>Debt service coverage ratio = cash available for debt service ÷ debt service. 1.5× means 50% headroom; below 1.0× the borrower cannot pay from operations.</td></tr>
+<tr><td class="k">LTV</td><td>Loan-to-value = loan ÷ collateral value. Above 100%, the asset is worth less than the debt.</td></tr>
+<tr><td class="k">Annuity factor</td><td>Present value of receiving 1 a year for n years at interest rate r: (1 − (1+r)<sup>−n</sup>) / r. Converts between an annual amount and a lump sum.</td></tr>
+<tr><td class="k">PD</td><td>Probability of default within one year.</td></tr>
+<tr><td class="k">LGD</td><td>Loss given default: the share of exposure lost if the borrower defaults, after selling the collateral.</td></tr>
+<tr><td class="k">EL</td><td>Expected credit loss = PD × LGD × EAD. Usually quoted in basis points of exposure.</td></tr>
+<tr><td class="k">Basis point (bp)</td><td>0.01%. 100 bps = 1%. An EL of 40 bps on USD 1 bn is USD 4 M a year.</td></tr>
+<tr><td class="k">Master scale</td><td>A bank's table mapping internal grades to PDs. Here grades come from DSCR.</td></tr>
+<tr><td class="k">Rating migration</td><td>Movement of loans between grades, shown as a matrix: rows = grade today, columns = grade under the scenario.</td></tr>
+<tr><td class="k">Haircut</td><td>A reduction applied to a collateral value to reflect a risk.</td></tr>
+<tr><td class="k">Covenant</td><td>A loan condition, typically a minimum DSCR (e.g. 1.0× or 1.2×); a breach lets the lender intervene.</td></tr>
+<tr><td class="k">Project finance</td><td>Lending against a single asset's cash flows, typical for power plants; debt is sized to what the cash flow can support.</td></tr>
+<tr><td class="k">Pass-through</td><td>The share of a cost (here carbon) the plant can recover from buyers through its tariff, e.g. under a change-in-law clause in a power purchase agreement (PPA).</td></tr>
+</tbody></table>
+
+<h2 id="s20">20 · Building the Loan Book</h2>
+<p>Real loan terms and plant financials are rarely public, so the tool builds a <b>synthetic loan book</b> from capacity and
+fuel, with every input overridable by a portfolio column. The defaults are illustrative and appear in the sidebar under
+"Credit Assumptions".</p>
+<h3>Plant economics</h3>
+<div class="eq">generation (MWh/yr)   = capacity_mw × capacity_factor × 8,760 hours
+revenue              = generation × tariff_per_mwh
+EBITDA               = revenue × EBITDA margin                    (non-plants: value × 12%)
+earnings lost / day  = revenue × contribution margin ÷ 365        (revenue lost, less fuel not burned)</div>
+<table>
+<thead><tr><th>Fuel</th><th class="n">Capacity factor</th><th class="n">EBITDA margin</th><th class="n">Contribution margin</th><th class="n">Emissions (t CO<sub>2</sub>/MWh)</th></tr></thead>
+<tbody>
+<tr><td class="k">Coal</td><td class="n">60%</td><td class="n">35%</td><td class="n">45%</td><td class="n">1.00</td></tr>
+<tr><td class="k">Gas</td><td class="n">45%</td><td class="n">30%</td><td class="n">40%</td><td class="n">0.40</td></tr>
+<tr><td class="k">Oil</td><td class="n">30%</td><td class="n">25%</td><td class="n">35%</td><td class="n">0.75</td></tr>
+<tr><td class="k">Nuclear</td><td class="n">80%</td><td class="n">60%</td><td class="n">70%</td><td class="n">0</td></tr>
+<tr><td class="k">Other</td><td class="n">50%</td><td class="n">30%</td><td class="n">40%</td><td class="n">0</td></tr>
+</tbody></table>
+<p>Tariff: USD 60 per MWh for all plants. As a check, the India fleet's coal plants generate about 1,000 TWh and emit
+about 1 Gt CO<sub>2</sub> a year in the model, close to India's actual coal generation (~1,300 TWh) and emissions
+(~1.1–1.2 Gt).</p>
+<h3>Debt sizing</h3>
+<p>Where no <code>loan_amount</code> is given, debt is sized as a project-finance lender would: the lower of an LTV cap and
+the debt the cash flow can carry at a minimum DSCR.</p>
+<div class="eq">annuity factor AF(r, n) = (1 − (1 + r)^−n) / r
+debt supported by cash  = EBITDA × AF(rate, tenor) ÷ sizing DSCR
+loan (EAD)              = min( LTV cap × value , debt supported by cash )
+debt service            = loan ÷ AF(rate, tenor)</div>
+<p>Defaults: LTV cap 60%, sizing DSCR 1.50×, tenor 20 years, interest 8.5%. Every loan therefore starts "bankable" with
+DSCR ≥ 1.5× before climate is considered. For 152 of the 168 Indian plants the DSCR limit binds; median starting LTV is 58%.</p>
+
+<h2 id="s21">21 · The Annual Climate Cost</h2>
+<p>Physical and transition losses are combined into one annual cost per loan, scenario and horizon:</p>
+<div class="eq">damage (net)        = EAL (all hazards) × (1 − insured_share)
+lost generation     = (flood downtime + heat downtime + drought downtime) × earnings lost per day
+physical cost       = damage (net) + lost generation
+carbon cost         = emissions × carbon price × (1 − pass-through)
+total annual cost   = physical cost + carbon cost</div>
+<p>For the <b>stress year</b> (the 1-in-100 year event), the cost uses the 1-in-100 year loss and downtime instead of the
+averages, and is never allowed to be below the average-year cost:</p>
+<div class="eq">event cost = max( loss_rp100 × (1 − insured) + downtime_rp100 × earnings lost per day , physical cost )</div>
+<p><b>Insurance defaults to zero.</b> Real plants usually carry property and business-interruption insurance, so the
+event-year results are a gross, before-insurance view. The "Insured Share of Physical Damage" slider changes this.</p>
+
+<h2 id="s22">22 · Collateral, LTV and Coverage</h2>
+<h3>Collateral haircut</h3>
+<p>A buyer of the plant would pay less for an asset that costs more every year. The tool values that loss with an
+income approach: the annual cost, capitalised over the asset's remaining life.</p>
+<div class="eq">haircut          = min( total annual cost × AF(discount rate, asset life) , value )
+adjusted value   = value − haircut
+LTV after        = loan ÷ adjusted value</div>
+<p>Defaults: remaining life 25 years, discount rate 9%, so AF ≈ 9.82: every USD 1 M of annual cost cuts collateral by
+about USD 9.8 M.</p>
+<h3>Debt service coverage</h3>
+<div class="eq">DSCR before climate   = EBITDA ÷ debt service
+DSCR average year     = (EBITDA − total annual cost) ÷ debt service
+DSCR 1-in-100 year    = (EBITDA − event cost − carbon cost) ÷ debt service</div>
+<p>The average-year DSCR drives the grade. The 1-in-100 year DSCR is reported as <b>covenant breaches</b>: loans whose
+event-year DSCR falls below 1.0×, meaning that in such a year operations would not cover debt service. A negative DSCR
+means the event's repair bill exceeds a whole year of earnings.</p>
+
+<h2 id="s23">23 · Grades, PD, LGD and Expected Loss</h2>
+<h3>Master scale</h3>
+<p>The average-year DSCR is mapped to a grade and a one-year PD on an <b>illustrative</b> master scale. The grade labels are
+generic; an institution would substitute its own.</p>
+<table class="keep">
+<thead><tr><th>Grade</th><th class="n">Minimum DSCR</th><th class="n">One-year PD</th></tr></thead>
+<tbody>
+<tr><td class="k">A</td><td class="n">2.00×</td><td class="n">0.10%</td></tr>
+<tr><td class="k">BBB</td><td class="n">1.60×</td><td class="n">0.30%</td></tr>
+<tr><td class="k">BB</td><td class="n">1.35×</td><td class="n">1.0%</td></tr>
+<tr><td class="k">B</td><td class="n">1.15×</td><td class="n">3.5%</td></tr>
+<tr><td class="k">CCC</td><td class="n">1.00×</td><td class="n">12%</td></tr>
+<tr><td class="k">CC</td><td class="n">below 1.00×</td><td class="n">30%</td></tr>
+</tbody></table>
+<p>A loan sized at exactly 1.5× DSCR starts at BB. Climate costs push the DSCR down, and grades step down when thresholds
+are crossed. Because the scale is a step function, small cost changes near a threshold cause jumps in PD.</p>
+<h3>Loss given default</h3>
+<p>If the borrower defaults, the lender sells the plant. It recovers a share of the climate-adjusted value (distressed
+sales fetch less than fair value), so LGD rises as the haircut grows:</p>
+<div class="eq">LGD = clip( 1 − recovery rate × adjusted value ÷ loan , floor 15% , cap 90% )</div>
+<p>Recovery rate 45%: with a 60% LTV this gives LGDs of roughly 20–25% for healthy loans, in line with published
+project-finance recovery studies.</p>
+<h3>Expected loss and migration</h3>
+<div class="eq">EL (per loan)   = PD × LGD × loan
+EL (portfolio)  = Σ EL ÷ Σ loan × 10,000      (basis points)</div>
+<p>The <b>rating migration</b> matrix counts loans by grade today (rows) and grade under the selected scenario and horizon
+(columns); the diagonal is unchanged, cells to the right are downgrades.</p>
+
+<h2 id="s24">24 · Transition Risk and NGFS Carbon Prices</h2>
+<h3>Emissions</h3>
+<p>Annual emissions = generation × fuel emission factor (table in Section 20), unless the portfolio gives
+<code>annual_emissions_t</code>. Non-plant assets without that column have no carbon cost.</p>
+<h3>Carbon prices: NGFS Phase 5</h3>
+<p>Carbon prices are the official <b>NGFS Climate Scenarios Phase 5</b> (November 2024) paths, variable
+<code>Price|Carbon</code>, downloaded from the NGFS Scenario Explorer hosted by IIASA
+(<code>data/reference/ngfs_phase5_carbon_price.csv</code>, rebuilt by <code>scripts/fetch_ngfs_carbon_prices.py</code>).</p>
+<ul>
+<li><b>Models.</b> NGFS runs each scenario through three integrated assessment models (IAMs: models linking energy,
+economy, land and climate): GCAM, MESSAGEix-GLOBIOM and REMIND-MAgPIE. They give different prices for the same scenario.
+The central path is the <b>median of the three</b>; any single model can be chosen.</li>
+<li><b>Regions.</b> Plants in India use India's price; all others use the world price. MESSAGEix-GLOBIOM reports South
+Asia rather than India, used as the proxy.</li>
+<li><b>Units.</b> NGFS publishes US dollars of 2010. Prices are converted to 2024 dollars with the US consumer price
+index (CPI-U 313.689 ÷ 218.056 = 1.4386).</li>
+<li><b>Today.</b> No carbon price: India has no economy-wide explicit carbon price, and the paths are projections.</li>
+<li><b>Years between published points</b> are interpolated linearly.</li>
+</ul>
+<table class="keep">
+<thead><tr><th>India, median of 3 models, USD (2024)/t CO<sub>2</sub></th><th class="n">2030</th><th class="n">2050</th><th class="n">2080</th></tr></thead>
+<tbody>
+<tr><td class="k">Current Policies</td><td class="n">2</td><td class="n">6</td><td class="n">9</td></tr>
+<tr><td class="k">NDCs</td><td class="n">17</td><td class="n">46</td><td class="n">105</td></tr>
+<tr><td class="k">Fragmented World</td><td class="n">2</td><td class="n">146</td><td class="n">446</td></tr>
+<tr><td class="k">Delayed Transition</td><td class="n">2</td><td class="n">384</td><td class="n">765</td></tr>
+<tr><td class="k">Below 2 °C</td><td class="n">73</td><td class="n">197</td><td class="n">612</td></tr>
+<tr><td class="k">Low Demand</td><td class="n">121</td><td class="n">700</td><td class="n">888</td></tr>
+<tr><td class="k">Net Zero 2050</td><td class="n">146</td><td class="n">1,020</td><td class="n">1,327</td></tr>
+</tbody></table>
+<h3>Pass-through</h3>
+<p>Many Indian thermal plants sell under regulated, cost-plus PPAs with change-in-law clauses that let them pass new
+taxes to buyers. The default assumes <b>75% pass-through</b>; only the remaining 25% hits EBITDA. Results are extremely
+sensitive to this: at 100%, transition adds nothing; at 50% or less, steep paths push most coal loans to the bottom grade.
+The Credit tab's <b>Transition Sensitivity</b> table shows expected loss for every scenario × pass-through level.</p>
+<div class="box warn"><div class="box-title">No volume response</div>
+<p>The model keeps every plant running at its capacity factor and paying for every tonne. Under the ambitious NGFS
+scenarios (USD 100–1,000/t) real coal plants would retire early or run much less; the model instead shows them losing
+money and their loans falling to the bottom grade. Utilisation decline (volume risk) is the largest missing piece of the
+transition model.</p></div>
+</section>
+
+<!-- ============================================================ PART IV -->
+<section class="part">
+<div class="part-title">Part IV</div>
+<h1>Putting It Together</h1>
+<p class="lede">One real plant traced through every formula, the map of what drives what, and the portfolio results.</p>
+
+<h2 id="s25">25 · Worked Example: Simhadri, Start to Finish</h2>
+<p><b>Simhadri</b> is a 2,000 MW coal plant near Visakhapatnam on India's east coast, operated by NTPC. It is in the
+India portfolio as <code>IND0000412</code>. (This is a demonstration of the method on public screening data, not an
+assessment of the plant.) Below, every number is what the code produces; you can reproduce each line by hand.</p>
+
+<div class="step"><div class="no">1</div><div><b>Exposure.</b> 2,000 MW coal × USD 1,200/kW = <b>USD 2.40 bn</b> value;
+asset type industrial; region Asia; country India; structure share 1; elevation 0 m. The plant is within 10 km of the
+sea, so it is taken as seawater-cooled: no drought exposure.</div></div>
+
+<div class="step"><div class="no">2</div><div><b>Defences.</b> FLOPROS minimum: <b>50 years</b> for both river and coastal
+flooding.</div></div>
+
+<div class="step"><div class="no">3</div><div><b>River flood hazard today</b> (observed baseline), depth in metres:
+<table class="small" style="margin-top:4pt">
+<thead><tr><th>Return period</th><th class="n">2</th><th class="n">5</th><th class="n">10</th><th class="n">25</th><th class="n">50</th><th class="n">100</th><th class="n">250</th><th class="n">500</th><th class="n">1000</th></tr></thead>
+<tbody><tr><td class="k">Depth (m)</td><td class="n">0.00</td><td class="n">0.15</td><td class="n">0.26</td><td class="n">0.39</td><td class="n">0.48</td><td class="n">0.57</td><td class="n">0.69</td><td class="n">0.78</td><td class="n">0.87</td></tr></tbody></table>
+Coastal flood depths are zero at this location.</div></div>
+
+<div class="step"><div class="no">4</div><div><b>Damage.</b> The 100-year flood is 0.57 m above the floor. On the JRC Asia
+industrial curve, 0.5 m damages 28.3% and 1.0 m damages 48.2%, so 0.57 m damages 28.3% + (0.07/0.5) × 19.9% =
+<b>31.1%</b>, or USD 746 M. Repeating for every return period and integrating above the 50-year defence (Figure 1) gives a
+river flood <b>EAL of USD 15.6 M a year</b> (0.65% of value).</div></div>
+
+<div class="step"><div class="no">5</div><div><b>Flood downtime.</b> 0.57 m in the 100-year flood → between 30 days (0.5 m)
+and 60 days (0.6 m): <b>51 days</b>. Expected flood downtime: <b>2.0 days a year</b>.</div></div>
+
+<div class="step"><div class="no">6</div><div><b>Cyclone wind.</b> IRIS gives 43.3 m/s for the 100-year wind today.
+v = (43.3 − 25.7) / (58.7 − 25.7) = 0.533; damage = 0.533³ / (1 + 0.533³) = <b>13.2%</b>, USD 318 M. Wind <b>EAL: USD 10.5 M
+a year</b>.</div></div>
+
+<div class="step"><div class="no">7</div><div><b>Heat.</b> Hot-air derating costs <b>0.30 days</b> of generation a year
+today. Drought: zero (seawater cooling).</div></div>
+
+<div class="step"><div class="no">8</div><div><b>All-hazard totals today.</b> EAL = 15.6 + 10.5 = <b>USD 26.1 M a year</b>
+(1.09% of value). 1-in-100 year loss = 746 + 318 = <b>USD 1.06 bn</b>. Downtime 2.3 days a year; 51 days in the 1-in-100 year
+flood.</div></div>
+
+<div class="step"><div class="no">9</div><div><b>Loan book.</b>
+<div class="eq" style="margin-top:4pt">generation   = 2,000 × 0.60 × 8,760          = 10.51 TWh
+revenue      = 10.51 TWh × USD 60/MWh          = USD 630.7 M
+EBITDA       = 630.7 × 35%                     = USD 220.8 M
+lost / day   = 630.7 × 45% ÷ 365               = USD 0.78 M
+AF(8.5%, 20) = 9.463
+cash limit   = 220.8 × 9.463 ÷ 1.5             = USD 1,393 M
+LTV limit    = 60% × 2,400                     = USD 1,440 M
+loan         = min(1,440, 1,393)               = USD 1,393 M
+debt service = 1,393 ÷ 9.463                   = USD 147.2 M</div>
+The cash-flow limit binds, so the loan starts at an LTV of 58% and a DSCR of exactly 1.50×: grade BB.</div></div>
+
+<div class="step"><div class="no">10</div><div><b>Credit today.</b>
+<div class="eq" style="margin-top:4pt">physical cost = 26.1 + 2.28 days × 0.78         = USD 27.9 M
+haircut       = 27.9 × AF(9%, 25) = 27.9 × 9.823 = USD 274 M   (11.4%)
+LTV           = 1,393 ÷ (2,400 − 274)            = 65.5%
+DSCR          = (220.8 − 27.9) ÷ 147.2           = 1.31×  → grade B, PD 3.5%
+LGD           = 1 − 45% × 2,126 ÷ 1,393          = 31.3%
+EL            = 3.5% × 31.3% × 1,393             = USD 15.3 M  (110 bps)
+event year    = (220.8 − 1,064 − 51 × 0.78) ÷ 147.2 = −6.0×  (breach)</div>
+So even today, climate costs move this loan from BB to B, and a 1-in-100 year flood or cyclone would cost several years of
+earnings.</div></div>
+<figure><img src="fig/waterfall_today.svg">
+<div class="figcap"><b>Figure 7. Simhadri, cash available for debt service today</b> (USD M a year). No carbon price
+today.</div></figure>
+
+<div class="step"><div class="no">11</div><div><b>SSP5-8.5, 2080, with NGFS Current Policies.</b> The 100-year river flood
+deepens to about 0.9–1.0 m in the wetter models; the 50-year defence now holds only to about the 13-year flood (median
+model). River flood EAL rises to USD 66.5 M (range 21–100 M across models); wind EAL to 11.2 M; downtime to 12 days a year.
+Carbon: 10.5 Mt × USD 9.04/t × 25% unrecovered = USD 23.8 M.
+<div class="eq" style="margin-top:4pt">physical cost = USD 87.2 M      carbon cost = USD 23.8 M      total = USD 110.9 M
+haircut       = 110.9 × 9.823 = USD 1,089 M (45%)       LTV = 106%
+DSCR          = (220.8 − 110.9) ÷ 147.2 = 0.75×  → grade CC, PD 30%
+LGD           = 1 − 45% × 1,311 ÷ 1,393 = 57.7%
+EL            = 30% × 57.7% × 1,393 = USD 240.9 M  (1,730 bps)</div></div></div>
+<figure><img src="fig/waterfall_2080.svg">
+<div class="figcap"><b>Figure 8. Simhadri, SSP5-8.5 in 2080 with NGFS Current Policies.</b> Physical costs and a small
+carbon cost together leave less cash than the debt service: the average-year DSCR falls below 1.0×.</div></figure>
+<div class="box"><div class="box-title">What the example teaches</div>
+<p>Simhadri is one of the more exposed plants: it combines a river flood exposure, the east-coast cyclone belt and a single
+national defence assumption. Two inputs dominate its result: the 50-year FLOPROS standard (with 100-year defences the
+event-year loss would be zero for the 1-in-100 flood) and the wind damage curve calibrated on housing. Both are exactly
+where site data would change the answer most.</p></div>
+
+<h2 id="s26">26 · What Feeds What: the Dependency Map</h2>
+<p>Every assumption, where it is set, the variable it controls, and the results it moves. "Sidebar" means it can be
+changed live in the dashboard; "column" means per asset in the portfolio file; "code" means a constant in the source.</p>
+<table>
+<thead><tr><th>Assumption</th><th>Default</th><th>Set in</th><th>Controls</th><th>Moves</th></tr></thead>
+<tbody>
+<tr><td class="k">Scenario</td><td>SSP5-8.5</td><td>Header</td><td>Which hazard datasets</td><td>Everything physical</td></tr>
+<tr><td class="k">Horizon</td><td>2080</td><td>Header</td><td>Which hazard horizon; carbon price year</td><td>Everything</td></tr>
+<tr><td class="k">Default flood defences</td><td>FLOPROS min</td><td>Sidebar / column</td><td>Standard of protection</td><td>Flood EAL, event loss, downtime → cost → credit</td></tr>
+<tr><td class="k">Defences keep height</td><td>On</td><td>Sidebar</td><td>Effective protection in future</td><td>Size of the climate signal in flood</td></tr>
+<tr><td class="k">Damageable share</td><td>1.0</td><td>Sidebar / column</td><td>Damageable value</td><td>All damage (proportionally)</td></tr>
+<tr><td class="k">Floor elevation</td><td>0 m</td><td>Column / sidebar what-if</td><td>Effective depth</td><td>Flood damage and downtime</td></tr>
+<tr><td class="k">Upgrade defences what-if</td><td>Off</td><td>Sidebar</td><td>One standard for every asset</td><td>Flood results vs no adaptation</td></tr>
+<tr><td class="k">Damage curve</td><td>JRC by continent</td><td>Code (asset type)</td><td>Damage fraction</td><td>Flood damage; vulnerability band</td></tr>
+<tr><td class="k">Wind V<sub>half</sub></td><td>Eberenz RMSF</td><td>Code (country)</td><td>Wind damage fraction</td><td>Wind EAL, event loss</td></tr>
+<tr><td class="k">Downtime curves</td><td>WRI</td><td>Code</td><td>Days offline</td><td>Lost generation cost</td></tr>
+<tr><td class="k">Cooling type</td><td>Coast ≤ 10 km → seawater</td><td>Column / code</td><td>Drought exposure</td><td>Drought downtime</td></tr>
+<tr><td class="k">Delta correction</td><td>On</td><td>Code</td><td>Riverine future depths</td><td>Riverine trend from today</td></tr>
+<tr><td class="k">Review thresholds</td><td>5% EAL; 0.1 m; 30 days</td><td>Code</td><td>Flagged set</td><td>What enters credit totals</td></tr>
+<tr><td class="k">Include flagged</td><td>Off</td><td>Sidebar</td><td>Loans in totals</td><td>Portfolio credit figures</td></tr>
+<tr><td class="k">Tariff</td><td>USD 60/MWh</td><td>Sidebar / column</td><td>Revenue</td><td>EBITDA, debt size, lost earnings</td></tr>
+<tr><td class="k">Capacity factor, margins</td><td>By fuel</td><td>Column / code</td><td>Generation, EBITDA</td><td>Debt size, lost earnings, emissions</td></tr>
+<tr><td class="k">LTV cap, sizing DSCR</td><td>60%, 1.5×</td><td>Sidebar</td><td>Loan size</td><td>Exposure, starting grade, LGD</td></tr>
+<tr><td class="k">Tenor, interest rate</td><td>20 y, 8.5%</td><td>Sidebar / column</td><td>Debt service</td><td>DSCR</td></tr>
+<tr><td class="k">Insured share</td><td>0%</td><td>Sidebar / column</td><td>Net damage</td><td>Cost, haircut, DSCR, breaches</td></tr>
+<tr><td class="k">Asset life, discount rate</td><td>25 y, 9%</td><td>Sidebar</td><td>Annuity factor for haircut</td><td>LTV, LGD</td></tr>
+<tr><td class="k">Recovery rate, LGD floor/cap</td><td>45%; 15–90%</td><td>Code</td><td>LGD</td><td>EL</td></tr>
+<tr><td class="k">Master scale</td><td>Table, Section 23</td><td>Code</td><td>Grade and PD</td><td>EL, migration</td></tr>
+<tr><td class="k">Transition scenario</td><td>NGFS Current Policies</td><td>Sidebar</td><td>Carbon price path</td><td>Carbon cost → DSCR, haircut, EL</td></tr>
+<tr><td class="k">Carbon price model</td><td>Median of 3</td><td>Sidebar</td><td>Carbon price</td><td>Carbon cost</td></tr>
+<tr><td class="k">Pass-through</td><td>75%</td><td>Sidebar</td><td>Unrecovered carbon cost</td><td>Carbon cost (very sensitive)</td></tr>
+<tr><td class="k">Emission factors</td><td>Coal 1.0, Gas 0.4 t/MWh</td><td>Code / column</td><td>Emissions</td><td>Carbon cost</td></tr>
+</tbody></table>
+<h3>The chain in one line per result</h3>
+<ul class="small">
+<li><b>Flood EAL</b> ← depth (scenario, horizon, model, delta correction) − elevation → damage curve × damageable value → integrated above the effective defence standard.</li>
+<li><b>Wind EAL</b> ← IRIS speed (scenario, interpolated horizon) → Eberenz curve (country basin) × damageable value → integrated.</li>
+<li><b>Downtime</b> ← flood depth → WRI days curve (with defences) + hot-air days (design temperature, turbine type) + drought months (cooling type).</li>
+<li><b>Annual climate cost</b> ← EAL × (1 − insured) + downtime × earnings lost per day + emissions × carbon price × (1 − pass-through).</li>
+<li><b>DSCR</b> ← (EBITDA − annual cost) ÷ debt service, where debt service ← loan sizing ← EBITDA, LTV cap, sizing DSCR, tenor, rate.</li>
+<li><b>PD</b> ← DSCR on the master scale. <b>LGD</b> ← recovery × (value − annual cost × annuity factor) ÷ loan.</li>
+<li><b>EL</b> ← PD × LGD × loan, summed over loans not flagged.</li>
+</ul>
+
+<h2 id="s27">27 · Results for India's Thermal Fleet</h2>
+<p>Default settings: FLOPROS minimum defences, defences keep height, no insurance, 75% pass-through, NGFS Current
+Policies at the median model, flagged plants excluded from credit totals.</p>
+<div class="kpis">
+  <div class="kpi"><div class="l">Flood EAL today</div><div class="v">0.10%</div><div class="s">of value · USD 270 M a year</div></div>
+  <div class="kpi red"><div class="l">Flood EAL 2080</div><div class="v">0.28%</div><div class="s">SSP5-8.5 · USD 720 M a year</div></div>
+  <div class="kpi"><div class="l">Credit loss today</div><div class="v">39 bps</div><div class="s">physical only</div></div>
+  <div class="kpi red"><div class="l">Credit loss 2080</div><div class="v">188 bps</div><div class="s">SSP5-8.5 + Current Policies</div></div>
+</div>
+<table>
+<thead><tr><th>Flood EAL, % of value</th><th class="n">Central</th><th class="n">Climate range</th><th class="n">All-source range</th></tr></thead>
+<tbody>
+<tr><td class="k">Today</td><td class="n">0.10%</td><td class="n">–</td><td class="n">0.05–0.12%</td></tr>
+<tr><td class="k">SSP2-4.5 · 2050</td><td class="n">0.15%</td><td class="n">0.11–0.20%</td><td class="n">0.06–0.21%</td></tr>
+<tr><td class="k">SSP2-4.5 · 2080</td><td class="n">0.23%</td><td class="n">0.16–0.38%</td><td class="n">0.09–0.41%</td></tr>
+<tr><td class="k">SSP5-8.5 · 2050</td><td class="n">0.17%</td><td class="n">0.10–0.25%</td><td class="n">0.06–0.27%</td></tr>
+<tr><td class="k">SSP5-8.5 · 2080</td><td class="n">0.28%</td><td class="n">0.16–0.58%</td><td class="n">0.09–0.60%</td></tr>
+</tbody></table>
+<table>
+<thead><tr><th>Credit view, flagged excluded (164 loans)</th><th class="n">Today</th><th class="n">SSP5-8.5 · 2050</th><th class="n">SSP5-8.5 · 2080</th></tr></thead>
+<tbody>
+<tr><td class="k">All-hazard EAL, % of value</td><td class="n">0.18%</td><td class="n">0.24%</td><td class="n">0.29%</td></tr>
+<tr class="sub"><td>&nbsp;&nbsp;of which cyclone wind</td><td class="n">0.10%</td><td class="n">0.13%</td><td class="n">0.13%</td></tr>
+<tr><td class="k">Physical cost a year</td><td class="n">USD 556 M</td><td class="n">USD 757 M</td><td class="n">USD 1,016 M</td></tr>
+<tr><td class="k">Expected credit loss, physical only</td><td class="n">39 bps</td><td class="n">52 bps</td><td class="n">72 bps</td></tr>
+<tr><td class="k">Loans breaching 1.0× in a 1-in-100 year</td><td class="n">38</td><td class="n">51</td><td class="n">52</td></tr>
+<tr><td class="k">Expected credit loss with Current Policies</td><td class="n">39 bps</td><td class="n">83 bps</td><td class="n">188 bps</td></tr>
+</tbody></table>
+<h3>What the numbers say</h3>
+<ul>
+<li><b>Risk is concentrated.</b> Only 27 of 168 plants show any flood loss, and 10 plants carry 81% of 2080 flood EAL. For a
+lender this is a name-concentration question.</li>
+<li><b>Coastal risk grows fastest</b> (0.012% → 0.105% of value by 2080, ×9) as seas rise; riverine grows from 0.093% to 0.172%.</li>
+<li><b>Wind is the largest hazard today</b>, larger than both flood types combined, driven by east-coast plants.</li>
+<li><b>Physical risk alone nearly doubles expected credit loss</b> by 2080 under SSP5-8.5.</li>
+<li><b>Event-year coverage binds:</b> about a quarter of loans would breach 1.0× DSCR in a 1-in-100 year event even today,
+because plants are assumed to sit at ground level behind 50-year defences with no insurance.</li>
+<li><b>Transition dominates for coal</b> under anything stronger than Current Policies: under NGFS NDCs carbon adds USD 11.7 bn
+a year by 2050, and most loans fall to the bottom grade.</li>
+</ul>
+
+<h2 id="s28">28 · Reading the Dashboard</h2>
+<table>
+<thead><tr><th>Tab</th><th>What it shows</th><th>Read it as</th></tr></thead>
+<tbody>
+<tr><td class="k">Dashboard</td><td>Headline loss and share of value, loss by hazard, map, trajectory, most exposed assets</td><td>Where and how much, at a glance; flagged share noted</td></tr>
+<tr><td class="k">Credit</td><td>Exposure, EL, physical and carbon cost, breaches, LTV; migration matrix; EL over time; transition sensitivity; loans driving change</td><td>What climate does to the loan book</td></tr>
+<tr><td class="k">Assets</td><td>Every asset's results with ranges</td><td>The detail behind the totals</td></tr>
+<tr><td class="k">Asset Detail</td><td>One asset: depth curves, defences, explanation, credit tiles, screening</td><td>Why this asset looks the way it does</td></tr>
+<tr><td class="k">Heat</td><td>Work hours lost, cooling demand</td><td>Operating cost pressure, not damage</td></tr>
+<tr><td class="k">Review &amp; Data Quality</td><td>Check matrix, defence sources, flagged assets</td><td>What not to trust without a look</td></tr>
+<tr><td class="k">Method</td><td>The README method section</td><td>Short reference to this paper</td></tr>
+</tbody></table>
+</section>
+
+<!-- ============================================================ PART V -->
+<section class="part">
+<div class="part-title">Part V</div>
+<h1>Judgement</h1>
+<p class="lede">Every model is wrong in known ways. This part lists the assumptions, which way each one biases the result,
+and how the implementation was checked.</p>
+
+<h2 id="s29">29 · Assumptions Register</h2>
+<table>
+<thead><tr><th>Assumption</th><th>Basis</th><th>Likely bias</th><th>How to improve</th></tr></thead>
+<tbody>
+<tr><td class="k">Plant value = capacity × cost/kW</td><td>Round-number capex</td><td>Nuclear undervalued in OECD; fuel weights approximate</td><td>Book or appraised values</td></tr>
+<tr><td class="k">Nearest grid cell, ~1 km</td><td>Screening data</td><td>Noisy per plant; shoreline sites on water cells</td><td>Site footprints; snap to land</td></tr>
+<tr><td class="k">FLOPROS min, 50 y everywhere in India</td><td>Only global source</td><td>Probably too pessimistic for well-defended sites, too optimistic for others</td><td>Collect site defence data</td></tr>
+<tr><td class="k">Defences keep height</td><td>Physical realism</td><td>Ignores future upgrades: up</td><td>Toggle; adaptation plans</td></tr>
+<tr><td class="k">Delta correction from 2030</td><td>Standard practice</td><td>No change before 2030: slightly down</td><td>Data with GCM historical runs</td></tr>
+<tr><td class="k">JRC industrial curve for plants</td><td>No plant-specific global curve</td><td>Unknown direction; switchyards fail early</td><td>Engineering curves per component</td></tr>
+<tr><td class="k">Eberenz wind curve</td><td>Calibrated on mixed losses</td><td>Up for engineered plants</td><td>Plant-specific fragility</td></tr>
+<tr><td class="k">Wind 2080 = 2050</td><td>IRIS stops at 2050</td><td>Down for 2080</td><td>Longer projections</td></tr>
+<tr><td class="k">No pluvial flood</td><td>No global data used</td><td>Down, notably in cities</td><td>Add pluvial layer</td></tr>
+<tr><td class="k">Portfolio event = sum of assets</td><td>No event set</td><td>Up (upper bound)</td><td>Correlated event simulation</td></tr>
+<tr><td class="k">Comonotonic bands</td><td>Simplicity</td><td>Ranges too wide</td><td>Joint simulation</td></tr>
+<tr><td class="k">Coastal ≤ 10 km → seawater cooling</td><td>Heuristic</td><td>Some estuary plants mis-classed</td><td><code>cooling</code> column</td></tr>
+<tr><td class="k">Tariff 60/MWh, margins by fuel</td><td>Illustrative</td><td>Unknown per plant</td><td>PPA data</td></tr>
+<tr><td class="k">No insurance</td><td>Conservative default</td><td>Up in event year</td><td>Insurance schedules</td></tr>
+<tr><td class="k">Master scale, recovery 45%</td><td>Illustrative</td><td>Unknown</td><td>Institution's own scale and LGD model</td></tr>
+<tr><td class="k">One-year PD on a long-term path</td><td>Point-in-time stress</td><td>Not a lifetime loss</td><td>Multi-year cash flow model</td></tr>
+<tr><td class="k">Pass-through 75%</td><td>Regulated Indian PPAs</td><td>Highly uncertain</td><td>Per-PPA terms</td></tr>
+<tr><td class="k">No volume response to carbon</td><td>Out of scope</td><td>Up under ambitious scenarios (no retirement); down where pass-through hides lost volume</td><td>Dispatch / retirement model</td></tr>
+<tr><td class="k">Mixed climate eras</td><td>Data availability</td><td>Scenarios only approximately aligned</td><td>CMIP6 flood data</td></tr>
+</tbody></table>
+
+<h2 id="s30">30 · Limitations and How They Bias Results</h2>
+<ul>
+<li><b>Single-asset view.</b> Supply chains, grid outages, fuel supply (coal by rail), and correlated defaults across
+borrowers are out of scope.</li>
+<li><b>Screening resolution.</b> A plant is a point on a ~1 km grid; its real footprint, platform height and drainage are
+unknown. Twelve Indian plants fall on water cells for river flooding and are treated as dry for that hazard.</li>
+<li><b>No backtest.</b> The model has not been compared with observed losses at these plants.</li>
+<li><b>Credit model is a stress lens.</b> It uses a static capital structure and one-year PDs applied to future states;
+it is not a lifetime expected-credit-loss (IFRS 9) model or a regulatory capital model.</li>
+<li><b>Scenario coherence is the user's job.</b> Physical and transition scenarios are chosen separately. Pairing
+SSP5-8.5 (≈4.4 °C) with NGFS Net Zero 2050 (≈1.5 °C) is internally inconsistent, though useful as a combined worst case.</li>
+</ul>
+
+<h2 id="s31">31 · How the Model Was Checked</h2>
+<h3>Automated tests</h3>
+<p>87 tests run against a synthetic hazard store (so they need no network): EAL integration against hand calculations,
+damage curve look-ups, defence logic, the delta correction, wind and downtime curves, credit identities, NGFS price
+interpolation and units, and the dashboard rendering every tab and control without errors, including broken uploads.</p>
+<h3>Invariant checks on the real portfolios</h3>
+<p>A separate script checks, for every asset, scenario and horizon, properties that must always hold. All pass:</p>
+<ul class="small">
+<li>Losses are non-negative; no single-hazard loss exceeds value; totals are capped at damageable value and 365 days.</li>
+<li>Bands are ordered (low ≤ central ≤ high); 1-in-250 ≥ 1-in-100; totals equal the capped sum of hazards; portfolio totals equal the sum of assets.</li>
+<li>Gas plants have zero drought downtime; every asset has wind rows; migration counts equal loan counts.</li>
+<li>Credit: loan ≤ LTV cap × value; pre-climate DSCR ≥ 1.5×; climate never improves DSCR; event-year DSCR ≤ average-year DSCR; LGD within its bounds; grade and PD consistent; EL = PD × LGD × EAD; no carbon cost today; more pass-through never raises carbon cost.</li>
+</ul>
+<h3>Benchmarks</h3>
+<table class="keep">
+<thead><tr><th>Quantity</th><th>Model</th><th>Reference</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td class="k">India coal generation</td><td class="n">~1,000 TWh</td><td>~1,300 TWh nationally (incl. smaller plants)</td><td>Plausible</td></tr>
+<tr><td class="k">India coal emissions</td><td class="n">~1.0 Gt</td><td>~1.1–1.2 Gt</td><td>Plausible</td></tr>
+<tr><td class="k">Coal EBITDA</td><td class="n">USD 21/MWh</td><td>Typical regulated Indian margins</td><td>Plausible</td></tr>
+<tr><td class="k">Portfolio flood + wind EAL (flagged excluded)</td><td class="n">0.12–0.18%</td><td>No public benchmark; small next to asset value, as expected behind defences</td><td>Plausible order of magnitude</td></tr>
+<tr><td class="k">Heat + drought downtime</td><td class="n">~0.7 days / yr</td><td>No public benchmark; second-order next to flood</td><td>Plausible order of magnitude</td></tr>
+<tr><td class="k">Starting LGD</td><td class="n">~23% median</td><td>Project-finance recovery studies (~20–25%)</td><td>In line</td></tr>
+</tbody></table>
+</section>
+
+<!-- ============================================================ APPENDICES -->
+<section class="part">
+<div class="part-title">Appendix A</div>
+<h1>Formula Sheet</h1>
+<div class="eq sheet">PROBABILITY
+AEP = 1 / T                                  P(≥1 event in N years) = 1 − (1 − 1/T)^N
+
+FLOOD
+depth_corr(m, y, T) = max(0, depth_obs(T) + depth_m(y, T) − depth_m(2030, T)), non-decreasing in T
+effective depth     = max(0, depth − elevation_m)
+design depth        = depth_today(S)     effective S_future = T where depth_future(T) first ≥ design depth
+loss(T)             = damage_curve(effective depth(T)) × value × structure_share
+EAL                 = Σ ½(L_i + L_i+1)(p_i − p_i+1) + L_max·p_max     (events with T &lt; S removed)
+event loss(T*)      = loss interpolated in log T at T*, 0 if S ≥ T*
+
+WIND
+v = max(V − 25.7, 0)/(V_half − 25.7)         damage = v³/(1 + v³)
+V(2030) = V(2010) + ½[V(2050) − V(2010)]      V(2080) = V(2050)
+
+PLANT DOWNTIME
+flood days(T)   = WRI curve(effective depth(T)); expected days = EAL of days
+heat days       = 365 × Σ_bands P(band) × loss share(°C above design)    design = P90 of own historical run
+drought days    = 365 × Σ_bands P(SPEI band) × loss share     (freshwater steam units only)
+
+UNCERTAINTY
+climate band = P10 / P50 / P90 across models      combined = c ± √Σ_s (x_s − c)²
+
+LOAN BOOK
+AF(r, n)        = (1 − (1 + r)^−n) / r
+revenue         = MW × CF × 8,760 × tariff      EBITDA = revenue × margin
+loan            = min(LTV_cap × value, EBITDA × AF(rate, tenor) / DSCR_sizing)
+debt service    = loan / AF(rate, tenor)
+lost per day    = revenue × contribution margin / 365
+
+CLIMATE COST
+physical        = EAL × (1 − insured) + downtime × lost per day
+carbon          = emissions × price × (1 − pass-through)
+event           = max(loss_100 × (1 − insured) + downtime_100 × lost per day, physical)
+
+CREDIT
+haircut         = min((physical + carbon) × AF(disc, life), value)
+LTV             = loan / (value − haircut)
+DSCR            = (EBITDA − physical − carbon) / debt service
+DSCR_event      = (EBITDA − event − carbon) / debt service
+PD              = master_scale(DSCR)
+LGD             = clip(1 − recovery × (value − haircut) / loan, 15%, 90%)
+EL              = PD × LGD × loan          EL_bps = Σ EL / Σ loan × 10,000</div>
+</section>
+
+<section class="part">
+<div class="part-title">Appendix B</div>
+<h1>Glossary</h1>
+<dl class="gloss">
+<dt>Acute risk</dt><dd>Physical risk from discrete events: floods, cyclones, heatwaves.</dd>
+<dt>AEP (annual exceedance probability)</dt><dd>Chance an event of a given size or bigger happens in a year; 1 / return period.</dd>
+<dt>Annuity factor</dt><dd>Present value of 1 a year for n years at rate r. Converts annual amounts to lump sums.</dd>
+<dt>Aqueduct Floods</dt><dd>WRI's global flood hazard maps for river and coastal flooding, by return period and scenario.</dd>
+<dt>Basin (cyclone)</dt><dd>Ocean region with its own cyclone climate and damage calibration, e.g. North Indian Ocean.</dd>
+<dt>Baseline</dt><dd>Today's climate in this tool: observed-weather river flooding (1960–1999), present-day coastal, 2010 wind.</dd>
+<dt>Basis point (bp)</dt><dd>One hundredth of a percent.</dd>
+<dt>Business interruption</dt><dd>Lost earnings while an asset is out of action; here, lost generation.</dd>
+<dt>Capacity factor</dt><dd>Actual generation ÷ maximum possible generation over a year.</dd>
+<dt>Carbon price</dt><dd>Cost per tonne of CO<sub>2</sub> emitted, from a tax or trading scheme; here from NGFS scenarios.</dd>
+<dt>CDD (cooling degree days)</dt><dd>Sum of daily mean temperature above 18 °C; proxy for cooling demand.</dd>
+<dt>Change-factor (delta) method</dt><dd>Applying a model's projected change to observed conditions, so model bias cancels.</dd>
+<dt>Chronic risk</dt><dd>Physical risk from gradual shifts: warming, drought, sea-level rise.</dd>
+<dt>CLIMADA</dt><dd>Open-source climate impact model from ETH Zürich; source of the wind damage functions.</dd>
+<dt>CMIP5 / CMIP6</dt><dd>5th and 6th rounds of the Coupled Model Intercomparison Project: coordinated climate model experiments.</dd>
+<dt>Comonotonic</dt><dd>Assumed to move together perfectly; adding bands this way gives the widest range.</dd>
+<dt>Contribution margin</dt><dd>Revenue minus variable costs (mainly fuel); what is lost per day offline.</dd>
+<dt>Covenant</dt><dd>Loan condition, e.g. minimum DSCR.</dd>
+<dt>Damageable value</dt><dd>Value × structure share: the part of value that physical damage can destroy.</dd>
+<dt>Debt service</dt><dd>Annual interest plus principal.</dd>
+<dt>Depth-damage curve</dt><dd>Share of value destroyed at each flood depth.</dd>
+<dt>Design temperature</dt><dd>Air temperature a plant is built to operate at without losing output; here the 90th percentile of its local historical climate.</dd>
+<dt>DSCR</dt><dd>Debt service coverage ratio: cash for debt service ÷ debt service.</dd>
+<dt>Dynamic protection</dt><dd>Treating a defence as a fixed height, so it protects against a smaller share of floods as they worsen.</dd>
+<dt>EAD</dt><dd>Exposure at default: amount owed if the borrower defaults.</dd>
+<dt>EAL</dt><dd>Expected annual loss: long-run average loss per year, the area under the loss exceedance curve.</dd>
+<dt>EBITDA</dt><dd>Operating cash earnings before interest, tax, depreciation and amortisation.</dd>
+<dt>EL</dt><dd>Expected credit loss: PD × LGD × EAD.</dd>
+<dt>Emission factor</dt><dd>Tonnes of CO<sub>2</sub> per MWh generated.</dd>
+<dt>Ensemble</dt><dd>A set of model runs (different models or settings) for the same scenario.</dd>
+<dt>Event loss</dt><dd>Loss in a single event of a given return period, e.g. the 1-in-100 year loss.</dd>
+<dt>Exposure (physical)</dt><dd>What is in harm's way: the assets and their value.</dd>
+<dt>FLOPROS</dt><dd>Global database of flood protection standards (Scussolini et al., 2016).</dd>
+<dt>GCM</dt><dd>Global climate model.</dd>
+<dt>GPPD</dt><dd>WRI Global Power Plant Database.</dd>
+<dt>Haircut</dt><dd>Reduction to collateral value for a risk; here the capitalised annual climate cost.</dd>
+<dt>Hazard</dt><dd>The physical phenomenon: depth, speed, temperature, dryness, with its frequency.</dd>
+<dt>IAM</dt><dd>Integrated assessment model: links energy, economy, land use and climate; used by NGFS.</dd>
+<dt>IRIS</dt><dd>Imperial College tropical cyclone model, source of wind speeds.</dd>
+<dt>JRC</dt><dd>European Commission Joint Research Centre; source of the depth-damage curves.</dd>
+<dt>LGD</dt><dd>Loss given default: share of exposure lost after recoveries.</dd>
+<dt>Loss exceedance curve</dt><dd>Loss plotted against its annual exceedance probability.</dd>
+<dt>LTV</dt><dd>Loan-to-value ratio.</dd>
+<dt>Master scale</dt><dd>Mapping from internal grades to probabilities of default.</dd>
+<dt>Migration matrix</dt><dd>Table of loans by grade before and after a scenario.</dd>
+<dt>Model bias</dt><dd>Systematic difference between a climate model and observations.</dd>
+<dt>NDCs</dt><dd>Nationally Determined Contributions: countries' pledges under the Paris Agreement; also an NGFS scenario.</dd>
+<dt>NGFS</dt><dd>Network for Greening the Financial System: central banks' climate scenario body.</dd>
+<dt>OS-Climate</dt><dd>Open-source climate data initiative hosting the hazard data used here.</dd>
+<dt>Pass-through</dt><dd>Share of a cost recovered from buyers via the tariff.</dd>
+<dt>PD</dt><dd>Probability of default within a year.</dd>
+<dt>Pluvial flooding</dt><dd>Flooding from intense rainfall where it falls, away from rivers; not modelled here.</dd>
+<dt>PML</dt><dd>Probable maximum loss: portfolio loss at a given return period from correlated events.</dd>
+<dt>PPA</dt><dd>Power purchase agreement: long-term contract to sell a plant's output.</dd>
+<dt>Quadrature</dt><dd>Combining independent deviations as the square root of the sum of squares.</dd>
+<dt>RCP</dt><dd>Representative Concentration Pathway (CMIP5 scenarios), named by 2100 radiative forcing.</dd>
+<dt>Return period</dt><dd>Average interval between events of a given size or bigger; 1 / AEP.</dd>
+<dt>Review flag</dt><dd>Marker that an asset's result looks implausible and needs a human check.</dd>
+<dt>Screening level</dt><dd>Qualitative Very Low to Very High rating for hazards with no damage model.</dd>
+<dt>SPEI</dt><dd>Standardised Precipitation-Evapotranspiration Index: drought index relative to local normal.</dd>
+<dt>SSP</dt><dd>Shared Socioeconomic Pathway (CMIP6 scenarios), pairing a societal storyline with a forcing level.</dd>
+<dt>Standard of protection</dt><dd>Return period up to which flood defences hold.</dd>
+<dt>Structure share</dt><dd>Share of value in damageable structures and contents rather than land.</dd>
+<dt>Subsidence</dt><dd>Sinking of land, which raises relative sea level.</dd>
+<dt>Tail</dt><dd>The rare, severe end of a loss distribution.</dd>
+<dt>Transition risk</dt><dd>Financial risk from the shift to a low-carbon economy.</dd>
+<dt>V<sub>half</sub></dt><dd>Wind speed at which half of the value is destroyed in the damage function.</dd>
+<dt>Vulnerability</dt><dd>How much damage a given hazard level causes.</dd>
+<dt>WBGT</dt><dd>Wet-bulb globe temperature: heat-stress index combining temperature, humidity, radiation and wind.</dd>
+<dt>Zarr</dt><dd>Chunked array storage format that allows reading only part of a large grid over the internet.</dd>
+</dl>
+</section>
+
+<section class="part">
+<div class="part-title">Appendix C</div>
+<h1>Data Sources and References</h1>
+<table>
+<thead><tr><th>Data</th><th>Source</th><th>Used for</th></tr></thead>
+<tbody>
+<tr><td class="k">Flood depths</td><td>Ward, P.J. et al. (2020). <i>Aqueduct Floods Methodology</i>. World Resources Institute. Via the OS-Climate public mirror.</td><td>River and coastal flood hazard</td></tr>
+<tr><td class="k">Flood protection</td><td>Scussolini, P. et al. (2016). FLOPROS: an evolving global database of flood protection standards. <i>NHESS</i> 16.</td><td>Default defence standards</td></tr>
+<tr><td class="k">Depth-damage</td><td>Huizinga, J., de Moel, H., Szewczyk, W. (2017). <i>Global flood depth-damage functions</i>. EC JRC, EUR 28552 EN. Table via OS-Climate physrisk.</td><td>Flood damage</td></tr>
+<tr><td class="k">Cyclone hazard</td><td>Sparks, N. and Toumi, R. (2024). The Imperial College Storm Model (IRIS) dataset. <i>Scientific Data</i>. Via OS-Climate.</td><td>Wind speeds</td></tr>
+<tr><td class="k">Cyclone damage</td><td>Eberenz, S., Lüthi, S., Bresch, D.N. (2021). Regional tropical cyclone impact functions for globally consistent risk assessments. <i>NHESS</i> 21. Emanuel, K. (2011), <i>Weather, Climate and Society</i>.</td><td>Wind damage</td></tr>
+<tr><td class="k">Plant downtime</td><td>Luo, T. et al. (2023). Assessing physical climate risks for the EBRD's power generation portfolio. WRI working paper, doi:10.46830/wriwp.21.00060. Via OS-Climate physrisk.</td><td>Flood, heat, drought downtime</td></tr>
+<tr><td class="k">Heat &amp; drought</td><td>OS-Climate chronic heat and drought indicators from NASA NEX-GDDP-CMIP6. Vicente-Serrano, S.M. et al. (2010), SPEI, <i>Journal of Climate</i>.</td><td>Hot air, drought, work loss, CDD</td></tr>
+<tr><td class="k">Wildfire &amp; hail</td><td>Jupiter Intelligence indicators, OS-Climate public bucket.</td><td>Screening</td></tr>
+<tr><td class="k">Carbon prices</td><td>NGFS Climate Scenarios Phase 5 (November 2024), NGFS Scenario Explorer hosted by IIASA. US BLS CPI-U for 2010 → 2024 dollars.</td><td>Transition risk</td></tr>
+<tr><td class="k">Power plants</td><td>WRI Global Power Plant Database v1.3.0 (CC BY 4.0).</td><td>Portfolios</td></tr>
+<tr><td class="k">Boundaries</td><td>Natural Earth 1:110m countries and coastline (public domain).</td><td>Region, country, distance to coast</td></tr>
+<tr><td class="k">Warming estimates</td><td>IPCC (2021). <i>AR6 WG1 Summary for Policymakers</i>, Table SPM.1.</td><td>Scenario labels</td></tr>
+</tbody></table>
+<h3>Where things are in the code</h3>
+<table class="keep">
+<thead><tr><th>Module</th><th>Role</th></tr></thead>
+<tbody>
+<tr><td class="k">stresstest/portfolio.py</td><td>Load and validate the portfolio; add region and country</td></tr>
+<tr><td class="k">stresstest/zarr_http.py, cache.py</td><td>Read hazard points from the remote store; local cache</td></tr>
+<tr><td class="k">stresstest/hazards/</td><td>Dataset names per hazard, scenario, horizon and model</td></tr>
+<tr><td class="k">stresstest/protection.py</td><td>FLOPROS defaults; fixed-height defences</td></tr>
+<tr><td class="k">stresstest/damage.py, downtime.py</td><td>Depth-damage and depth-downtime curves</td></tr>
+<tr><td class="k">stresstest/eal.py</td><td>EAL and event loss</td></tr>
+<tr><td class="k">stresstest/plant_risk.py</td><td>Hot-air and drought downtime</td></tr>
+<tr><td class="k">stresstest/heat.py, screening.py</td><td>Work loss, cooling demand; wildfire and hail levels</td></tr>
+<tr><td class="k">stresstest/uncertainty.py</td><td>Bands and source decomposition</td></tr>
+<tr><td class="k">stresstest/engine.py</td><td>Runs the pipeline; delta correction; caps; review flags</td></tr>
+<tr><td class="k">stresstest/credit.py, transition.py</td><td>Loan book, credit metrics; NGFS carbon prices</td></tr>
+<tr><td class="k">stresstest/quality.py</td><td>Check matrix and plain-English explanations</td></tr>
+<tr><td class="k">app/</td><td>Streamlit dashboard</td></tr>
+</tbody></table>
+<p class="small muted" style="margin-top:14pt">This paper describes the model as committed in December 2026. Figures in
+Sections 8–13 and 25 are generated from the model by <code>docs/methodology/figures.py</code>; the PDF is rendered from
+<code>docs/methodology/paper.html</code>.</p>
+</section>
+</body>
+</html>
