@@ -33,29 +33,34 @@ NAMED_PERCENTILES = {"low": "p05", "central": "p50", "high": "p95"}
 KEYS = ["asset_id", "hazard", "scenario", "horizon", "metric"]
 
 
-def _bands(group: pd.Series) -> pd.Series:
-    members = group.index.get_level_values("member")
-    if set(NAMED_PERCENTILES.values()) <= set(members):
-        lookup = dict(zip(members, group.to_numpy()))
-        return pd.Series({band: lookup[name] for band, name in NAMED_PERCENTILES.items()})
-    values = group.to_numpy()
-    return pd.Series({band: float(np.percentile(values, q)) for band, q in ENSEMBLE_PERCENTILES.items()})
-
-
 def summarise(results: pd.DataFrame, metrics: list[str] | tuple[str, ...] = ("eal",)) -> pd.DataFrame:
     """Collapse members to bands.
 
     Input: one row per ``asset_id, hazard, scenario, horizon, member`` with one
     column per metric. Output: one row per ``asset_id, hazard, scenario,
     horizon, metric`` with columns ``low, central, high``.
+
+    Groups whose members include the named percentiles (p05, p50, p95) use them
+    directly; all other groups take the 10th / 50th / 90th percentile across
+    members (linear interpolation, as numpy.percentile). Vectorised: one
+    group-quantile over the whole table rather than a Python call per group.
     """
     long = results.melt(
         id_vars=["asset_id", "hazard", "scenario", "horizon", "member"],
         value_vars=list(metrics),
         var_name="metric",
     )
-    series = long.set_index([*KEYS, "member"])["value"]
-    out = series.groupby(level=KEYS, sort=False).apply(_bands).unstack()
+    grouped = long.groupby(KEYS, sort=False)["value"]
+    quantiles = grouped.quantile([q / 100 for q in ENSEMBLE_PERCENTILES.values()]).unstack()
+    quantiles.columns = list(ENSEMBLE_PERCENTILES)
+    out = quantiles.reindex(grouped.size().index)  # first-appearance group order
+
+    named = long[long["member"].isin(NAMED_PERCENTILES.values())]
+    if not named.empty:
+        wide = named.pivot_table(index=KEYS, columns="member", values="value", aggfunc="first")
+        complete = wide.dropna(subset=list(NAMED_PERCENTILES.values()))
+        for band, name in NAMED_PERCENTILES.items():
+            out.loc[complete.index, band] = complete[name].to_numpy()
     return out[list(BANDS)].reset_index()
 
 

@@ -1,10 +1,10 @@
-"""Pre-fetch hazard values for one or more portfolios into the local point cache.
+"""Pre-fetch every hazard value a portfolio needs into the local point cache.
 
     python scripts/build_cache.py data/portfolios/*.csv
 
-After this runs, stress tests for these portfolios work offline. New locations
-are fetched on demand by the app and CLI, so this is an optimisation, not a
-requirement.
+Runs the full pipeline once per portfolio (floods, wind, heat, drought,
+screening), so the cache always covers every hazard the app uses. After this,
+the app and CLI run these portfolios offline.
 """
 
 from __future__ import annotations
@@ -16,11 +16,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from stresstest import PointCache, load  # noqa: E402
+from stresstest import PointCache, load, run  # noqa: E402
 from stresstest.config import DEFAULT_CACHE_PATH  # noqa: E402
-from stresstest.hazards import flood_members  # noqa: E402
-from stresstest.hazards.heat import heat_members  # noqa: E402
-from stresstest.protection import FLOPROS_DATASETS  # noqa: E402
 
 
 def main() -> int:
@@ -31,18 +28,10 @@ def main() -> int:
 
     cache = PointCache(args.cache)
     for path in args.portfolios:
-        portfolio = load(path)
-        intensities = set(portfolio["work_intensity"].dropna())
-        datasets = [m.dataset for m in [*flood_members(), *heat_members(intensities)]]
-        datasets += list(FLOPROS_DATASETS.values())
         start = time.time()
-        fetched = cache.ensure(
-            datasets,
-            portfolio["lat"],
-            portfolio["lon"],
-            progress=lambda done, total: print(f"  {done}/{total} datasets", end="\r", flush=True),
-        )
-        print(f"{path}: {len(portfolio)} assets, fetched {fetched} datasets in {time.time() - start:.1f}s")
+        portfolio = load(path)
+        run(portfolio, cache)
+        print(f"{path}: {len(portfolio)} assets ready in {time.time() - start:.1f}s")
     print(f"Cache: {args.cache} ({len(cache):,} values)")
     return 0
 

@@ -51,6 +51,25 @@ def synthetic_fetcher(calls: list | None = None):
         if calls is not None:
             calls.append((dataset, len(lats)))
         n = len(lats)
+        lats = np.asarray(lats, dtype=float)
+        if dataset.startswith("wind/iris"):
+            # Cyclone belt between 10° and 30° latitude: 19 return periods, faster winds by 2050.
+            speeds = np.linspace(20, 75, 19) * (1.05 if "2050" in dataset else 1.0)
+            out = np.full((n, 19), np.nan)
+            out[(np.abs(lats) >= 10) & (np.abs(lats) <= 30)] = speeds
+            return out
+        if dataset.startswith("chronic_heat/osc/v3/days_tas_above"):
+            # Days a year above 25..55 °C; hotter in the future.
+            hist = np.array([200, 80, 20, 1, 0, 0, 0], dtype=float)
+            future = np.array([240, 130, 50, 10, 1, 0, 0], dtype=float)
+            return np.tile(hist if "historical" in dataset else future, (n, 1))
+        if dataset.startswith("drought/"):
+            # Months a year below SPEI 0, -1, -1.5, -2, -2.5, -3, -3.6; drier in the future.
+            hist = np.array([6, 2, 1, 0.3, 0.1, 0, 0])
+            future = np.array([7, 3, 2, 1.0, 0.5, 0.2, 0.05])
+            return np.tile(hist if "historical" in dataset else future, (n, 1))
+        if "jupiter" in dataset:
+            return np.full((n, 1), 0.4 if "fire" in dataset else 0.1)
         if dataset.startswith("chronic_heat"):
             return heat(dataset, n)
         if "flopros" in dataset:

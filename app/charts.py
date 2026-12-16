@@ -67,6 +67,7 @@ def trajectory(
     lo_col, hi_col = ("combined_low_pct", "combined_high_pct") if band == "combined" else ("low_pct", "high_pct")
     base = totals[totals["scenario"] == "baseline"].iloc[0]
     end_labels: list[str] = []
+    end_points: list[tuple[float, int]] = []
     fig = go.Figure()
     for scenario in [s for s in SCENARIO_COLOURS if s in set(totals["scenario"])]:
         rows = totals[totals["scenario"] == scenario].copy()
@@ -105,13 +106,23 @@ def trajectory(
         )
         # Value only: the legend names the line, which keeps labels short enough for narrow panels.
         end_labels.append(f"{central[-1]:.{1 if abs(central[-1]) >= 10 else 2}f}{unit}")
+        end_points.append((float(central[-1]), len(x) - 1))
+    # Direct labels at the line ends, nudged apart (in pixels) when two lines finish close together.
+    y_top = float(np.nanmax([*totals[metric_col], *totals[hi_col]])) or 1.0
+    order = sorted(range(len(end_points)), key=lambda k: end_points[k][0])
+    shifts = [0.0] * len(end_points)
+    for prev, k in zip(order, order[1:]):
+        if abs(end_points[k][0] - end_points[prev][0]) < 0.06 * y_top:
+            shifts[k] = shifts[prev] + 15
+    for (y_end, x_end), text, shift in zip(end_points, end_labels, shifts):
         fig.add_annotation(
-            x=len(x) - 1,
-            y=central[-1],
-            text=end_labels[-1],
+            x=x_end,
+            y=y_end,
+            text=text,
             showarrow=False,
             xanchor="left",
             xshift=10,
+            yshift=shift,
             font=dict(color=INK, size=12),
         )
     # End labels sit in the right margin, sized to the longest label so they are never clipped.

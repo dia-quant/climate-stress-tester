@@ -109,6 +109,40 @@ climate range at Barh (1.9–17.6%) shows that the climate models disagree stron
 - **Defence data is the dominant assumption.** With no defences, losses are eight times higher, so
   site-level defence data is worth more than any other refinement.
 
+## Credit view (all hazards)
+
+The sections above cover flood. The credit view adds cyclone wind damage and plant downtime from
+flood, hot air and drought, then translates the annual climate cost into loan metrics. Each plant is
+treated as the collateral for one loan sized to the lower of 60% LTV and a 1.5× DSCR. The 4 flagged
+plants are excluded from totals.
+
+| | Today | SSP5-8.5, 2050 | SSP5-8.5, 2080 |
+|---|---|---|---|
+| Expected annual loss, all hazards (% of value) | 0.20% | 0.26% | 0.38% |
+| of which cyclone wind | 0.10% | 0.13% | 0.13% |
+| Physical climate cost a year (damage + downtime) | USD 556M | USD 649M | USD 928M |
+| Expected credit loss, physical only | 17 bps | 20 bps | 36 bps |
+| Loans with DSCR < 1.0× in a 1-in-100 year event year | 38 | 49 | 50 |
+| Expected credit loss, with NGFS-style Current Policies carbon cost | 17 bps | 63 bps | 130 bps |
+
+- **Wind is the largest single hazard for this fleet today**, driven by east-coast plants. It is
+  as large as river and coastal flooding combined.
+- **Physical risk alone doubles expected credit loss by 2080** under SSP5-8.5 (17 → 36 bps). Most
+  loans hold their grade, with a tail of downgrades: 7 BB loans fall to B by 2080, and 6 loans end
+  at CCC or CC.
+- **Event-year coverage is the binding constraint.** About a quarter of loans would breach 1.0× DSCR
+  in a 1-in-100 year event year even today, because the plants are assumed to sit at ground level
+  behind the same default 50-year defences.
+- **Transition risk dwarfs physical risk for coal**, even at a low carbon price. A Current-Policies
+  path (USD 5–15/t), with 75% of the cost passed through to tariffs, adds USD 2.5bn a year of
+  carbon cost by 2050 and lifts expected loss to 63 bps. The Credit tab's sensitivity map shows
+  outcomes hinge on pass-through: at 100% pass-through, transition adds nothing in this model;
+  at 50% or less, steeper paths push most loans to the bottom grade. Utilisation decline is not
+  modelled, so this understates risk where costs are passed through.
+
+These figures use illustrative loan terms, tariffs, margins, master scale and carbon prices (see the
+README). They show how the pieces connect, not a credit opinion on any plant.
+
 ## Data quality findings
 
 1. **FLOPROS has no site-specific information for India.** It assigns all 167 covered plants the same
@@ -128,14 +162,14 @@ climate range at Barh (1.9–17.6%) shows that the climate models disagree stron
 
 ## What a credit analyst would do next
 
-- Replace the replacement-cost proxy with exposure at default or the collateral value per plant, and
-  set `structure_share` accordingly.
-- Collect defence standards and plinth heights for the 24 exposed plants. Most of the uncertainty
-  sits there.
-- Add business-interruption loss (lost generation × tariff), which for a power plant likely exceeds
-  physical damage.
-- Add the hazards that matter most in India: rainfall-driven flooding, cyclone wind on the east coast,
-  and heat and water stress for cooling water availability.
+- Load real loan data (`loan_amount`, tenor, rate) and plant earnings (`annual_ebitda` or tariff
+  and capacity factor) in place of the defaults, and swap in the institution's master scale.
+- Collect defence standards, plinth heights and cooling technology for the exposed plants. Most of
+  the physical uncertainty sits there.
+- Replace the illustrative carbon prices with NGFS Scenario Explorer paths for India, and set
+  pass-through per PPA: it decides whether transition risk is negligible or dominant.
+- Model utilisation decline under transition and add rainfall-driven flooding, the two largest gaps
+  left for this fleet.
 
 ## Data credits
 

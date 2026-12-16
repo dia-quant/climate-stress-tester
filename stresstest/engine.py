@@ -19,26 +19,34 @@ import numpy as np
 import pandas as pd
 
 from .cache import PointCache, ProgressCallback
-from .config import FUTURE_YEARS
+from .config import FUTURE_YEARS, SCENARIOS
 from .damage import CurveVariant, get_curve
+from .downtime import MAX_DAYS, downtime_days
 from .eal import event_loss, expected_annual_loss
 from .hazards import flood_members, sample_members
 from .hazards.flood import FLOOD_HAZARDS, RETURN_PERIODS
+from .hazards.wind import RETURN_PERIODS as WIND_RETURN_PERIODS
+from .hazards.wind import WIND, damage_fraction, speeds_for_horizon, v_half_for, wind_members
 from .heat import HeatResult, run_heat
+from .plant_risk import plant_downtime
 from .protection import ProtectionMode, effective_protection, protection_table
+from .screening import screening
 from .uncertainty import BANDS, KEYS, add_total, combine_sources, summarise
 
 MEMBER_KEYS = ["asset_id", "hazard", "scenario", "horizon", "member"]
-METRICS = ("eal", "loss_rp100", "loss_rp250")
+METRICS = ("eal", "loss_rp100", "loss_rp250", "downtime_days", "downtime_rp100")
 METRIC_LABELS = {
     "eal": "Expected annual loss",
     "loss_rp100": "1-in-100 year event loss",
     "loss_rp250": "1-in-250 year event loss",
+    "downtime_days": "Expected downtime (days per year)",
+    "downtime_rp100": "Downtime in a 1-in-100 year flood (days)",
 }
-TOTAL = "flood_total"
+TOTAL = "total"  # all hazards with a damage estimate, summed
 NODATA_THRESHOLD = -9000.0  # WRI uses -9999 for permanent water / outside the model domain
 
 # Review thresholds: results beyond these are reported but flagged for a human.
+REVIEW_CHRONIC_DAYS = 30.0  # heat + drought downtime, days a year, in any scenario
 CHRONIC_DEPTH_M = 0.10  # water at the 2-year event, above floor level, with no defence against it
 REVIEW_EAL_PCT = 5.0  # expected annual loss above this % of value in any scenario
 
@@ -62,6 +70,10 @@ class StressTestResult:
     review: pd.DataFrame  # assets flagged for manual review, with reasons
     warnings: list[str]
     heat: HeatResult | None = None  # work hours lost and cooling demand
+    # Chronic plant downtime (heat output loss, drought), days a year: asset, hazard, scenario, horizon, bands
+    chronic: pd.DataFrame | None = None
+    # Screening levels for hazards without a damage model (wildfire, hail): see ``screening``
+    screening: pd.DataFrame | None = None
 
 
 def _portfolio_protection(portfolio: pd.DataFrame) -> pd.DataFrame:
@@ -118,6 +130,20 @@ def flood_metrics(
     out["eal"] = eal
     out["loss_rp100"] = event_loss(rp, losses, 100, prot)
     out["loss_rp250"] = event_loss(rp, losses, 250, prot)
+
+    # Business interruption: power plants (assets with a capacity) lose generation while flooded.
+    if "capacity_mw" in portfolio.columns:
+        is_plant = df["asset_id"].map(attrs["capacity_mw"]).notna().to_numpy()
+    else:
+        is_plant = np.zeros(len(df), dtype=bool)
+    days = np.where(is_plant[:, None], downtime_days(effective), 0.0)
+    eal_days = np.empty(len(df))
+    eal_days[unprotected] = expected_annual_loss(rp, days[unprotected])
+    for level in np.unique(prot[~unprotected]):
+        sel = prot == level
+        eal_days[sel] = expected_annual_loss(rp, days[sel], protection_rp=float(level))
+    out["downtime_days"] = np.minimum(eal_days, MAX_DAYS)
+    out["downtime_rp100"] = event_loss(rp, days, 100, prot)
     return out
 
 
@@ -173,6 +199,80 @@ def review_flags(
     return review[["asset_id", "name", "reason"]]
 
 
+def wind_metrics(
+    cache: PointCache,
+    portfolio: pd.DataFrame,
+    scenarios: list[str] | None,
+    years: tuple[int, ...],
+    progress: ProgressCallback | None = None,
+) -> pd.DataFrame:
+    """Tropical cyclone wind loss metrics per asset, scenario and horizon (see ``hazards.wind``)."""
+    ids = [sid for sid in (scenarios or list(SCENARIOS)) if sid != "baseline"]
+    samples = sample_members(cache, wind_members(ids), portfolio, progress=progress)
+    speeds = samples.pivot_table(index=["asset_id", "scenario"], columns="idx", values="value", aggfunc="first")
+    rp = np.array(WIND_RETURN_PERIODS, dtype=float)
+    attrs = portfolio.set_index("asset_id")
+    rows = []
+
+    def add(asset_id: str, scenario: str, horizon: str, speed: np.ndarray, v_half: float, damageable: float) -> None:
+        loss = damage_fraction(speed, v_half) * damageable
+        rows.append(
+            {
+                "asset_id": asset_id,
+                "hazard": WIND,
+                "scenario": scenario,
+                "horizon": horizon,
+                "member": "IRIS",
+                "protection_rp": np.nan,
+                "eal": float(expected_annual_loss(rp, loss)),
+                "loss_rp100": float(event_loss(rp, loss, 100)),
+                "loss_rp250": float(event_loss(rp, loss, 250)),
+                "downtime_days": 0.0,
+                "downtime_rp100": 0.0,
+            }
+        )
+
+    for asset_id in attrs.index:
+        # No cyclone activity at the point (empty cells): zero wind loss, recorded explicitly.
+        no_wind = np.zeros(len(rp))
+        base = (
+            speeds.loc[(asset_id, "baseline")].to_numpy(dtype=float)
+            if (asset_id, "baseline") in speeds.index
+            else no_wind
+        )
+        v_half, _ = v_half_for(attrs.at[asset_id, "country"])
+        damageable = float(attrs.at[asset_id, "value"] * attrs.at[asset_id, "structure_share"])
+        add(asset_id, "baseline", "baseline", np.nan_to_num(base), v_half, damageable)
+        for sid in ids:
+            fut = speeds.loc[(asset_id, sid)].to_numpy(dtype=float) if (asset_id, sid) in speeds.index else base
+            for year in years:
+                add(asset_id, sid, str(year), speeds_for_horizon(base, fut, year), v_half, damageable)
+    columns = [*MEMBER_KEYS, "protection_rp", *METRICS]
+    return pd.DataFrame(rows, columns=columns)
+
+
+def chronic_review(chronic: pd.DataFrame | None, portfolio: pd.DataFrame) -> pd.DataFrame:
+    """Flag plants whose heat + drought downtime looks implausible (usually drought in a desert)."""
+    cols = ["asset_id", "name", "reason"]
+    if chronic is None or chronic.empty:
+        return pd.DataFrame(columns=cols)
+    total = chronic.groupby(["asset_id", "scenario", "horizon"])["central"].sum().groupby("asset_id").max()
+    worst = total[total > REVIEW_CHRONIC_DAYS]
+    names = portfolio.set_index("asset_id")["name"]
+    return pd.DataFrame(
+        [
+            (
+                a,
+                names.get(a, a),
+                f"heat and drought downtime up to {d:.0f} days a year (threshold {REVIEW_CHRONIC_DAYS:g}); the drought "
+                "index is unreliable in very dry regions: check the plant's cooling water source",
+            )
+            for a, d in worst.items()
+        ],
+        columns=cols,
+    )
+
+
 def run(
     portfolio: pd.DataFrame,
     cache: PointCache,
@@ -181,6 +281,9 @@ def run(
     protection: ProtectionMode = "flopros_min",
     dynamic_protection: bool = True,
     include_heat: bool = True,
+    include_chronic: bool = True,
+    include_wind: bool = True,
+    include_screening: bool = True,
     progress: ProgressCallback | None = None,
 ) -> StressTestResult:
     """Run the flood stress test for a validated portfolio.
@@ -196,9 +299,11 @@ def run(
     depths = depths.reset_index()
 
     prot = protection_table(cache, portfolio, protection)
+    wind = wind_metrics(cache, portfolio, scenarios, years, progress) if include_wind else None
 
     def metrics(prot_table: pd.DataFrame, variant: CurveVariant = "mean") -> pd.DataFrame:
-        return flood_metrics(depths, portfolio, prot_table, variant, dynamic_protection)
+        flood = flood_metrics(depths, portfolio, prot_table, variant, dynamic_protection)
+        return flood if wind is None or wind.empty else pd.concat([flood, wind], ignore_index=True)
 
     # Central assumptions, climate band from the ensemble.
     member_metrics = metrics(prot)
@@ -222,6 +327,8 @@ def run(
     _add_pct(assets, assets["asset_id"].map(values))
 
     review = review_flags(depths, member_metrics, assets, portfolio)
+    chronic = plant_downtime(cache, portfolio, scenarios, years, progress=progress) if include_chronic else None
+    review = pd.concat([review, chronic_review(chronic, portfolio)], ignore_index=True)
     value_cols = [c for c in assets.columns if c not in KEYS and not c.endswith("_pct")]
     totals = assets.groupby(["hazard", "scenario", "horizon", "metric"], as_index=False, sort=False)[value_cols].sum()
     _add_combined(totals)  # recombine at portfolio level rather than summing asset quadratures
@@ -245,6 +352,8 @@ def run(
         review,
         nodata_warnings(depths, portfolio),
         heat,
+        chronic,
+        screening(cache, portfolio, progress=progress) if include_screening else None,
     )
 
 

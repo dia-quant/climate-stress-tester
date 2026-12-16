@@ -32,6 +32,8 @@ class Scenario:
     id: str
     label: str
     rcp: str | None  # Aqueduct naming, e.g. "rcp4p5"; None for the baseline
+    warming_2100: str = ""  # IPCC AR6 best estimate, 2081-2100 vs 1850-1900
+    ngfs: str = ""  # nearest NGFS scenario family by end-of-century warming
 
 
 BASELINE = Scenario("baseline", "Baseline (historical)", None)
@@ -39,10 +41,28 @@ SCENARIOS: dict[str, Scenario] = {
     s.id: s
     for s in (
         BASELINE,
-        Scenario("ssp245", "SSP2-4.5 / RCP4.5 (middle of the road)", "rcp4p5"),
-        Scenario("ssp585", "SSP5-8.5 / RCP8.5 (high emissions)", "rcp8p5"),
+        Scenario(
+            "ssp245",
+            "SSP2-4.5 / RCP4.5 (middle of the road)",
+            "rcp4p5",
+            warming_2100="≈2.7 °C",
+            ngfs="Hot House World (Current Policies, NDCs)",
+        ),
+        Scenario(
+            "ssp585",
+            "SSP5-8.5 / RCP8.5 (high emissions)",
+            "rcp8p5",
+            warming_2100="≈4.4 °C",
+            ngfs="Beyond NGFS: severe physical stress",
+        ),
     )
 }
+
+# NGFS mapping, by end-of-century warming. NGFS "Hot House World" scenarios (Current Policies,
+# NDCs) reach roughly 2.5-3 °C by 2100, closest to SSP2-4.5 (AR6 best estimate 2.7 °C). No NGFS
+# scenario reaches SSP5-8.5's 4.4 °C, so it is a severe physical stress beyond the NGFS range.
+# The orderly and disorderly NGFS scenarios (Net Zero 2050, Below 2 °C, Delayed Transition) stay
+# under 2 °C, near SSP1-2.6, which Aqueduct Floods does not provide.
 
 FUTURE_YEARS: tuple[int, ...] = (2030, 2050, 2080)
 

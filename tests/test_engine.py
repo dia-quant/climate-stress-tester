@@ -8,7 +8,7 @@ from stresstest.engine import MEMBER_KEYS, review_flags
 from stresstest.uncertainty import BANDS
 
 
-def _pick(table, asset, scenario, horizon, metric="eal", hazard="flood_total"):
+def _pick(table, asset, scenario, horizon, metric="eal", hazard="total"):
     sel = table[
         (table.asset_id == asset)
         & (table.hazard == hazard)
@@ -46,7 +46,7 @@ def test_always_includes_anchor_horizon(cache, portfolio):
 
 def test_portfolio_totals_sum_assets(cache, portfolio):
     result = run(portfolio, cache, ["ssp585"], (2050,))
-    q = "hazard == 'flood_total' and scenario == 'ssp585' and horizon == '2050' and metric == 'eal'"
+    q = "hazard == 'total' and scenario == 'ssp585' and horizon == '2050' and metric == 'eal'"
     for band in BANDS:
         assert result.totals.query(q)[band].iloc[0] == pytest.approx(result.assets.query(q)[band].sum())
 
@@ -114,7 +114,7 @@ def test_review_flags():
     members = depths[MEMBER_KEYS].assign(protection_rp=[np.nan, 100.0, np.nan])
     portfolio = pd.DataFrame({"asset_id": list("ABC"), "name": list("ABC"), "elevation_m": [0.0, 0.0, 1.0]})
     assets = pd.DataFrame(
-        {"asset_id": list("ABC"), "hazard": "flood_total", "metric": "eal", "central_pct": [1.0, 12.0, 0.0]}
+        {"asset_id": list("ABC"), "hazard": "total", "metric": "eal", "central_pct": [1.0, 12.0, 0.0]}
     )
     review = review_flags(depths, members, assets, portfolio)
     assert review.asset_id.tolist() == ["A", "B"]

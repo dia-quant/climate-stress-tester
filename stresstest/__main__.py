@@ -10,8 +10,10 @@ import pandas as pd
 
 from . import PointCache, load, run
 from .config import DEFAULT_CACHE_PATH, FUTURE_YEARS, SCENARIOS
+from .credit import credit_metrics, portfolio_credit
 from .engine import TOTAL
 from .protection import PROTECTION_MODES
+from .transition import TRANSITION_NAMES
 
 
 def _pct(v: float) -> str:
@@ -44,6 +46,12 @@ def main(argv: list[str] | None = None) -> int:
         type=float,
         default=1.0,
         help="Damageable share of value where the portfolio's structure_share is blank (default: 1.0)",
+    )
+    parser.add_argument(
+        "--transition",
+        choices=list(TRANSITION_NAMES),
+        default="none",
+        help="Carbon price path for the credit view (illustrative, NGFS-style; default: none)",
     )
     parser.add_argument("--no-heat", action="store_true", help="Skip the heat indicators")
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE_PATH, help="Hazard point cache (Parquet)")
@@ -101,7 +109,7 @@ def main(argv: list[str] | None = None) -> int:
                 "EAL under review": _pct(eal.central_under_review / total_value * 100),
             }
         )
-    print("Portfolio flood loss, % of total value (EAL = expected annual loss)")
+    print("Portfolio damage, flood + cyclone wind, % of total value (EAL = expected annual loss)")
     print(pd.DataFrame(rows).to_string(index=False))
     print(
         "\n'1-in-100 (sum)' adds each asset's own 1-in-100 year loss: "
@@ -148,6 +156,25 @@ def main(argv: list[str] | None = None) -> int:
                 f"Work hours lost today: {h.loc[('baseline', 'baseline', 'work_loss_pct')].central:.1f}% "
                 "(assumes un-cooled conditions; overstates air-conditioned sites)"
             )
+
+    credit = credit_metrics(result, transition=args.transition)
+    pc = portfolio_credit(credit, set(result.review["asset_id"])).set_index(["scenario", "horizon"])
+    print(
+        f"\nCredit (illustrative loan terms; transition: {TRANSITION_NAMES[args.transition]}; flagged assets excluded)"
+    )
+    credit_rows = [
+        {
+            "scenario": sc,
+            "horizon": hz,
+            "expected credit loss": f"{r.el_bps:.1f} bps",
+            "physical cost / yr": f"{r.physical_cost:,.0f}",
+            "carbon cost / yr": f"{r.transition_cost:,.0f}",
+            "1-in-100 DSCR < 1.0x": int(r.event_breaches),
+            "LTV > 80%": int(r.ltv_above_80),
+        }
+        for (sc, hz), r in pc.iterrows()
+    ]
+    print(pd.DataFrame(credit_rows).to_string(index=False))
 
     if len(result.review):
         print(f"\nFlagged for review ({result.review['asset_id'].nunique()} assets):")

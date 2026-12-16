@@ -1,13 +1,18 @@
 # Climate Portfolio Stress Tester
 
-Estimate how physical climate hazards translate into losses for a global portfolio of real
-assets, today and under future climate scenarios: flood **expected annual loss (EAL)** and
-**1-in-100 / 1-in-250 year event losses**, with uncertainty broken down by source, plus heat impacts
-on labour productivity and cooling demand.
+Estimate how climate risk translates into losses and credit risk for a global portfolio of real
+assets, today and under future scenarios:
 
-> **Status:** milestones 1 and 2 done. The flood and heat engines, the CLI and a Streamlit
-> dashboard work end to end, and the tool has been applied to a real portfolio of 168 Indian power
-> plants ([case study](docs/case-study-india-thermal-fleet.md)). See [Roadmap](#roadmap).
+- **Physical damage:** riverine and coastal flood and tropical cyclone wind, as **expected annual
+  loss (EAL)** and **1-in-100 / 1-in-250 year event losses**, with uncertainty broken down by source.
+- **Business interruption** for power plants: downtime from floods, hot air and drought.
+- **Credit translation:** collateral haircut, LTV, DSCR, rating migration and expected credit loss,
+  with **transition risk** (carbon cost under NGFS-style scenarios) alongside physical risk.
+- **Screening levels** for wildfire and hail, and heat impacts on labour and cooling demand.
+
+> **Status:** milestones 1–3 done. The engine, the CLI and a Streamlit dashboard work end to end
+> on two real portfolios of power plants ([case study](docs/case-study-india-thermal-fleet.md)).
+> See [Roadmap](#roadmap).
 
 ![Dashboard: global large power plants, SSP5-8.5 2080](docs/img/dashboard.png)
 
@@ -22,6 +27,11 @@ streamlit run app/streamlit_app.py
   % of value, all-source range, exposed assets, review flags), loss by hazard, where the
   uncertainty comes from, a map of assets shaded by loss, the most exposed assets, loss over time
   per scenario, and heat. Works for any scenario, horizon and metric (EAL, 1-in-100, 1-in-250).
+- **Credit:** exposure, expected credit loss (bps), physical vs. carbon cost, covenant breaches in a
+  1-in-100 year event, LTV after the collateral haircut, a rating-migration heat map, expected loss
+  over time, a transition sensitivity map (carbon price path × pass-through) and the loans driving
+  the change. Loan and transition assumptions sit in the sidebar.
+  ![Credit tab: global large power plants, SSP5-8.5 2080](docs/img/credit.png)
 - **Assets:** concentration chart (flagged assets in red), loss by hazard per asset, full table and
   CSV download.
 - **Asset detail:** headline tiles, a plain-English explanation of the result built from the asset's
@@ -37,28 +47,17 @@ streamlit run app/streamlit_app.py
 Pick an included portfolio or upload your own CSV. Every chart has a table view.
 
 ```
-$ stresstest data/portfolios/india_thermal_power_fleet.csv
+$ stresstest data/portfolios/india_thermal_power_fleet.csv --year 2080 --transition current_policies
 
-Portfolio: 168 assets, total value 261,032,054,000
-Protection: FLOPROS minimum estimate (conservative), defence heights fixed at baseline
-
-Portfolio flood loss, % of total value (EAL = expected annual loss)
+Portfolio damage, flood + cyclone wind, % of total value (EAL = expected annual loss)
 scenario  horizon   EAL climate range all-source range 1-in-100 (sum) EAL under review
-baseline baseline 0.10% 0.10% - 0.10%    0.05% - 0.12%          5.05%            0.02%
-  ssp245     2080 0.21% 0.13% - 0.50%    0.07% - 0.50%          4.49%            0.11%
-  ssp585     2050 0.13% 0.07% - 0.27%    0.04% - 0.28%          3.47%            0.06%
-  ssp585     2080 0.25% 0.13% - 0.69%    0.07% - 0.70%          5.11%            0.12%
+baseline baseline 0.20% 0.20% - 0.20%    0.15% - 0.22%          7.65%            0.02%
+  ssp585     2080 0.38% 0.26% - 0.82%    0.20% - 0.83%          8.79%            0.12%
   ...
-EAL uncertainty by source (ssp585 2080), % of total value
-       source   low central  high
-      climate 0.13%   0.25% 0.69%
-vulnerability 0.14%   0.25% 0.35%
-   protection 0.16%   0.25% 0.25%
-     combined 0.07%   0.25% 0.70%
-
-Flagged for review (4 assets):
-  IND0000485 Uran Gt: expected annual loss up to 18.2% of value per year (threshold 5%)
-  ...
+Credit (illustrative loan terms; transition: NGFS-Style Current Policies; flagged assets excluded)
+scenario  horizon expected credit loss physical cost / yr carbon cost / yr  1-in-100 DSCR < 1.0x  LTV > 80%
+baseline baseline             17.1 bps        556,304,917                0                    38          1
+  ssp585     2080            130.1 bps        927,647,974    3,813,064,394                    52         18
 ```
 
 ## Quick start
@@ -76,6 +75,7 @@ pytest
 | `--protection flopros_min\|flopros_max\|none` | Default flood defences where the portfolio gives none |
 | `--static-protection` | Keep defence return periods fixed under future climate (not recommended) |
 | `--structure-share 0.6` | Damageable share of value where the portfolio leaves `structure_share` blank |
+| `--transition current_policies` | Carbon price path for the credit view (illustrative, NGFS-style; default none) |
 | `--no-heat` | Skip the heat indicators |
 | `--out results.csv` | Per-asset results for every hazard, scenario, horizon and metric |
 
@@ -108,6 +108,12 @@ For a new portfolio, values are fetched on first use (about 10–15 s) and cache
 | `work_intensity` | no | `low`, `medium`, `high` or `none`, for heat stress. Default by asset type (office → low, industrial → medium, infrastructure/agriculture → high, residential → none) |
 | `annual_labour_cost`, `annual_cooling_cost` | no | Annual costs, so heat impacts can be shown in money |
 | `currency` | no | ISO code of `value` and cost columns, one per portfolio (default USD) |
+| `capacity_mw`, `fuel` | no | Power plants: enables business interruption, heat/drought downtime and carbon cost. `fuel`: Coal, Gas, Oil, Nuclear |
+| `cooling` | no | Power plants: `seawater`, `freshwater` or `dry`. Blank: seawater within 10 km of the coast, else freshwater. Only freshwater-cooled steam units face drought downtime |
+| `loan_amount`, `loan_tenor_years`, `interest_rate` | no | Loan terms. Blank: sized to the lower of an LTV cap and a minimum DSCR (sidebar) |
+| `annual_ebitda`, `tariff_per_mwh`, `capacity_factor` | no | Earnings inputs; defaults by fuel for power plants, a yield on value otherwise |
+| `insured_share` | no | Share of physical damage covered by insurance |
+| `annual_emissions_t` | no | tCO2 a year; overrides the plant estimate (generation × fuel emission factor) |
 
 Other columns are carried through untouched.
 
@@ -163,9 +169,41 @@ asset (lat, lon) ──► hazard: flood depth at 9 return periods (2 to 1000 y)
    cancels out. The grid is ~25 km. The work-loss indicator assumes un-cooled conditions, so it
    overstates losses at air-conditioned sites. Heat is reported in money only where the portfolio
    gives annual labour or cooling costs.
-7. **Review flags.** An asset is flagged rather than trusted when the baseline 2-year flood puts
-   more than 0.1 m of water above floor level with no defence (chronic flooding or a mislocated
-   point), or when its EAL exceeds 5% of value a year in any scenario.
+7. **Tropical cyclone wind** ([`hazards/wind.py`](stresstest/hazards/wind.py)). IRIS peak wind
+   speeds for 10–1000 year return periods (today and 2050 per SSP; 2030 interpolated, 2080 held at
+   2050) with the regionally calibrated impact functions of Eberenz et al. (2021). Wind damage joins
+   flood damage in every loss metric and in the all-hazard total.
+8. **Power-plant downtime.** Days of lost generation a year:
+   - **Flood:** WRI's depth-to-downtime curve for thermal plants (Luo et al., 2023), with defences
+     and floor height applied as for damage.
+   - **Hot air** ([`plant_risk.py`](stresstest/plant_risk.py)): each plant's design temperature is
+     the 90th percentile of its own climate model's historical run; time above it costs a published
+     share of output (gas turbines more than steam units).
+   - **Drought:** months below SPEI drought thresholds cost freshwater-cooled steam units a published
+     share of output. Gas turbines and seawater- or dry-cooled units are exempt.
+9. **Screening** ([`screening.py`](stresstest/screening.py)). Wildfire probability and large-hail
+   days, as levels from Very Low to Very High. No damage model, so they stay out of money figures.
+10. **Credit translation** ([`credit.py`](stresstest/credit.py)). Each asset is the collateral and
+    cash-flow source of one loan.
+    - **Annual climate cost** = expected damage (net of insurance) + downtime × earnings lost per
+      day offline (+ carbon cost, below).
+    - **Collateral haircut** = annual cost capitalised over the asset's remaining life. **LTV** =
+      loan / (value − haircut).
+    - **DSCR** = (EBITDA − annual cost) / debt service, for an average year and for the 1-in-100
+      year event year.
+    - **Grade and PD** from average-year DSCR on an *illustrative* master scale; **expected loss**
+      = PD × LGD × exposure, with LGD rising as the haircut cuts recoverable value.
+    - Loans without terms are sized as a project-finance lender would: the lower of an LTV cap and
+      the debt a minimum DSCR supports.
+11. **Transition risk** ([`transition.py`](stresstest/transition.py)). Carbon cost = emissions ×
+    carbon price × (1 − pass-through to tariffs). The carbon price paths are **illustrative**, shaped
+    like the NGFS scenario families; they are not NGFS data. Volume risk (plants dispatched less as
+    renewables grow) is not modelled.
+12. **Review flags.** An asset is flagged rather than trusted when the baseline 2-year flood puts
+    more than 0.1 m of water above floor level with no defence (chronic flooding or a mislocated
+    point), when its EAL exceeds 5% of value a year in any scenario, or when heat and drought
+    downtime exceeds 30 days a year (usually the drought index misbehaving in a desert). Flagged
+    assets are left out of credit totals by default.
 
 ### Scenarios
 
@@ -176,8 +214,12 @@ asset (lat, lon) ──► hazard: flood depth at 9 return periods (2 to 1000 y)
 | `ssp585` | RCP8.5 |
 
 Aqueduct Floods predates CMIP6, so the flood layers are RCP-based. The labels pair each RCP with
-its nearest SSP so they line up with the CMIP6 heat and water layers planned next. Supervisory
-work would map to NGFS scenarios instead.
+its nearest SSP so they line up with the CMIP6 heat, drought and wind layers.
+
+**NGFS mapping** (by end-of-century warming): SSP2-4.5 (≈2.7 °C, IPCC AR6) sits with NGFS "Hot
+House World" (Current Policies, NDCs). SSP5-8.5 (≈4.4 °C) is a severe physical stress beyond every
+NGFS scenario. The orderly NGFS scenarios stay under 2 °C, near SSP1-2.6, which Aqueduct Floods does
+not provide, so the transition scenario is chosen separately from the physical one.
 
 ## Limitations (read before quoting numbers)
 
@@ -188,11 +230,16 @@ This is a **screening tool**, not an engineering or underwriting model.
   reported as warnings.
 - **Flood defences** are the biggest single assumption (×8 on the India case study). FLOPROS gives
   every Indian plant the same 50-year standard, so supply `flood_protection_rp` where you can.
-- **Missing hazards.** Rainfall-driven (pluvial) flooding, cyclone wind and water stress are not
-  modelled yet. In Indian cities pluvial flooding is often the main flood risk.
+- **Missing hazards.** Rainfall-driven (pluvial) flooding is not modelled; in Indian cities it is
+  often the main flood risk. Landslide and subsidence data are Europe-only and not used.
+- **Credit inputs are assumptions.** Loan terms, tariffs, margins, the master scale and the carbon
+  price paths are illustrative defaults. Replace them with real loan data, an institution's master
+  scale and NGFS Scenario Explorer values before using any credit figure.
+- **Transition volume risk** (falling utilisation, early retirement) is not modelled, so transition
+  results understate risk where carbon costs are passed through.
 - **Baseline vs. models.** Riverine EAL still compares observed-weather baseline levels with
   climate-model projections, which is why some 2030 results sit below the baseline.
-- **Damage only.** Business interruption, supply chains and insurance are out of scope.
+- **Single-asset view.** Supply chains, grid outages and correlated defaults are out of scope.
 - **No backtest** against observed losses yet.
 
 ## Project layout
@@ -210,6 +257,13 @@ stresstest/
   uncertainty.py     ensemble bands and source decomposition
   hazards/heat.py    CMIP6 work-loss and cooling-degree-day datasets per model
   heat.py            heat metrics, model-consistent changes, optional money
+  hazards/wind.py    IRIS cyclone wind datasets and Eberenz impact functions
+  downtime.py        WRI flood depth -> plant downtime curve
+  plant_risk.py      heat and drought downtime for power plants
+  screening.py       wildfire and hail screening levels
+  credit.py          collateral, LTV, DSCR, grades, expected credit loss, migration
+  transition.py      carbon cost under NGFS-style carbon price paths
+  quality.py         check matrix and plain-English explanations
   engine.py          runs the pipeline, review flags
   __main__.py        CLI
 app/                    Streamlit dashboard and its charts
@@ -226,10 +280,11 @@ tests/                  offline tests against a synthetic hazard store
       high-EAL review flags, uncertainty by source, 1-in-100 / 1-in-250 event losses, real-portfolio
       case study
 - [x] **M2:** heat (work hours lost, cooling demand), Streamlit dashboard with what-ifs
-- [ ] **M3:** credit translation (collateral haircut, loan-to-value, business interruption for power
-      plants), NGFS scenario mapping, deployment to Streamlit Community Cloud
-- [ ] **Later:** pluvial flood, cyclone wind, water stress and cooling-water temperature for thermal
-      plants, flood baseline bias correction, nearest-land snapping for shoreline assets
+- [x] **M3:** credit translation (collateral haircut, LTV, DSCR, rating migration, expected loss),
+      business interruption for power plants (flood, heat, drought), cyclone wind, wildfire and hail
+      screening, transition risk with NGFS-style carbon prices and NGFS scenario mapping
+- [ ] **Later:** official NGFS carbon price paths, transition volume risk, pluvial flood, flood
+      baseline bias correction, nearest-land snapping for shoreline assets, backtesting
 
 ## Data sources and credits
 
@@ -240,4 +295,9 @@ tests/                  offline tests against a synthetic hazard store
 | Depth-damage curves | Huizinga, de Moel & Szewczyk (2017), *Global flood depth-damage functions*, EC JRC; tidy table from [OS-Climate physrisk](https://github.com/os-climate/physrisk) | JRC reuse policy; physrisk Apache-2.0 |
 | Heat indicators | OS-Climate chronic heat indicators (work loss, cooling degree days) from NEX-GDDP-CMIP6 | see source |
 | Power plants | WRI Global Power Plant Database v1.3.0 | CC BY 4.0 |
+| Plant downtime curves | Luo et al. (2023), WRI working paper doi:10.46830/wriwp.21.00060; table via OS-Climate physrisk | see source; physrisk Apache-2.0 |
+| Cyclone wind | IRIS (Sparks & Toumi), via OS-Climate | see source |
+| Cyclone damage | Eberenz, Lüthi & Bresch (2021), NHESS 21; table via OS-Climate physrisk | CC BY 4.0 (paper); physrisk Apache-2.0 |
+| Drought, air temperature | OS-Climate indicators from NEX-GDDP-CMIP6 (SPEI, days above thresholds) | see source |
+| Wildfire, hail | Jupiter Intelligence indicators in the OS-Climate public bucket | check terms before commercial use |
 | Country boundaries | Natural Earth 1:110m | Public domain |

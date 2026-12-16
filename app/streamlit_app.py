@@ -5,6 +5,7 @@ streamlit run app/streamlit_app.py
 
 from __future__ import annotations
 
+import dataclasses
 import io
 import sys
 from pathlib import Path
@@ -21,11 +22,21 @@ import charts  # noqa: E402
 import theme  # noqa: E402
 
 from stresstest import PointCache, PortfolioError, quality, run, validate  # noqa: E402
-from stresstest.config import DATA_DIR, DEFAULT_CACHE_PATH, FUTURE_YEARS  # noqa: E402
+from stresstest.config import DATA_DIR, DEFAULT_CACHE_PATH, FUTURE_YEARS, SCENARIOS  # noqa: E402
+from stresstest.credit import (  # noqa: E402
+    DSCR_SCALE,
+    CreditAssumptions,
+    credit_metrics,
+    migration,
+    notches,
+    portfolio_credit,
+)
 from stresstest.engine import REVIEW_EAL_PCT, TOTAL  # noqa: E402
 from stresstest.hazards.flood import COASTAL, RETURN_PERIODS, RIVERINE  # noqa: E402
 from stresstest.hazards.heat import WORK_LOSS_YEARS  # noqa: E402
+from stresstest.hazards.wind import WIND  # noqa: E402
 from stresstest.protection import PROTECTION_MODES  # noqa: E402
+from stresstest.transition import TRANSITION_NAMES  # noqa: E402
 
 st.set_page_config(page_title="Climate Portfolio Stress Tester", page_icon="🌊", layout="wide")
 theme.inject()
@@ -39,7 +50,8 @@ PORTFOLIOS = {
 HORIZONS = [str(y) for y in FUTURE_YEARS]
 WORK_LOSS_LAST = str(max(WORK_LOSS_YEARS))
 PLOTLY_CONFIG = {"displayModeBar": False}
-HAZARD_NAMES = {RIVERINE: "Riverine Flood", COASTAL: "Coastal Flood", TOTAL: "Flood (Total)"}
+HAZARD_NAMES = {RIVERINE: "Riverine Flood", COASTAL: "Coastal Flood", WIND: "Cyclone Wind", TOTAL: "All Hazards"}
+DAMAGE_HAZARDS = (COASTAL, RIVERINE, WIND)
 UPLOAD = "Upload Your Own (CSV)"
 # Display labels: standalone phrases in Title Case
 METRIC_TITLES = {
@@ -159,6 +171,60 @@ with st.sidebar:
     )
     raise_m = st.slider("Elevation Increase (m)", 0.0, 3.0, 1.0, 0.25) if raise_ids else 0.0
 
+    st.header("Credit Assumptions")
+    st.caption("Used where the portfolio has no loan or earnings columns. Illustrative defaults.")
+    with st.expander("Loan Terms and Plant Economics"):
+        ca_ltv = st.slider("LTV Cap", 0.30, 0.80, 0.60, 0.05)
+        ca_sizing = st.slider(
+            "Debt Sizing DSCR",
+            1.20,
+            2.00,
+            1.50,
+            0.05,
+            help="Loans are sized to the lower of the LTV cap and what this DSCR supports.",
+        )
+        ca_tenor = st.slider("Loan Tenor (Years)", 5, 30, 20)
+        ca_rate = st.slider("Interest Rate (%)", 4.0, 15.0, 8.5, 0.5)
+        ca_tariff = st.number_input(
+            "Power Tariff (per MWh)",
+            10.0,
+            300.0,
+            60.0,
+            5.0,
+            help="In the portfolio currency. Applies to assets with a capacity_mw column.",
+        )
+        ca_insured = st.slider("Insured Share of Flood Damage (%)", 0, 100, 0, 5)
+        ca_life = st.slider(
+            "Remaining Asset Life (Years)",
+            5,
+            40,
+            25,
+            help="Horizon over which annual climate costs are capitalised into the collateral haircut.",
+        )
+        ca_disc = st.slider("Discount Rate (%)", 3.0, 15.0, 9.0, 0.5)
+    transition = st.selectbox(
+        "Transition Scenario",
+        list(TRANSITION_NAMES),
+        index=list(TRANSITION_NAMES).index("current_policies"),
+        format_func=TRANSITION_NAMES.get,
+        help="Carbon price path applied to plant emissions. Illustrative paths shaped like NGFS scenarios, "
+        "not NGFS data.",
+    )
+    ca_pass = st.slider(
+        "Carbon Cost Passed Through to Tariffs (%)",
+        0,
+        100,
+        75,
+        5,
+        help="Share recovered from buyers, e.g. under change-in-law clauses. Results are highly sensitive to it.",
+    )
+    include_flagged = st.toggle(
+        "Include Flagged Assets in Credit Totals",
+        value=False,
+        help="Assets flagged for review carry implausibly high losses; by default they are "
+        "reported separately rather than mixed into portfolio credit metrics.",
+    )
+
 try:
     with st.spinner("Running the stress test…"):
         result = compute(csv_bytes, protection, dynamic, structure_share, defence_override, raise_ids, raise_m)
@@ -177,13 +243,23 @@ names = portfolio.set_index("asset_id")["name"]
 
 masthead_slot = st.empty()
 f1, f2, f3 = st.columns([1, 1, 2])
-scenario = f1.selectbox("Scenario", ["ssp585", "ssp245"], format_func=charts.SCENARIO_NAMES.get)
+scenario = f1.selectbox(
+    "Scenario",
+    ["ssp585", "ssp245"],
+    format_func=lambda s: f"{charts.SCENARIO_NAMES[s]} ({SCENARIOS[s].warming_2100} by 2100)",
+)
 horizon = f2.selectbox("Horizon", HORIZONS[::-1])
 metric = f3.radio("Flood Metric", ["eal", "loss_rp100", "loss_rp250"], format_func=METRIC_TITLES.get, horizontal=True)
 is_eal = metric == "eal"
 
 with masthead_slot.container():
-    theme.masthead(f"Physical climate risk : {charts.SCENARIO_NAMES[scenario]} · {horizon}")
+    theme.masthead(f"Climate risk : {charts.SCENARIO_NAMES[scenario]} · {horizon}")
+st.markdown(
+    f'<div class="note" style="margin:-4px 0 10px 0">{theme.esc(charts.SCENARIO_NAMES[scenario])} reaches '
+    f"{theme.esc(SCENARIOS[scenario].warming_2100)} by 2100 (IPCC AR6 best estimate): "
+    f"{theme.esc(SCENARIOS[scenario].ngfs)}.</div>",
+    unsafe_allow_html=True,
+)
 
 totals = result.totals
 flood_totals = totals[(totals["hazard"] == TOTAL) & (totals["metric"] == metric)]
@@ -216,11 +292,26 @@ if reference is not None:
     whatif_note = f"{fmt_money(sel_total.central - ref_row.central, unit)} vs. No Adaptation"
 
 qmatrix = quality.check_matrix(result)
-tabs = st.tabs(["Dashboard", "Assets", "Asset Detail", "Heat", "Review & Data Quality", "Method"])
+credit_assumptions = CreditAssumptions(
+    ltv=ca_ltv,
+    sizing_dscr=ca_sizing,
+    loan_tenor_years=ca_tenor,
+    interest_rate=ca_rate / 100,
+    tariff_per_mwh=ca_tariff,
+    insured_share=ca_insured / 100,
+    asset_life_years=ca_life,
+    discount_rate=ca_disc / 100,
+    carbon_pass_through=ca_pass / 100,
+)
+credit = credit_metrics(result, credit_assumptions, transition=transition)
+credit_excluded = set() if include_flagged else flagged_ids
+tab_dash, tab_credit, tab_assets, tab_detail, tab_heat, tab_review, tab_method = st.tabs(
+    ["Dashboard", "Credit", "Assets", "Asset Detail", "Heat", "Review & Data Quality", "Method"]
+)
 
 # --------------------------------------------------------------------------- Dashboard
 
-with tabs[0]:
+with tab_dash:
     row1_left, row1_right = st.columns([5, 7], gap="small")
     with row1_left, st.container(border=True, key="panel-glance"):
         theme.panel_header("Numbers at a Glance", metric_word)
@@ -267,7 +358,7 @@ with tabs[0]:
                         (now.at[h, "central"] / total_central) if total_central else 0,
                         theme.HAZARD_COLOURS[h],
                     )
-                    for h in (COASTAL, RIVERINE)
+                    for h in DAMAGE_HAZARDS
                     if h in now.index
                 ]
             )
@@ -280,7 +371,7 @@ with tabs[0]:
                         f"{today.at[h, 'central_pct']:.3f}%",
                         f"{now.at[h, 'central_pct']:.3f}%",
                     ]
-                    for h in (COASTAL, RIVERINE)
+                    for h in DAMAGE_HAZARDS
                     if h in now.index
                 ],
                 numeric={1, 2, 3},
@@ -418,9 +509,192 @@ with tabs[0]:
         else:
             st.markdown('<div class="note">No heat results.</div>', unsafe_allow_html=True)
 
+# --------------------------------------------------------------------------- Credit
+
+with tab_credit:
+    pc = portfolio_credit(credit, credit_excluded).set_index(["scenario", "horizon"])
+    c_now = pc.loc[("baseline", "baseline")]
+    c_fut = pc.loc[(scenario, horizon)]
+    scen_word = f"{charts.SCENARIO_NAMES[scenario]} {horizon}"
+    excluded_ead = credit[(credit["scenario"] == "baseline") & credit["asset_id"].isin(credit_excluded)]["ead"].sum()
+    theme.tiles(
+        [
+            (
+                "Exposure",
+                fmt_money(c_fut["ead"], unit),
+                f"{int(c_fut['loans'])} loans"
+                + (f" · {fmt_money(excluded_ead, unit)} flagged, excluded" if credit_excluded else ""),
+                False,
+            ),
+            (
+                "Expected Credit Loss",
+                f"{c_fut['el_bps']:.1f} bps",
+                f"Today {c_now['el_bps']:.1f} bps · {fmt_money(c_fut['el'], unit)} a year",
+                c_fut["el_bps"] > 1.5 * c_now["el_bps"],
+            ),
+            (
+                "Physical Climate Cost",
+                fmt_money(c_fut["physical_cost"], unit),
+                f"A year · today {fmt_money(c_now['physical_cost'], unit)}",
+                False,
+            ),
+            (
+                "Carbon Cost",
+                fmt_money(c_fut["transition_cost"], unit),
+                f"A year, after {ca_pass}% pass-through",
+                c_fut["transition_cost"] > c_fut["physical_cost"],
+            ),
+            (
+                "1-in-100 Year Breaches",
+                f"{int(c_fut['event_breaches'])}",
+                f"Today {int(c_now['event_breaches'])} · DSCR below 1.0×",
+                c_fut["event_breaches"] > c_now["event_breaches"],
+            ),
+            (
+                "LTV Above 80%",
+                f"{int(c_fut['ltv_above_80'])}",
+                f"Today {int(c_now['ltv_above_80'])} · after haircut",
+                c_fut["ltv_above_80"] > c_now["ltv_above_80"],
+            ),
+        ]
+    )
+
+    k1, k2 = st.columns([5, 7], gap="small")
+    with k1, st.container(border=True, key="panel-migration"):
+        theme.panel_header("Rating Migration", f"Today → {scen_word}")
+        theme.migration_matrix(migration(credit, scenario, horizon, credit_excluded))
+        st.markdown(
+            '<div class="note" style="margin-top:10px">Number of loans. Grey: grade unchanged. Red: downgraded. '
+            "Green: upgraded. Grades come from average-year DSCR on an illustrative master scale.</div>",
+            unsafe_allow_html=True,
+        )
+        with st.expander("Master Scale (Illustrative)"):
+            theme.ledger(
+                ["Grade", "Average-Year DSCR", "One-Year PD"],
+                [
+                    [g, "below 1.00×" if np.isinf(lo) else f"{lo:.2f}× and above", f"{pd_ * 100:.2f}%"]
+                    for g, lo, pd_ in DSCR_SCALE
+                ],
+                numeric={2},
+            )
+    with k2, st.container(border=True, key="panel-el-time"):
+        theme.panel_header("Expected Credit Loss Over Time", "bps of Exposure")
+        el_rows = pc.reset_index()[["scenario", "horizon", "el_bps"]].rename(columns={"el_bps": "central_pct"})
+        el_rows = el_rows.assign(
+            low_pct=el_rows["central_pct"],
+            high_pct=el_rows["central_pct"],
+            combined_low_pct=el_rows["central_pct"],
+            combined_high_pct=el_rows["central_pct"],
+        )
+        fig = charts.trajectory(el_rows, band="climate", unit=" bps", height=300)
+        fig.update_yaxes(title_text="Expected Credit Loss (bps)")
+        st.plotly_chart(fig, width="stretch", config=PLOTLY_CONFIG)
+        st.markdown(
+            '<div class="note">Expected loss = PD × LGD × exposure, summed over loans. PD follows the grade; LGD '
+            "rises as the collateral haircut cuts recoverable value.</div>",
+            unsafe_allow_html=True,
+        )
+
+    with st.container(border=True, key="panel-transition-sensitivity"):
+        theme.panel_header("Transition Sensitivity", f"Expected Credit Loss, bps · {scen_word} Physical")
+        pass_levels = (0, 50, 75, 100)
+        sens = []
+        for t_key in TRANSITION_NAMES:
+            row_vals = []
+            for pt in pass_levels:
+                ca = dataclasses.replace(credit_assumptions, carbon_pass_through=pt / 100)
+                pcs = portfolio_credit(credit_metrics(result, ca, transition=t_key), credit_excluded)
+                row_vals.append(float(pcs.set_index(["scenario", "horizon"]).at[(scenario, horizon), "el_bps"]))
+            sens.append(row_vals)
+        theme.heat_table(
+            [TRANSITION_NAMES[k].replace("NGFS-Style ", "") for k in TRANSITION_NAMES],
+            [f"{pt}% Passed Through" for pt in pass_levels],
+            sens,
+            fmt="{:,.0f}",
+            scale="table",
+        )
+        st.markdown(
+            '<div class="note" style="margin-top:8px">Rows: carbon price path. Columns: share of carbon cost '
+            "recovered through tariffs. Darker is worse. For fossil plants, contract terms matter as much as the "
+            "scenario. Volume risk (plants dispatched less as renewables grow) is not modelled.</div>",
+            unsafe_allow_html=True,
+        )
+
+    with st.container(border=True, key="panel-credit-loans"):
+        theme.panel_header("Loans Driving the Change", f"Largest increase in expected loss · {scen_word}")
+        base_c = credit[credit["scenario"] == "baseline"].set_index("asset_id")
+        fut_c = credit[(credit["scenario"] == scenario) & (credit["horizon"] == horizon)].set_index("asset_id")
+        fut_c = fut_c[~fut_c.index.isin(credit_excluded)]
+        fut_c = fut_c.assign(
+            d_el=fut_c["el"] - base_c["el"].reindex(fut_c.index),
+            notch=notches(base_c["grade"].reindex(fut_c.index), fut_c["grade"]),
+            grade_today=base_c["grade"].reindex(fut_c.index),
+        )
+        top = fut_c.sort_values("d_el", ascending=False).head(12)
+
+        def ratio(x: float) -> str:
+            return "n/a" if not np.isfinite(x) else (">10×" if x > 10 else f"{x:.2f}×")
+
+        theme.ledger(
+            ["Asset", "Grade", "DSCR", "DSCR 1-in-100", "LTV", "Haircut", "Downtime", "Δ EL"],
+            [
+                [
+                    f'<span title="{theme.esc(names[a])}">{theme.esc(names[a])}</span>',
+                    f"{r.grade_today} → {r.grade}",
+                    ratio(r.dscr),
+                    ratio(r.dscr_event),
+                    "∞" if not np.isfinite(r.ltv) else (">999%" if r.ltv > 9.99 else f"{r.ltv:.0%}"),
+                    f"{r.haircut_pct:.1f}%",
+                    f"{r.downtime_days:.1f} d/yr",
+                    fmt_money(r.d_el, unit),
+                ]
+                for a, r in top.iterrows()
+            ],
+            numeric={2, 3, 4, 5, 6, 7},
+            raw_html={0},
+            flagged_rows={i for i, (_, r) in enumerate(top.iterrows()) if r.notch >= 2 or r.dscr_event < 1.0},
+            tight=True,
+        )
+        st.markdown(
+            '<div class="note" style="margin-top:8px">Red: downgraded two grades or more, or DSCR below 1.0× in a '
+            "1-in-100 year event year. LTV ∞: the haircut exceeds the collateral value. Downtime: expected days "
+            "offline a year (flood, heat, drought). Δ EL: change in expected credit loss a year.</div>",
+            unsafe_allow_html=True,
+        )
+
+    with st.container(border=True, key="panel-credit-basis"):
+        theme.panel_header("Basis")
+        sc = SCENARIOS[scenario]
+        basis = [
+            f"Physical: {charts.SCENARIO_NAMES[scenario]} reaches {sc.warming_2100} by 2100 (IPCC AR6 best "
+            f"estimate): {sc.ngfs}.",
+            "Physical hazards in the numbers: riverine and coastal flood, tropical cyclone wind (damage), and flood, "
+            "heat and drought downtime for power plants. Wildfire and hail are screening levels only.",
+            f"Transition: {TRANSITION_NAMES[transition]}. Carbon price paths are illustrative, shaped like NGFS "
+            "scenario families; replace them with NGFS Scenario Explorer values for real use.",
+            "Annual cost = expected damage (net of insurance) + downtime × earnings lost per day offline "
+            "+ carbon cost after pass-through.",
+            f"Collateral haircut = annual cost capitalised over {ca_life} years at {ca_disc:.1f}%.",
+            f"Loans without a loan_amount are sized to the lower of {ca_ltv:.0%} LTV and a {ca_sizing:.2f}× DSCR "
+            f"({ca_tenor}-year tenor, {ca_rate:.1f}% interest).",
+            "Plant downtime follows WRI's published curves for thermal power plants (Luo et al., 2023); cyclone "
+            "damage follows Eberenz et al. (2021).",
+            "The master scale is illustrative; replace it with your institution's own grades and PDs.",
+        ]
+        if credit_excluded:
+            basis.append(
+                f"{len(credit_excluded)} assets flagged for review are excluded from totals (toggle in the sidebar)."
+            )
+        st.markdown(
+            '<ul class="note" style="margin:0 0 0 18px">'
+            + "".join(f"<li>{theme.esc(b)}</li>" for b in basis)
+            + "</ul>",
+            unsafe_allow_html=True,
+        )
+
 # --------------------------------------------------------------------------- Assets
 
-with tabs[1]:
+with tab_assets:
     c1, c2 = st.columns([1, 1])
     with c1, st.container(border=True, key="panel-conc"):
         theme.panel_header("Concentration", f"{unit} Millions")
@@ -496,7 +770,7 @@ with tabs[1]:
 
 # --------------------------------------------------------------------------- Asset detail
 
-with tabs[2]:
+with tab_detail:
     default = sel_assets.sort_values("central", ascending=False)["asset_id"].iloc[0]
     asset_id = st.selectbox(
         "Asset",
@@ -610,6 +884,58 @@ with tabs[2]:
             raw_html={0, 1},
         )
 
+    with st.container(border=True, key="panel-asset-credit"):
+        theme.panel_header("Credit", f"{charts.SCENARIO_NAMES[scenario]} {horizon} · {TRANSITION_NAMES[transition]}")
+        ac = credit[credit["asset_id"] == asset_id].set_index(["scenario", "horizon"])
+        if (scenario, horizon) in ac.index and ("baseline", "baseline") in ac.index:
+            today_c, fut_a = ac.loc[("baseline", "baseline")], ac.loc[(scenario, horizon)]
+
+            def ratio_txt(x: float) -> str:
+                return "n/a" if not np.isfinite(x) else (">10×" if x > 10 else f"{x:.2f}×")
+
+            theme.tiles(
+                [
+                    (
+                        "Grade",
+                        f"{today_c['grade']} → {fut_a['grade']}",
+                        f"PD {fut_a['pd'] * 100:.1f}%",
+                        fut_a["grade"] != today_c["grade"],
+                    ),
+                    (
+                        "DSCR, Average Year",
+                        ratio_txt(fut_a["dscr"]),
+                        f"Today {ratio_txt(today_c['dscr'])}",
+                        fut_a["dscr"] < 1.0,
+                    ),
+                    (
+                        "DSCR, 1-in-100 Year",
+                        ratio_txt(fut_a["dscr_event"]),
+                        f"Today {ratio_txt(today_c['dscr_event'])}",
+                        fut_a["dscr_event"] < 1.0,
+                    ),
+                    (
+                        "LTV After Haircut",
+                        "∞" if not np.isfinite(fut_a["ltv"]) else f"{fut_a['ltv']:.0%}",
+                        f"Haircut {fut_a['haircut_pct']:.1f}% of value",
+                        fut_a["ltv"] > 0.8,
+                    ),
+                    (
+                        "Downtime",
+                        f"{fut_a['downtime_days']:.1f} d/yr",
+                        f"Flood {fut_a['flood_downtime_days']:.1f} · heat and drought {fut_a['chronic_days']:.1f}",
+                        False,
+                    ),
+                    (
+                        "Carbon Cost",
+                        fmt_money(fut_a["transition_cost"], unit),
+                        f"A year · {fut_a['emissions_t'] / 1e6:.2f} MtCO2",
+                        False,
+                    ),
+                ]
+            )
+        else:
+            st.markdown('<div class="note">No credit result for this asset.</div>', unsafe_allow_html=True)
+
     cols = st.columns(2, gap="small")
     for col, hazard in zip(cols, [RIVERINE, COASTAL]):
         with col, st.container(border=True, key=f"panel-depth-{hazard}"):
@@ -684,7 +1010,7 @@ with tabs[2]:
 
 # --------------------------------------------------------------------------- Heat
 
-with tabs[3]:
+with tab_heat:
     if result.heat is None or result.heat.totals.empty:
         st.markdown('<div class="note">No heat results for this portfolio.</div>', unsafe_allow_html=True)
     else:
@@ -803,7 +1129,7 @@ with tabs[3]:
 
 # --------------------------------------------------------------------------- Review & data quality
 
-with tabs[4]:
+with tab_review:
     n_assets = len(qmatrix)
     n_flagged = result.review["asset_id"].nunique()
     n_gaps = int((qmatrix["coverage_status"] != "ok").sum())
@@ -924,7 +1250,7 @@ with tabs[4]:
 
 # --------------------------------------------------------------------------- Method
 
-with tabs[5]:
+with tab_method:
     st.markdown((ROOT / "README.md").read_text().split("## Method", 1)[1].split("## Project layout", 1)[0])
 
 # --------------------------------------------------------------------------- footer

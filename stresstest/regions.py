@@ -51,3 +51,19 @@ def locate(lat: float, lon: float) -> tuple[str, str | None]:
         hits = np.array([nearest])
     i = int(hits[0])
     return regions[i], countries[i]
+
+
+@lru_cache(maxsize=1)
+def _coastline():
+    """Coastline as the boundary of all land (internal borders dissolve in the union)."""
+    from shapely.ops import unary_union
+
+    _, geoms, _, _ = _index()
+    return unary_union(geoms).boundary
+
+
+def distance_to_coast_km(lat: float, lon: float) -> float:
+    """Approximate distance to the nearest coastline (Natural Earth 1:110m, so accurate to a few km)."""
+    d_deg = _coastline().distance(Point(lon, lat))
+    # Degrees to km, using the latitude-scaled mean of the two axes: adequate at this resolution.
+    return float(d_deg * 111.0 * (1 + np.cos(np.radians(lat))) / 2)

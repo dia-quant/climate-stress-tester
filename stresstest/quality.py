@@ -14,8 +14,9 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from .engine import NODATA_THRESHOLD, REVIEW_EAL_PCT, TOTAL, StressTestResult
+from .engine import NODATA_THRESHOLD, REVIEW_CHRONIC_DAYS, REVIEW_EAL_PCT, TOTAL, StressTestResult
 from .hazards.flood import COASTAL, RETURN_PERIODS, RIVERINE
+from .screening import LEVELS
 
 SEVERITY = {"critical": 3, "warning": 2, "info": 1, "ok": 0}
 CHECKS = {
@@ -43,7 +44,21 @@ CHECKS = {
         "Defence Data",
         "Where the flood defence standard comes from: the portfolio (site data), the FLOPROS default, or none.",
     ),
+    "wildfire": (
+        "Wildfire",
+        "Screening level, 2050 under SSP5-8.5 (annual wildfire probability). Not in loss figures.",
+    ),
+    "hail": (
+        "Hail",
+        "Screening level, 2050 under SSP5-8.5 (days a year with hail of 5 cm or more). Not in loss figures.",
+    ),
+    "downtime": (
+        "Plant Downtime",
+        "Heat and drought downtime for power plants, worst scenario, days a year. Above 30 is flagged: the "
+        "drought index is unreliable in very dry regions.",
+    ),
 }
+SCREENING_CHECKS = ("wildfire", "hail")
 HAZARD_WORDS = {RIVERINE: "river flooding", COASTAL: "coastal flooding"}
 
 
@@ -121,8 +136,36 @@ def check_matrix(result: StressTestResult) -> pd.DataFrame:
             row["defences_label"] = f"Default 1-in-{standard:,.0f}" if not np.isnan(standard) else "Default"
         rows.append(row)
 
+    chronic_worst = (
+        result.chronic.groupby(["asset_id", "scenario", "horizon"])["central"].sum().groupby("asset_id").max()
+        if result.chronic is not None and not result.chronic.empty
+        else pd.Series(dtype=float)
+    )
+    for row in rows:
+        days = chronic_worst.get(row["asset_id"])
+        if days is None or np.isnan(days):
+            row["downtime_status"], row["downtime_label"] = "ok", "n/a"
+        else:
+            row["downtime_status"] = "warning" if days > REVIEW_CHRONIC_DAYS else ("info" if days >= 1 else "ok")
+            row["downtime_label"] = f"{days:.1f} d/yr"
+
+    scr = (
+        result.screening[result.screening["period"] == "2050"].set_index(["asset_id", "screen"])
+        if result.screening is not None and not result.screening.empty
+        else None
+    )
+    for row in rows:
+        for key in ("wildfire", "hail"):
+            if scr is None or (row["asset_id"], key) not in scr.index:
+                row[f"{key}_status"], row[f"{key}_label"] = "ok", "n/a"
+                continue
+            lv = int(scr.at[(row["asset_id"], key), "level"])
+            row[f"{key}_status"] = "warning" if lv >= 4 else ("info" if lv >= 2 else "ok")
+            row[f"{key}_label"] = LEVELS[lv]
+
     m = pd.DataFrame(rows)
-    statuses = m[[f"{c}_status" for c in CHECKS]]
+    # Screening levels are context, not result-quality problems: they don't count as issues.
+    statuses = m[[f"{c}_status" for c in CHECKS if c not in SCREENING_CHECKS]]
     m["severity"] = statuses.apply(lambda r: max(SEVERITY[s] for s in r), axis=1)
     m["issues"] = statuses.isin(["critical", "warning"]).sum(axis=1)
     m["worst_pct"] = m["asset_id"].map(worst_pct).fillna(0.0)

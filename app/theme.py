@@ -22,7 +22,8 @@ CRITICAL = "#c0392b"
 # Validated on PAPER (dataviz validator: all checks pass, light mode).
 SCENARIO_COLOURS = {"ssp245": "#009b8f", "ssp585": "#d0603f"}
 # Validated pair; coastal/riverine never share a chart with the scenario pair.
-HAZARD_COLOURS = {"coastal_flood": "#35609a", "riverine_flood": "#6f9e3a"}
+# Validated as a set on PAPER; never shares a chart with the scenario pair.
+HAZARD_COLOURS = {"coastal_flood": "#35609a", "riverine_flood": "#6f9e3a", "cyclone_wind": "#8e4f9e"}
 # One-hue (warm grey) ramp for magnitude on the map, light -> dark.
 GREY_RAMP = ["#cfc9bc", "#b0a999", "#8f887a", "#6e685d", "#4d4842", "#2b2825"]
 
@@ -104,6 +105,7 @@ table.ledger {{ width: 100%; border-collapse: collapse; font-size: 12.5px; borde
 .ledger td.num {{ white-space: nowrap; }}
 .ledger.tight td:first-child {{ width: 100%; max-width: 0; white-space: nowrap; overflow: hidden;
   text-overflow: ellipsis; }}
+.ledger.tight td:not(:first-child), .ledger.tight th:not(:first-child) {{ white-space: nowrap; }}
 .note {{ font-size: 12px; color: var(--ink2); line-height: 1.5; padding-bottom: 6px; }}
 .subhead {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 13px;
   color: var(--ink); margin: 2px 0 8px 0; }}
@@ -153,6 +155,9 @@ table.heat {{ width: 100%; border-collapse: separate !important; border-spacing:
   text-transform: uppercase; background: transparent !important;
   font-family: 'Space Grotesk', system-ui, sans-serif; }}
 .heat tr {{ background: transparent !important; }}
+.migration td {{ height: 38px; }}
+.migration th.corner {{ width: 52px; }}
+table.migration {{ table-layout: fixed; }}
 /* Callout and tiles */
 .callout {{ border-left: 4px solid {CRITICAL}; background: rgba(220,60,61,.06); padding: 14px 18px;
   margin: 4px 0 14px 0; }}
@@ -161,7 +166,7 @@ table.heat {{ width: 100%; border-collapse: separate !important; border-spacing:
 .callout ul {{ margin: 0 0 6px 18px; padding: 0; font-size: 13px; line-height: 1.55; }}
 .callout .act {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 11px;
   letter-spacing: .1em; text-transform: uppercase; margin: 10px 0 4px 0; }}
-.tiles {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 0 0 16px 0; }}
+.tiles {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin: 0 0 16px 0; }}
 .tile {{ border: 1.5px solid var(--rule); padding: 12px 14px; }}
 .tile .t-k {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 11px;
   letter-spacing: .12em; text-transform: uppercase; }}
@@ -307,15 +312,22 @@ def matrix(columns: list[tuple[str, str]], rows: list[dict], flagged: set[str] |
     )
 
 
-def heat_table(row_labels: list[str], col_labels: list[str], values: list[list[float]], fmt: str = "{:.2f}%") -> None:
+def heat_table(
+    row_labels: list[str],
+    col_labels: list[str],
+    values: list[list[float]],
+    fmt: str = "{:.2f}%",
+    scale: str = "row",
+) -> None:
     """Values shaded on the grey ramp (darker = larger).
 
-    Each row is scaled to its own maximum, so the trend across columns shows even when rows differ in size.
+    ``scale="row"``: each row is scaled to its own maximum, so the trend across columns shows even when rows
+    differ in size. ``scale="table"``: one scale for the whole table, so every cell is comparable.
     """
     head = "<th></th>" + "".join(f"<th>{esc(c)}</th>" for c in col_labels)
     body = ""
     for label, row in zip(row_labels, values):
-        finite = [v for v in row if v == v]
+        finite = [v for v in (row if scale == "row" else [x for r in values for x in r]) if v == v]
         top = max(finite) if finite and max(finite) > 0 else 1.0
         cells = ""
         for v in row:
@@ -351,3 +363,31 @@ def tiles(items: list[tuple[str, str, str, bool]]) -> None:
         for k, v, n, alert in items
     )
     st.markdown(f'<div class="tiles">{cells}</div>', unsafe_allow_html=True)
+
+
+def migration_matrix(table) -> None:
+    """Rating migration: rows = grade today, columns = grade in the scenario, cells = loan counts.
+
+    Diagonal (no change) in grey, downgrades (right of the diagonal) in red, upgrades in green;
+    shade strength follows the count. Zero cells are left blank.
+    """
+    grades = list(table.columns)
+    top = max(int(table.values.max()), 1)
+    head = '<th class="corner"></th>' + "".join(f"<th>{esc(g)}</th>" for g in grades)
+    body = ""
+    for i, row_grade in enumerate(table.index):
+        cells = ""
+        for j, _ in enumerate(grades):
+            n = int(table.iat[i, j])
+            if n == 0:
+                cells += "<td></td>"
+                continue
+            strength = 0.18 + 0.62 * (n / top) ** 0.5
+            rgb = "95,91,83" if i == j else ("220,60,61" if j > i else "10,172,35")
+            ink = PAPER if strength > 0.55 else INK
+            cells += f'<td style="background:rgba({rgb},{strength:.2f});color:{ink}">{n}</td>'
+        body += f'<tr><td class="rowh">{esc(row_grade)}</td>{cells}</tr>'
+    st.markdown(
+        f'<table class="heat migration"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>',
+        unsafe_allow_html=True,
+    )
