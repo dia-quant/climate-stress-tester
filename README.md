@@ -9,7 +9,7 @@ on labour productivity and cooling demand.
 > dashboard work end to end, and the tool has been applied to a real portfolio of 168 Indian power
 > plants ([case study](docs/case-study-india-thermal-fleet.md)). See [Roadmap](#roadmap).
 
-![Dashboard: India thermal power fleet, SSP5-8.5 2080](docs/img/dashboard.png)
+![Dashboard: global large power plants, SSP5-8.5 2080](docs/img/dashboard.png)
 
 ## Dashboard
 
@@ -24,17 +24,20 @@ streamlit run app/streamlit_app.py
   per scenario, and heat. Works for any scenario, horizon and metric (EAL, 1-in-100, 1-in-250).
 - **Assets:** concentration chart (flagged assets in red), loss by hazard per asset, full table and
   CSV download.
-- **Asset detail:** flood depth against return period, today and in the chosen scenario, with the
-  defence design depth. This shows directly how a defence's protection erodes.
+- **Asset detail:** headline tiles, a plain-English explanation of the result built from the asset's
+  own data (and what would firm it up), a loss heat map by horizon, the checks, and flood depth
+  against return period with the defence design depth, which shows how protection erodes.
 - **Heat:** change in work hours lost and in cooling demand, with model ranges.
-- **Review & data quality:** flags, data warnings, and the flood defence standards actually used.
+- **Review & data quality:** summary tiles, a check matrix (one row per asset with an issue, one
+  column per check, cells tinted by status), the flood defence standards in use, and the flagged
+  assets. Raw messages sit in a collapsed audit section.
 - **What-ifs** (sidebar): one defence standard for every asset, raise chosen assets, change the
   default defences, damageable share or defence logic. Headline figures show the change.
 
 Pick an included portfolio or upload your own CSV. Every chart has a table view.
 
 ```
-$ stresstest data/portfolios/india_thermal_fleet.csv
+$ stresstest data/portfolios/india_thermal_power_fleet.csv
 
 Portfolio: 168 assets, total value 261,032,054,000
 Protection: FLOPROS minimum estimate (conservative), defence heights fixed at baseline
@@ -62,7 +65,7 @@ Flagged for review (4 assets):
 
 ```bash
 pip install -e ".[dev]"
-stresstest data/sample_portfolio.csv --out results.csv   # or: python -m stresstest ...
+stresstest data/portfolios/india_thermal_power_fleet.csv --out results.csv   # or: python -m stresstest ...
 pytest
 ```
 
@@ -76,12 +79,16 @@ pytest
 | `--no-heat` | Skip the heat indicators |
 | `--out results.csv` | Per-asset results for every hazard, scenario, horizon and metric |
 
-Two portfolios are included, and their hazard values ship in `data/cache/`, so both run offline:
+Two real portfolios are included, both built from the WRI Global Power Plant Database by
+`scripts/build_power_portfolio.py`. Their hazard values ship in `data/cache/`, so both run offline:
 
-- `data/sample_portfolio.csv`: 16 fictional assets in flood-prone cities worldwide.
-- `data/portfolios/india_thermal_fleet.csv`: 168 real Indian coal, gas and nuclear plants
-  (≥ 500 MW) from the WRI Global Power Plant Database, rebuilt by
-  `scripts/build_india_power_portfolio.py`.
+- `data/portfolios/india_thermal_power_fleet.csv`: 168 Indian coal, gas and nuclear plants of
+  500 MW and above.
+- `data/portfolios/global_large_power_plants.csv`: 239 coal, gas, oil and nuclear plants of
+  2,500 MW and above in 32 countries (India excluded; it has its own portfolio).
+
+Plant values are replacement-cost estimates (capacity × an assumed capital cost per kW). The
+dashboard offers every CSV in `data/portfolios/`, so adding a portfolio needs no code change.
 
 For a new portfolio, values are fetched on first use (about 10–15 s) and cached. To prefetch:
 `python scripts/build_cache.py my_portfolio.csv`.
@@ -100,6 +107,7 @@ For a new portfolio, values are fetched on first use (about 10–15 s) and cache
 | `flood_protection_rp` | no | Design standard of flood defences as a return period (years); overrides FLOPROS |
 | `work_intensity` | no | `low`, `medium`, `high` or `none`, for heat stress. Default by asset type (office → low, industrial → medium, infrastructure/agriculture → high, residential → none) |
 | `annual_labour_cost`, `annual_cooling_cost` | no | Annual costs, so heat impacts can be shown in money |
+| `currency` | no | ISO code of `value` and cost columns, one per portfolio (default USD) |
 
 Other columns are carried through untouched.
 

@@ -12,8 +12,8 @@ rivers and coasts for cooling water, so they are a natural test of a flood model
 Reproduce:
 
 ```bash
-python scripts/build_india_power_portfolio.py   # downloads GPPD, writes data/portfolios/india_thermal_fleet.csv
-stresstest data/portfolios/india_thermal_fleet.csv --out india_results.csv
+python scripts/build_power_portfolio.py india_thermal_power_fleet   # downloads GPPD, writes the CSV
+stresstest data/portfolios/india_thermal_power_fleet.csv --out india_results.csv
 streamlit run app/streamlit_app.py               # the fleet is the dashboard's default portfolio
 ```
 

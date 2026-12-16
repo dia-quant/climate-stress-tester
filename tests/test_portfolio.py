@@ -1,8 +1,9 @@
+from pathlib import Path
+
 import pandas as pd
 import pytest
 
 from stresstest import PortfolioError, validate
-from stresstest.config import DATA_DIR
 from stresstest.portfolio import load
 
 
@@ -62,7 +63,7 @@ def test_missing_columns():
 
 
 def test_sample_portfolio_is_valid():
-    df = load(DATA_DIR / "sample_portfolio.csv")
+    df = load(Path(__file__).parent / "fixtures" / "sample_portfolio.csv")
     assert len(df) >= 10
     assert set(df.region) <= {"Europe", "North America", "Central & South America", "Asia", "Africa", "Oceania"}
 

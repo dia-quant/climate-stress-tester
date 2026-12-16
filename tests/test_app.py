@@ -31,7 +31,7 @@ def test_dashboard_renders_without_exceptions():
 
 def test_switching_portfolio_and_metric():
     at = _run()
-    at.sidebar.radio[0].set_value("Global Sample Portfolio").run()
+    at.sidebar.radio[0].set_value("Global Large Power Plants").run()
     assert not at.exception, [e.value for e in at.exception]
     next(r for r in at.radio if r.label == "Flood Metric").set_value("loss_rp100").run()
     assert not at.exception, [e.value for e in at.exception]

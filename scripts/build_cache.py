@@ -1,6 +1,6 @@
 """Pre-fetch hazard values for one or more portfolios into the local point cache.
 
-    python scripts/build_cache.py data/sample_portfolio.csv [more.csv ...]
+    python scripts/build_cache.py data/portfolios/*.csv
 
 After this runs, stress tests for these portfolios work offline. New locations
 are fetched on demand by the app and CLI, so this is an optimisation, not a

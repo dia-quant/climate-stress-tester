@@ -29,6 +29,8 @@ OPTIONAL_DEFAULTS = {
     # Optional annual costs, so heat impacts can be expressed in money.
     "annual_labour_cost": None,
     "annual_cooling_cost": None,
+    # ISO currency code of ``value`` (and of any cost columns); one per portfolio.
+    "currency": "USD",
 }
 
 
@@ -83,6 +85,9 @@ def validate(df: pd.DataFrame, default_structure_share: float = 1.0) -> pd.DataF
     if bad_intensity:
         problems.append(f"unknown work_intensity {bad_intensity}; use one of {list(WORK_INTENSITIES)} or none")
     df["work_intensity"] = intensity.astype(object).where(intensity.notna(), None)
+    df["currency"] = df["currency"].fillna("USD").astype(str).str.strip().str.upper().replace("", "USD")
+    if df["currency"].nunique() > 1:
+        problems.append(f"one currency per portfolio, found {sorted(df['currency'].unique())}")
     if problems:
         raise PortfolioError("; ".join(problems))
 

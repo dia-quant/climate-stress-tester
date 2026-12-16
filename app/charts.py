@@ -13,14 +13,16 @@ import pandas as pd
 import plotly.graph_objects as go
 from theme import CRITICAL, GREY_RAMP, HAIRLINE, INK, INK_2, PAPER, SCENARIO_COLOURS
 
+from stresstest.config import FUTURE_YEARS
+
 GRID = HAIRLINE
 AXIS = "#a8a294"
 SCENARIO_NAMES = {"ssp245": "SSP2-4.5", "ssp585": "SSP5-8.5", "baseline": "Today"}
 BASELINE_COLOUR = INK_2
 RANGE_FILL = "#b0a999"
 FONT = "Space Grotesk, system-ui, -apple-system, Segoe UI, sans-serif"
-HORIZON_ORDER = ["baseline", "2030", "2050", "2080"]
-HORIZON_LABELS = {"baseline": "Today", "2030": "2030", "2050": "2050", "2080": "2080"}
+HORIZON_ORDER = ["baseline", *[str(y) for y in FUTURE_YEARS]]
+HORIZON_LABELS = {"baseline": "Today", **{str(y): str(y) for y in FUTURE_YEARS}}
 
 
 def _rgba(hex_colour: str, alpha: float) -> str:
@@ -164,7 +166,10 @@ def concentration(
 ) -> go.Figure:
     """Top-n assets by loss, horizontal bars (one series, one colour), review flags marked."""
     top = assets.sort_values(value_col, ascending=False).head(n).iloc[::-1]
-    labels = [f"⚠ {nm}" if flag else nm for nm, flag in zip(top["name"], top["flagged"])]
+    # Flagged assets: red bar and red name, no symbols.
+    labels = [
+        f'<span style="color:{CRITICAL}">{nm}</span>' if flag else nm for nm, flag in zip(top["name"], top["flagged"])
+    ]
     fig = go.Figure(
         go.Bar(
             y=labels,
@@ -330,7 +335,8 @@ def asset_map(df: pd.DataFrame, value_label: str, height: int = 440, aspect: flo
         lon_range, lat_range = _window(df["lat"], df["lon"], aspect)
         fig.update_geos(projection_type="mercator", lonaxis_range=lon_range, lataxis_range=lat_range)
     else:
-        fig.update_geos(projection_type="natural earth", lataxis_range=[-58, 84])
+        # Spread across continents: zoom to the assets' extent rather than the whole globe.
+        fig.update_geos(projection_type="natural earth", fitbounds="locations")
     fig.update_layout(
         height=height,
         margin=dict(l=0, r=0, t=0, b=0),

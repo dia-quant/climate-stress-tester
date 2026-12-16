@@ -20,19 +20,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import charts  # noqa: E402
 import theme  # noqa: E402
 
-from stresstest import PointCache, PortfolioError, run, validate  # noqa: E402
-from stresstest.config import DATA_DIR, DEFAULT_CACHE_PATH  # noqa: E402
-from stresstest.engine import TOTAL  # noqa: E402
+from stresstest import PointCache, PortfolioError, quality, run, validate  # noqa: E402
+from stresstest.config import DATA_DIR, DEFAULT_CACHE_PATH, FUTURE_YEARS  # noqa: E402
+from stresstest.engine import REVIEW_EAL_PCT, TOTAL  # noqa: E402
 from stresstest.hazards.flood import COASTAL, RETURN_PERIODS, RIVERINE  # noqa: E402
+from stresstest.hazards.heat import WORK_LOSS_YEARS  # noqa: E402
 from stresstest.protection import PROTECTION_MODES  # noqa: E402
 
 st.set_page_config(page_title="Climate Portfolio Stress Tester", page_icon="🌊", layout="wide")
 theme.inject()
 
+# Every CSV in data/portfolios is offered; the menu name comes from the file name.
+# Every CSV in data/portfolios is offered, largest first; the menu name comes from the file name.
 PORTFOLIOS = {
-    "India Thermal Power Fleet": DATA_DIR / "portfolios" / "india_thermal_fleet.csv",
-    "Global Sample Portfolio": DATA_DIR / "sample_portfolio.csv",
+    path.stem.replace("_", " ").title(): path
+    for path in sorted((DATA_DIR / "portfolios").glob("*.csv"), key=lambda f: -f.stat().st_size)
 }
+HORIZONS = [str(y) for y in FUTURE_YEARS]
+WORK_LOSS_LAST = str(max(WORK_LOSS_YEARS))
 PLOTLY_CONFIG = {"displayModeBar": False}
 # World outlines served from app/static (Streamlit static serving), not from cdn.plot.ly.
 MAP_CONFIG = {**PLOTLY_CONFIG, "topojsonURL": "app/static/topojson/"}
@@ -48,11 +53,6 @@ PROTECTION_TITLES = {
     "flopros_min": "FLOPROS Minimum (Conservative)",
     "flopros_max": "FLOPROS Maximum (Optimistic)",
     "none": "No Flood Defences",
-}
-PORTFOLIO_NOTES = {
-    "India Thermal Power Fleet": "Indian coal, gas and nuclear plants of 500 MW and above (WRI Global Power Plant "
-    "Database v1.3.0). Values are replacement-cost estimates.",
-    "Global Sample Portfolio": "Illustrative assets in flood-prone cities worldwide. Fictional values.",
 }
 
 
@@ -78,6 +78,19 @@ def compute(
     return run(portfolio, PointCache(DEFAULT_CACHE_PATH), protection=protection, dynamic_protection=dynamic)
 
 
+def coverage_text(pf: pd.DataFrame) -> str:
+    """Describe a portfolio from its own data, so any CSV gets an accurate footer."""
+    countries = pf["country"].fillna(pf["region"]).value_counts()
+    where = (
+        countries.index[0]
+        if len(countries) == 1
+        else f"{len(countries)} countries, led by " + ", ".join(countries.index[:3])
+    )
+    types = pf["asset_type"].value_counts()
+    kinds = ", ".join(f"{n} {t}" for t, n in types.items())
+    return f"{len(pf)} assets in {where} ({kinds})."
+
+
 def fmt_money(v: float, unit: str) -> str:
     prefix = f"{unit} " if unit else ""
     for div, suffix in ((1e9, "bn"), (1e6, "M"), (1e3, "k")):
@@ -96,7 +109,7 @@ with st.sidebar:
             "Portfolio CSV", type="csv", help="Required columns: asset_id, lat, lon, value, asset_type."
         )
         st.caption(
-            "Optional columns: name, structure_share, elevation_m, flood_protection_rp, work_intensity, "
+            "Optional columns: name, currency, structure_share, elevation_m, flood_protection_rp, work_intensity, "
             "annual_labour_cost, annual_cooling_cost. New locations are fetched from the open hazard "
             "store (about 10–20 s) and cached."
         )
@@ -106,7 +119,6 @@ with st.sidebar:
         csv_bytes = upload.getvalue()
     else:
         csv_bytes = PORTFOLIOS[choice].read_bytes()
-    unit = st.text_input("Currency", value="USD", max_chars=8, help="Currency of the value column.")
 
     st.header("Assumptions")
     protection = st.selectbox(
@@ -159,6 +171,7 @@ except PortfolioError as err:
     st.stop()
 
 portfolio = result.portfolio
+unit = str(portfolio["currency"].iloc[0])  # from the file, one currency per portfolio
 total_value = float(portfolio["value"].sum())
 names = portfolio.set_index("asset_id")["name"]
 
@@ -167,7 +180,7 @@ names = portfolio.set_index("asset_id")["name"]
 masthead_slot = st.empty()
 f1, f2, f3 = st.columns([1, 1, 2])
 scenario = f1.selectbox("Scenario", ["ssp585", "ssp245"], format_func=charts.SCENARIO_NAMES.get)
-horizon = f2.selectbox("Horizon", ["2080", "2050", "2030"])
+horizon = f2.selectbox("Horizon", HORIZONS[::-1])
 metric = f3.radio("Flood Metric", ["eal", "loss_rp100", "loss_rp250"], format_func=METRIC_TITLES.get, horizontal=True)
 is_eal = metric == "eal"
 
@@ -204,6 +217,7 @@ if reference is not None:
     ].iloc[0]
     whatif_note = f"{fmt_money(sel_total.central - ref_row.central, unit)} vs. No Adaptation"
 
+qmatrix = quality.check_matrix(result)
 tabs = st.tabs(["Dashboard", "Assets", "Asset Detail", "Heat", "Review & Data Quality", "Method"])
 
 # --------------------------------------------------------------------------- Dashboard
@@ -312,7 +326,7 @@ with tabs[0]:
         loss_total = top["central"].sum()
         rows = [
             [
-                theme.esc(r.name) + (' <span class="flag">⚑ review</span>' if r.flagged else ""),
+                theme.esc(r.name),
                 f"{r.central_pct:.2f}%",
                 f"{(r.central / loss_total * 100) if loss_total else 0:.1f}%",
             ]
@@ -326,7 +340,14 @@ with tabs[0]:
                     f"{(rest['central'].sum() / loss_total * 100) if loss_total else 0:.1f}%",
                 ]
             )
-        theme.ledger(["Asset", "% of Value", "% of Loss"], rows, numeric={1, 2}, raw_html={0})
+        theme.ledger(
+            ["Asset", "% of Value", "% of Loss"],
+            rows,
+            numeric={1, 2},
+            raw_html={0},
+            flagged_rows={i for i, r in enumerate(shown.itertuples()) if r.flagged},
+        )
+        st.markdown('<div class="note" style="margin-top:6px">Red: flagged for review.</div>', unsafe_allow_html=True)
 
     row3_left, row3_right = st.columns([7, 5], gap="small")
     with row3_left, st.container(border=True, key="panel-time"):
@@ -367,7 +388,7 @@ with tabs[0]:
                 r = ht.loc[key]
                 return fmt.format(r.central), f"Model Range: {fmt.format(r.low)} to {fmt.format(r.high)}"
 
-            wl_h = horizon if (scenario, horizon, "work_loss_change_pp") in ht.index else "2050"
+            wl_h = horizon if (scenario, horizon, "work_loss_change_pp") in ht.index else WORK_LOSS_LAST
             wl, wl_note = heat_value("work_loss_change_pp", "{:+.1f} pp", wl_h)
             cdd, cdd_note = heat_value("cdd_change_pct", "{:+.0f}%")
             theme.kpi_rows(
@@ -395,7 +416,7 @@ with tabs[1]:
             width="stretch",
             config=PLOTLY_CONFIG,
         )
-        st.markdown('<div class="note">Red bars are flagged for review.</div>', unsafe_allow_html=True)
+        st.markdown('<div class="note">Red: flagged for review.</div>', unsafe_allow_html=True)
     with c2, st.container(border=True, key="panel-hazard-assets"):
         theme.panel_header("By Hazard, Top Assets", "% of Value")
         hz_assets = assets[
@@ -471,59 +492,182 @@ with tabs[2]:
         format_func=lambda a: f"{names[a]} ({a})",
     )
     row = portfolio.set_index("asset_id").loc[asset_id]
-    st.caption(
-        f"{row['country'] or row['region']} · {row['asset_type']} · value {fmt_money(row['value'], unit)} · "
-        f"floor {row['elevation_m']:.1f} m · damageable share {row['structure_share']:.0%}"
+    q = qmatrix.set_index("asset_id").loc[asset_id]
+    is_flagged = asset_id in flagged_ids
+    a_all = assets[(assets["asset_id"] == asset_id) & (assets["hazard"] == TOTAL)].set_index(
+        ["scenario", "horizon", "metric"]
     )
-    for reason in result.review.loc[result.review["asset_id"] == asset_id, "reason"]:
-        st.warning(f"Flagged for review: {reason}", icon="⚠️")
-    a = assets[(assets["asset_id"] == asset_id) & (assets["hazard"] == TOTAL)]
-    pivot = a.assign(when=a["scenario"].map(charts.SCENARIO_NAMES) + " " + a["horizon"].map(charts.HORIZON_LABELS))
-    pivot.loc[pivot["scenario"] == "baseline", "when"] = "Today"
-    st.dataframe(
-        pivot.pivot_table(index="when", columns="metric", values="central_pct")
-        .rename(columns=METRIC_TITLES)
-        .style.format("{:.2f}%"),
-        width="stretch",
-    )
-    cols = st.columns(2)
-    prot = result.protection.set_index(["asset_id", "hazard"])
+
+    def asset_pct(scen: str, hor: str, met: str) -> float:
+        key = (scen, hor, met)
+        return float(a_all.at[key, "central_pct"]) if key in a_all.index else float("nan")
+
+    with st.container(border=True, key="panel-asset-head"):
+        theme.panel_header(row["name"], f"{row['country'] or row['region']} · {row['asset_type'].title()}")
+        status_chip = (
+            '<span class="flagged-text" style="font-weight:600;align-self:center">Flagged for Review</span>'
+            if is_flagged
+            else theme.chip("ok", "Within Normal Range")
+        )
+        facts = [
+            ("Value", fmt_money(row["value"], unit)),
+            ("Floor Height", f"{row['elevation_m']:.1f} m"),
+            ("Damageable Share", f"{row['structure_share']:.0%}"),
+        ]
+        st.markdown(
+            '<div style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px 0">'
+            + status_chip
+            + "".join(theme.chip("info", f"{k}: {v}") for k, v in facts)
+            + "</div>",
+            unsafe_allow_html=True,
+        )
+        exp = quality.explain(result, asset_id, scenario, horizon)
+        prot_now = result.protection.set_index(["asset_id", "hazard"])
+        d_sel = result.depths[
+            (result.depths["asset_id"] == asset_id)
+            & (result.depths["scenario"] == scenario)
+            & (result.depths["horizon"] == horizon)
+        ]
+        dominant = (
+            assets[
+                (assets["asset_id"] == asset_id)
+                & (assets["metric"] == "eal")
+                & (assets["scenario"] == scenario)
+                & (assets["horizon"] == horizon)
+                & (assets["hazard"] != TOTAL)
+            ]
+            .sort_values("central", ascending=False)["hazard"]
+            .iloc[0]
+        )
+        design = prot_now.at[(asset_id, dominant), "protection_rp"]
+        eff = d_sel.loc[d_sel["hazard"] == dominant, "protection_rp"].median()
+        defence_value = "None" if np.isnan(design) else f"1-in-{design:,.0f} → {eff:,.0f}"
+        theme.tiles(
+            [
+                ("Annual Loss Today", f"{asset_pct('baseline', 'baseline', 'eal'):.2f}%", "% of value per year", False),
+                (
+                    f"Annual Loss {charts.SCENARIO_NAMES[scenario]} {horizon}",
+                    f"{asset_pct(scenario, horizon, 'eal'):.2f}%",
+                    "% of value per year",
+                    asset_pct(scenario, horizon, "eal") > 5,
+                ),
+                (
+                    "1-in-100 Year Flood Loss",
+                    f"{asset_pct(scenario, horizon, 'loss_rp100'):.1f}%",
+                    f"% of value, {charts.SCENARIO_NAMES[scenario]} {horizon}",
+                    False,
+                ),
+                (
+                    "Defences Hold To (Years)",
+                    defence_value,
+                    f"{HAZARD_NAMES[dominant]}: design → {horizon} (model median)",
+                    False,
+                ),
+            ]
+        )
+        title = "Why This Asset Is Flagged" if is_flagged else exp["headline"]
+        theme.callout(title, exp["points"], exp["actions"] if is_flagged else [], calm=not is_flagged)
+
+    c1, c2 = st.columns([7, 5], gap="small")
+    with c1, st.container(border=True, key="panel-asset-heat"):
+        theme.panel_header("Loss by Horizon", f"% of value · {charts.SCENARIO_NAMES[scenario]}")
+        horizons = HORIZONS
+        theme.heat_table(
+            [METRIC_TITLES[m] for m in ("eal", "loss_rp100", "loss_rp250")],
+            ["Today", *horizons],
+            [
+                [asset_pct("baseline", "baseline", m), *[asset_pct(scenario, h, m) for h in horizons]]
+                for m in ("eal", "loss_rp100", "loss_rp250")
+            ],
+        )
+        st.markdown(
+            '<div class="note" style="margin-top:8px">Shading compares horizons within each row: darker is larger. '
+            "Event-loss rows show the damage from a single flood of that rarity.</div>",
+            unsafe_allow_html=True,
+        )
+    with c2, st.container(border=True, key="panel-asset-checks"):
+        theme.panel_header("Checks")
+        theme.ledger(
+            ["Check", "Result"],
+            [
+                [theme.esc(title), theme.chip(q[f"{key}_status"], q[f"{key}_label"])]
+                for key, (title, _) in quality.CHECKS.items()
+            ],
+            numeric={1},
+            raw_html={0, 1},
+        )
+
+    cols = st.columns(2, gap="small")
     for col, hazard in zip(cols, [RIVERINE, COASTAL]):
-        with col:
+        with col, st.container(border=True, key=f"panel-depth-{hazard}"):
             d = result.depths[(result.depths["asset_id"] == asset_id) & (result.depths["hazard"] == hazard)]
-            design_rp = prot.loc[(asset_id, hazard), "protection_rp"] if (asset_id, hazard) in prot.index else np.nan
+            design_rp = (
+                prot_now.loc[(asset_id, hazard), "protection_rp"] if (asset_id, hazard) in prot_now.index else np.nan
+            )
             design_depth = None
             if not np.isnan(design_rp) and design_rp <= RETURN_PERIODS[-1] and len(d):
                 anchor = (
                     d[d["scenario"] == "baseline"]
                     if hazard == COASTAL
-                    else d[(d["scenario"] == scenario) & (d["horizon"] == "2030")]
+                    else d[(d["scenario"] == scenario) & (d["horizon"] == HORIZONS[0])]
                 )
                 if len(anchor):
                     curve = np.median(np.clip(anchor[list(RETURN_PERIODS)].to_numpy(dtype=float), 0, None), axis=0)
                     design_depth = float(np.interp(np.log(design_rp), np.log(RETURN_PERIODS), curve)) or None
-            st.markdown(
-                f"**{HAZARD_NAMES[hazard]}** · design standard "
-                + ("none" if np.isnan(design_rp) else f"1-in-{design_rp:,.0f} yr")
+            theme.panel_header(
+                f"{HAZARD_NAMES[hazard]} Depth",
+                "No Defences" if np.isnan(design_rp) else f"Designed For 1-in-{design_rp:,.0f}",
             )
-            fut = d[(d["scenario"] == scenario) & (d["horizon"] == horizon)]
-            if len(fut) and not np.isnan(design_rp):
-                st.caption(
-                    f"Effective protection in {charts.SCENARIO_NAMES[scenario]} {horizon}: "
-                    f"1-in-{fut['protection_rp'].min():,.0f} to 1-in-{fut['protection_rp'].max():,.0f} yr "
-                    "across models"
+            depths_here = d[list(RETURN_PERIODS)].to_numpy(dtype=float)
+            if not np.nan_to_num(np.clip(depths_here, 0, None)).any():
+                st.markdown(
+                    f'<div class="note" style="padding:40px 0;text-align:center;font-size:14px">No '
+                    f"{HAZARD_NAMES[hazard].lower()} at this location, today or in any scenario.</div>",
+                    unsafe_allow_html=True,
                 )
-            st.plotly_chart(
-                charts.depth_curves(d, RETURN_PERIODS, scenario, horizon, float(row["elevation_m"]), design_depth),
-                width="stretch",
-                config=PLOTLY_CONFIG,
-            )
+            else:
+                st.plotly_chart(
+                    charts.depth_curves(d, RETURN_PERIODS, scenario, horizon, float(row["elevation_m"]), design_depth),
+                    width="stretch",
+                    config=PLOTLY_CONFIG,
+                )
+                st.markdown(
+                    '<div class="note">Where the scenario line crosses the design depth is the new, more frequent '
+                    "flood the defence can no longer hold back.</div>",
+                    unsafe_allow_html=True,
+                )
+
     if result.heat is not None:
-        h = result.heat.assets[result.heat.assets["asset_id"] == asset_id]
+        h = result.heat.assets[result.heat.assets["asset_id"] == asset_id].set_index(["scenario", "horizon", "metric"])
         if len(h):
-            st.markdown("**Heat**")
-            h = h.assign(when=h["scenario"].map(charts.SCENARIO_NAMES) + " " + h["horizon"].map(charts.HORIZON_LABELS))
-            st.dataframe(h.pivot_table(index="when", columns="metric", values="central").round(2), width="stretch")
+            with st.container(border=True, key="panel-asset-heatstress"):
+                theme.panel_header("Heat", charts.SCENARIO_NAMES[scenario])
+
+                def hv(scen: str, hor: str, met: str, fmt: str) -> str:
+                    return fmt.format(h.at[(scen, hor, met), "central"]) if (scen, hor, met) in h.index else "n/a"
+
+                theme.tiles(
+                    [
+                        (
+                            "Work Hours Lost Today",
+                            hv("baseline", "baseline", "work_loss_pct", "{:.1f}%"),
+                            "Un-cooled conditions",
+                            False,
+                        ),
+                        (
+                            "Change by 2050",
+                            hv(scenario, WORK_LOSS_LAST, "work_loss_change_pp", "{:+.1f} pp"),
+                            "Model median",
+                            False,
+                        ),
+                        (
+                            f"Cooling Demand {horizon}",
+                            hv(scenario, horizon, "cdd_change_pct", "{:+.0f}%"),
+                            "Change in degree days",
+                            False,
+                        ),
+                    ]
+                )
 
 # --------------------------------------------------------------------------- Heat
 
@@ -589,28 +733,123 @@ with tabs[3]:
 # --------------------------------------------------------------------------- Review & data quality
 
 with tabs[4]:
-    st.subheader("Assets Flagged for Review")
-    if len(result.review):
-        st.dataframe(result.review, hide_index=True, width="stretch")
-    else:
-        st.success("No assets flagged.")
-    st.subheader("Data Warnings")
-    if result.warnings:
-        st.dataframe(pd.DataFrame({"warning": result.warnings}), hide_index=True, width="stretch")
-    else:
-        st.success("No data warnings.")
-    st.subheader("Flood Defences Used")
-    p = result.protection.assign(
-        asset=result.protection["asset_id"].map(names), hazard=result.protection["hazard"].map(HAZARD_NAMES)
+    n_assets = len(qmatrix)
+    n_flagged = result.review["asset_id"].nunique()
+    n_gaps = int((qmatrix["coverage_status"] != "ok").sum())
+    n_spread = int((qmatrix["spread_status"] == "warning").sum())
+    n_default = int((qmatrix["defences_status"] != "ok").sum())
+    n_clean = int((qmatrix["issues"] == 0).sum())
+    theme.tiles(
+        [
+            (
+                "Flagged for Review",
+                f"{n_flagged}",
+                f"Loss above {REVIEW_EAL_PCT:g}% a year, or chronic flooding",
+                n_flagged > 0,
+            ),
+            ("Models Disagree", f"{n_spread}", "Climate range over 2× the central estimate", False),
+            ("Flood Data Gaps", f"{n_gaps}", "Asset sits on a water cell for a hazard", False),
+            (
+                "Defence Data",
+                f"{n_default / n_assets:.0%} Default" if n_assets else "n/a",
+                "Assets without site-specific defences",
+                n_assets > 0 and n_default / n_assets > 0.5,
+            ),
+            ("Pass All Checks", f"{n_clean} / {n_assets}", "No critical or review items", False),
+        ]
     )
-    st.dataframe(
-        p.pivot_table(index="asset", columns="hazard", values="protection_rp").describe().round(0), width="stretch"
-    )
-    st.caption(
-        "If every asset shows the same standard, the default comes from a national value in FLOPROS, not "
-        "from site data. Supply flood_protection_rp where you know better: defences are the single "
-        "biggest lever on the result."
-    )
+
+    with st.container(border=True, key="panel-matrix"):
+        theme.panel_header("Check Matrix", "Assets with at least one issue, most severe first")
+        st.markdown(
+            '<div class="legend-row">'
+            + "".join(theme.chip(s) for s in ("critical", "warning", "info", "ok"))
+            + '<span class="note" style="align-self:center">Hover a column title or cell for detail.</span></div>',
+            unsafe_allow_html=True,
+        )
+        columns = [(key, title) for key, (title, _) in quality.CHECKS.items()]
+        issues = qmatrix[qmatrix["issues"] > 0]
+        cap = 25
+        if len(issues):
+            theme.matrix(columns, issues.head(cap).to_dict("records"), flagged_ids)
+            if len(issues) > cap:
+                st.markdown(
+                    f'<div class="note">+ {len(issues) - cap} more assets with issues.</div>', unsafe_allow_html=True
+                )
+        else:
+            st.markdown(f'<div class="note">All {n_assets} assets pass every check.</div>', unsafe_allow_html=True)
+        st.markdown(
+            f'<div class="note" style="margin-top:10px">{n_clean} other assets pass all checks.</div>',
+            unsafe_allow_html=True,
+        )
+        with st.expander("What Each Check Means"):
+            theme.ledger(["Check", "What It Tests"], [[t, d] for t, d in quality.CHECKS.values()], numeric=set())
+        with st.expander("Show All Assets"):
+            theme.matrix(columns, qmatrix.to_dict("records"), flagged_ids)
+
+    c1, c2 = st.columns([1, 1], gap="small")
+    with c1, st.container(border=True, key="panel-defences"):
+        theme.panel_header("Flood Defences Used", "Number of assets")
+        bins = [
+            (0, 10, "Up to 1-in-10"),
+            (10, 50, "1-in-10 to 1-in-50"),
+            (50, 100, "1-in-50 to 1-in-100"),
+            (100, 500, "1-in-100 to 1-in-500"),
+            (500, np.inf, "Above 1-in-500"),
+        ]
+        pr = result.protection
+        rows, counts = [], {}
+        for hazard in (RIVERINE, COASTAL):
+            vals = pr.loc[pr["hazard"] == hazard, "protection_rp"].to_numpy(dtype=float)
+            counts[hazard] = [int(np.sum(np.isnan(vals)))] + [
+                int(np.sum((vals > lo) & (vals <= hi))) for lo, hi, _ in bins
+            ]
+        top = max(max(c) for c in counts.values()) or 1
+        for i, label in enumerate(["None Assumed", *[b[2] for b in bins]]):
+            cells = [
+                f'<div class="bar-cell"><div class="bar" style="width:{counts[h][i] / top * 120:.0f}px;'
+                f'background:{theme.HAZARD_COLOURS[h]}"></div>{counts[h][i]}</div>'
+                for h in (RIVERINE, COASTAL)
+            ]
+            rows.append([label, *cells])
+        theme.ledger(["Standard", "Riverine", "Coastal"], rows, numeric=set(), raw_html={1, 2})
+        st.markdown(
+            '<div class="note" style="margin-top:8px">If every asset lands in one row, the default is a single '
+            "national value rather than site data. Supplying real defence standards is the biggest single "
+            "improvement to the result.</div>",
+            unsafe_allow_html=True,
+        )
+    with c2, st.container(border=True, key="panel-flag-reasons"):
+        theme.panel_header("Flagged Assets", "Highest annual loss in any scenario")
+        flagged = qmatrix[qmatrix["asset_id"].isin(flagged_ids)].sort_values("worst_pct", ascending=False)
+        if len(flagged):
+            top_pct = flagged["worst_pct"].max() or 1
+            theme.ledger(
+                ["Asset", "Annual Loss (Max)", "Main Reason"],
+                [
+                    [
+                        theme.esc(r.name),
+                        f'<div class="bar-cell"><div class="bar" style="width:{r.worst_pct / top_pct * 110:.0f}px;'
+                        f'background:{theme.CRITICAL}"></div>{r.worst_pct:.1f}%</div>',
+                        "Chronic flooding" if r.chronic_status == "critical" else "Loss above threshold",
+                    ]
+                    for r in flagged.itertuples()
+                ],
+                numeric=set(),
+                raw_html={0, 1},
+                flagged_rows=set(range(len(flagged))),
+            )
+            st.markdown(
+                '<div class="note" style="margin-top:8px">Open an asset in the Asset Detail tab for a plain-'
+                "English explanation and the data that would firm it up.</div>",
+                unsafe_allow_html=True,
+            )
+        else:
+            st.markdown('<div class="note">No assets flagged.</div>', unsafe_allow_html=True)
+
+    with st.expander("Audit Detail (Raw Messages)"):
+        st.dataframe(result.review.rename(columns=str.title), hide_index=True, width="stretch")
+        st.dataframe(pd.DataFrame({"Warning": result.warnings}), hide_index=True, width="stretch")
 
 # --------------------------------------------------------------------------- Method
 
@@ -622,7 +861,7 @@ with tabs[5]:
 theme.footer(
     [
         ("Portfolio", f"{choice} · {len(portfolio)} assets · {fmt_money(total_value, unit)}"),
-        ("Coverage", PORTFOLIO_NOTES.get(choice, "User-supplied portfolio.")),
+        ("Coverage", coverage_text(portfolio)),
         (
             "Data Sources",
             "WRI Aqueduct Floods v2 · FLOPROS · JRC global depth-damage functions · OS-Climate CMIP6 heat indicators",

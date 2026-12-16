@@ -88,7 +88,9 @@ table.ledger {{ width: 100%; border-collapse: collapse; font-size: 12.5px; borde
 .ledger .muted {{ color: var(--ink2); font-style: italic; }}
 .ledger .swatch {{ display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 8px;
   vertical-align: -1px; }}
-.flag {{ color: {CRITICAL}; font-weight: 600; font-size: 11px; letter-spacing: .06em; white-space: nowrap; }}
+/* Flagged assets: red text, no symbols */
+.ledger tr.flagged td, .matrix td.flagged, .flagged-text {{ color: {CRITICAL} !important; }}
+.ledger tr.flagged td:first-child, .matrix td.flagged {{ font-weight: 600; }}
 /* Segmented bar */
 .segbar {{ display: flex; height: 26px; gap: 2px; margin: 4px 0 6px 0; }}
 .segbar div {{ height: 100%; }}
@@ -104,6 +106,64 @@ button[data-baseweb="tab"] p {{ font-family: 'Space Grotesk', system-ui, sans-se
   text-transform: uppercase; font-size: 12.5px; font-weight: 600; }}
 [data-testid="stSidebar"] {{ background: {PAPER_2}; border-right: 1.5px solid var(--rule); }}
 [data-testid="stExpander"] details {{ border-radius: 0; border-color: var(--hair); }}
+/* Glance panels: spread rows over the full panel height (no dead space at the bottom) */
+[data-testid="stElementContainer"]:has(.kpi-stack), [data-testid="stElementContainer"]:has(.kpi-stack) > div,
+[data-testid="stMarkdown"]:has(.kpi-stack) > div, [data-testid="stMarkdownContainer"]:has(.kpi-stack) {{
+  height: 100%; width: 100%; }}
+[data-testid="stElementContainer"]:has(.kpi-stack) {{ flex: 1 1 auto; }}
+.kpi-stack {{ height: 100%; display: flex; flex-direction: column; justify-content: space-evenly; }}
+.kpi-stack .kpi {{ margin: 0; }}
+/* Status: colour + text label, never colour alone */
+.chip {{ display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; white-space: nowrap; border: 1px solid transparent; }}
+.s-critical {{ background: rgba(220,60,61,.16); color: #8f1f20; border-color: rgba(220,60,61,.45); }}
+.s-warning {{ background: rgba(241,138,89,.18); color: #7a3a14; border-color: rgba(241,138,89,.5); }}
+.s-info {{ background: rgba(95,91,83,.10); color: var(--ink2); border-color: rgba(95,91,83,.25); }}
+.s-ok {{ background: rgba(10,172,35,.10); color: #1d5e27; border-color: rgba(10,172,35,.3); }}
+/* Check matrix */
+table.matrix {{ width: 100%; border-collapse: separate !important; border-spacing: 3px; font-size: 12px;
+  border: none !important; table-layout: fixed; }}
+.matrix th, .matrix td {{ border: none !important; }}
+.matrix th {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 11px;
+  letter-spacing: .08em; text-transform: uppercase; text-align: center; padding: 0 4px 8px 4px !important;
+  vertical-align: bottom; background: transparent !important; }}
+.matrix th:first-child {{ text-align: left; width: 22%; }}
+.matrix td {{ text-align: center; padding: 7px 4px !important; white-space: nowrap; overflow: hidden;
+  text-overflow: ellipsis; }}
+.matrix td:first-child {{ text-align: left; font-weight: 500; background: transparent !important; }}
+.matrix td.s-ok {{ color: #1d5e27; }}
+.matrix tr {{ background: transparent !important; }}
+.legend-row {{ display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 12px 0; }}
+/* Heat-map table */
+table.heat {{ width: 100%; border-collapse: separate !important; border-spacing: 3px; border: none !important; }}
+.heat th, .heat td {{ border: none !important; }}
+.heat th {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 11px;
+  letter-spacing: .1em; text-transform: uppercase; padding: 0 6px 8px 6px !important; text-align: center;
+  background: transparent !important; }}
+.heat td {{ text-align: center; padding: 12px 6px !important; font-size: 15px; font-variant-numeric: tabular-nums; }}
+.heat td.rowh {{ text-align: right; font-size: 12px; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; background: transparent !important;
+  font-family: 'Space Grotesk', system-ui, sans-serif; }}
+.heat tr {{ background: transparent !important; }}
+/* Callout and tiles */
+.callout {{ border-left: 4px solid {CRITICAL}; background: rgba(220,60,61,.06); padding: 14px 18px;
+  margin: 4px 0 14px 0; }}
+.callout.calm {{ border-left-color: var(--ink2); background: rgba(95,91,83,.06); }}
+.callout h4 {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 15px; margin: 0 0 8px 0; }}
+.callout ul {{ margin: 0 0 6px 18px; padding: 0; font-size: 13px; line-height: 1.55; }}
+.callout .act {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 11px;
+  letter-spacing: .1em; text-transform: uppercase; margin: 10px 0 4px 0; }}
+.tiles {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 0 0 16px 0; }}
+.tile {{ border: 1.5px solid var(--rule); padding: 12px 14px; }}
+.tile .t-k {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 11px;
+  letter-spacing: .12em; text-transform: uppercase; }}
+.tile .t-v {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 26px; font-weight: 500;
+  margin: 6px 0 2px 0; white-space: nowrap; }}
+.tile .t-n {{ font-size: 12px; color: var(--ink2); }}
+.tile.alert {{ border-color: {CRITICAL}; }}
+.tile.alert .t-v {{ color: {CRITICAL}; }}
+.bar-cell {{ display: flex; align-items: center; gap: 8px; }}
+.bar-cell .bar {{ height: 10px; background: var(--ink); border-radius: 0 3px 3px 0; }}
 </style>
 """
 
@@ -157,21 +217,31 @@ def kpi_rows(rows: list[tuple[str, str, str, str | None]]) -> None:
             + (f'<div class="kpi-note">{esc(note)}</div>' if note else "")
             + "</div>"
         )
-    st.markdown("".join(out), unsafe_allow_html=True)
+    st.markdown(f'<div class="kpi-stack">{"".join(out)}</div>', unsafe_allow_html=True)
 
 
-def ledger(headers: list[str], rows: list[list[str]], numeric: set[int], raw_html: set[int] | None = None) -> None:
-    """A ruled table. Cells in ``raw_html`` columns are trusted HTML built by the app; the rest are escaped."""
+def ledger(
+    headers: list[str],
+    rows: list[list[str]],
+    numeric: set[int],
+    raw_html: set[int] | None = None,
+    flagged_rows: set[int] | None = None,
+) -> None:
+    """A ruled table. Cells in ``raw_html`` columns are trusted HTML built by the app; the rest are escaped.
+
+    Rows whose index is in ``flagged_rows`` are set in red (flagged assets).
+    """
     raw_html = raw_html or set()
+    flagged_rows = flagged_rows or set()
     head = "".join(f'<th class="{"num" if i in numeric else ""}">{esc(h)}</th>' for i, h in enumerate(headers))
     body = "".join(
-        "<tr>"
+        f'<tr class="{"flagged" if n in flagged_rows else ""}">'
         + "".join(
             f'<td class="{"num" if i in numeric else ""}">{c if i in raw_html else esc(c)}</td>'
             for i, c in enumerate(row)
         )
         + "</tr>"
-        for row in rows
+        for n, row in enumerate(rows)
     )
     st.markdown(
         f'<table class="ledger"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>', unsafe_allow_html=True
@@ -196,3 +266,78 @@ def footer(items: list[tuple[str, str]]) -> None:
     """A ruled colophon at the foot of the page: (key, value) pairs in a row."""
     cells = "".join(f'<div><div class="k">{esc(k)}</div><div class="v">{esc(v)}</div></div>' for k, v in items)
     st.markdown(f'<div class="footer">{cells}</div>', unsafe_allow_html=True)
+
+
+STATUS_WORD = {"critical": "Critical", "warning": "Review", "info": "Note", "ok": "Pass"}
+
+
+def chip(status: str, label: str | None = None) -> str:
+    """A tinted status pill carrying a text label (no symbols)."""
+    text = esc(label if label is not None else STATUS_WORD[status])
+    return f'<span class="chip s-{status}">{text}</span>'
+
+
+def matrix(columns: list[tuple[str, str]], rows: list[dict], flagged: set[str] | None = None) -> None:
+    """Status grid. ``columns``: (key, title); each row: {'asset_id', 'name', '<key>_status', '<key>_label'}.
+
+    Cells are tinted by status and carry a text label; flagged assets' names are set in red.
+    """
+    flagged = flagged or set()
+    head = "<th>Asset</th>" + "".join(f'<th title="{esc(k)}">{esc(t)}</th>' for k, t in columns)
+    body = ""
+    for r in rows:
+        cells = "".join(
+            f'<td class="s-{r[f"{k}_status"]}" title="{esc(r[f"{k}_label"])}">{esc(r[f"{k}_label"])}</td>'
+            for k, _ in columns
+        )
+        name_cls = ' class="flagged"' if r.get("asset_id") in flagged else ""
+        body += f"<tr><td{name_cls}>{esc(r['name'])}</td>{cells}</tr>"
+    st.markdown(
+        f'<table class="matrix"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>', unsafe_allow_html=True
+    )
+
+
+def heat_table(row_labels: list[str], col_labels: list[str], values: list[list[float]], fmt: str = "{:.2f}%") -> None:
+    """Values shaded on the grey ramp (darker = larger).
+
+    Each row is scaled to its own maximum, so the trend across columns shows even when rows differ in size.
+    """
+    head = "<th></th>" + "".join(f"<th>{esc(c)}</th>" for c in col_labels)
+    body = ""
+    for label, row in zip(row_labels, values):
+        finite = [v for v in row if v == v]
+        top = max(finite) if finite and max(finite) > 0 else 1.0
+        cells = ""
+        for v in row:
+            if v != v:  # NaN
+                cells += '<td style="color:#a8a294">–</td>'
+                continue
+            i = min(int(v / top * (len(GREY_RAMP) - 1) + 0.5), len(GREY_RAMP) - 1) if v > 0 else -1
+            bg = GREY_RAMP[i] if i >= 0 else PAPER_2
+            ink = PAPER if i >= 3 else INK
+            cells += f'<td style="background:{bg};color:{ink}">{esc(fmt.format(v))}</td>'
+        body += f'<tr><td class="rowh">{esc(label)}</td>{cells}</tr>'
+    st.markdown(
+        f'<table class="heat"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>', unsafe_allow_html=True
+    )
+
+
+def callout(title: str, points: list[str], actions: list[str], calm: bool = False) -> None:
+    pts = "".join(f"<li>{esc(p)}</li>" for p in points)
+    acts = "".join(f"<li>{esc(a)}</li>" for a in actions)
+    st.markdown(
+        f'<div class="callout{" calm" if calm else ""}"><h4>{esc(title)}</h4><ul>{pts}</ul>'
+        + (f'<div class="act">What Would Firm This Up</div><ul>{acts}</ul>' if acts else "")
+        + "</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def tiles(items: list[tuple[str, str, str, bool]]) -> None:
+    """items: (key, value, note, alert)."""
+    cells = "".join(
+        f'<div class="tile{" alert" if alert else ""}"><div class="t-k">{esc(k)}</div>'
+        f'<div class="t-v">{esc(v)}</div><div class="t-n">{esc(n)}</div></div>'
+        for k, v, n, alert in items
+    )
+    st.markdown(f'<div class="tiles">{cells}</div>', unsafe_allow_html=True)
