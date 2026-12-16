@@ -18,11 +18,12 @@ pip install -e ".[app]"
 streamlit run app/streamlit_app.py
 ```
 
-- **Headline figures:** loss in money and as % of value, all-source range, exposed assets, review
-  flags and concentration, for any scenario, horizon and metric (EAL, 1-in-100, 1-in-250).
-- **Overview:** loss over time per scenario with uncertainty bands; where the uncertainty comes
-  from; split by hazard.
-- **Assets:** map, most exposed assets (flagged ones in red), full table and CSV download.
+- **Dashboard:** a one-page report in an editorial style. Numbers at a glance (loss in money and
+  % of value, all-source range, exposed assets, review flags), loss by hazard, where the
+  uncertainty comes from, a map of assets shaded by loss, the most exposed assets, loss over time
+  per scenario, and heat. Works for any scenario, horizon and metric (EAL, 1-in-100, 1-in-250).
+- **Assets:** concentration chart (flagged assets in red), loss by hazard per asset, full table and
+  CSV download.
 - **Asset detail:** flood depth against return period, today and in the chosen scenario, with the
   defence design depth. This shows directly how a defence's protection erodes.
 - **Heat:** change in work hours lost and in cooling demand, with model ranges.

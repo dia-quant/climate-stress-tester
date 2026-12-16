@@ -11,7 +11,6 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import pydeck as pdk
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,20 +18,24 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import charts  # noqa: E402
+import theme  # noqa: E402
 
 from stresstest import PointCache, PortfolioError, run, validate  # noqa: E402
 from stresstest.config import DATA_DIR, DEFAULT_CACHE_PATH  # noqa: E402
-from stresstest.engine import CHRONIC_DEPTH_M, METRIC_LABELS, REVIEW_EAL_PCT, TOTAL  # noqa: E402
+from stresstest.engine import METRIC_LABELS, TOTAL  # noqa: E402
 from stresstest.hazards.flood import COASTAL, RETURN_PERIODS, RIVERINE  # noqa: E402
 from stresstest.protection import PROTECTION_MODES  # noqa: E402
 
 st.set_page_config(page_title="Climate Portfolio Stress Tester", page_icon="🌊", layout="wide")
+theme.inject()
 
 PORTFOLIOS = {
     "India thermal power fleet (168 real plants)": DATA_DIR / "portfolios" / "india_thermal_fleet.csv",
     "Global sample (16 fictional assets)": DATA_DIR / "sample_portfolio.csv",
 }
 PLOTLY_CONFIG = {"displayModeBar": False}
+# World outlines served from app/static (Streamlit static serving), not from cdn.plot.ly.
+MAP_CONFIG = {**PLOTLY_CONFIG, "topojsonURL": "app/static/topojson/"}
 HAZARD_NAMES = {RIVERINE: "Riverine flood", COASTAL: "Coastal flood", TOTAL: "Flood (total)"}
 
 
@@ -136,19 +139,23 @@ portfolio = result.portfolio
 total_value = float(portfolio["value"].sum())
 names = portfolio.set_index("asset_id")["name"]
 
-# --------------------------------------------------------------------------- header & filter row
+# --------------------------------------------------------------------------- masthead & filter row
 
-st.title("Climate Portfolio Stress Tester")
-st.caption(
-    f"{choice} · {len(portfolio)} assets · total value {fmt_money(total_value, unit)} · "
-    "physical climate risk from open data (WRI Aqueduct floods, FLOPROS defences, JRC damage curves, "
-    "CMIP6 heat indicators)"
-)
-
+masthead_slot = st.empty()
 f1, f2, f3 = st.columns([1, 1, 2])
 scenario = f1.selectbox("Scenario", ["ssp585", "ssp245"], format_func=charts.SCENARIO_NAMES.get)
 horizon = f2.selectbox("Horizon", ["2080", "2050", "2030"])
 metric = f3.radio("Flood metric", ["eal", "loss_rp100", "loss_rp250"], format_func=METRIC_LABELS.get, horizontal=True)
+is_eal = metric == "eal"
+
+with masthead_slot.container():
+    theme.masthead(f"Physical climate risk : {charts.SCENARIO_NAMES[scenario]} · {horizon}")
+st.markdown(
+    f'<div class="subline">{theme.esc(choice)} · {len(portfolio)} assets · total value '
+    f"{theme.esc(fmt_money(total_value, unit))} · open data: WRI Aqueduct floods, FLOPROS defences, "
+    "JRC damage curves, CMIP6 heat indicators</div>",
+    unsafe_allow_html=True,
+)
 
 totals = result.totals
 flood_totals = totals[(totals["hazard"] == TOTAL) & (totals["metric"] == metric)]
@@ -167,12 +174,9 @@ sel_assets["name"] = sel_assets["asset_id"].map(names)
 sel_assets["flagged"] = sel_assets["asset_id"].isin(flagged_ids)
 exposed = sel_assets[sel_assets["central"] > 0]
 top10_share = (exposed.nlargest(10, "central")["central"].sum() / exposed["central"].sum() * 100) if len(exposed) else 0
+metric_word = METRIC_LABELS[metric]
 
-# --------------------------------------------------------------------------- KPI tiles
-
-is_eal = metric == "eal"
-k1, k2, k3, k4, k5 = st.columns(5)
-delta = None
+whatif_note = None
 if reference is not None:
     ref = reference.totals
     ref_row = ref[
@@ -181,50 +185,136 @@ if reference is not None:
         & (ref["scenario"] == scenario)
         & (ref["horizon"] == horizon)
     ].iloc[0]
-    delta = f"{(sel_total.central - ref_row.central) / 1e6:+,.1f}M vs. no what-if"
-k1.metric(
-    f"{METRIC_LABELS[metric]} ({unit}{' / yr' if is_eal else ', sum'})",
-    fmt_money(sel_total.central, ""),
-    delta=delta,
-    delta_color="inverse",
-)
-k2.metric(
-    "% of portfolio value",
-    f"{sel_total.central_pct:.2f}%",
-    delta=f"{sel_total.central_pct - base_total.central_pct:+.2f} pp vs. today",
-    delta_color="inverse",
-)
-k3.metric("All-source range", f"{sel_total.combined_low_pct:.2f}–{sel_total.combined_high_pct:.2f}%")
-k4.metric("Assets with any loss", f"{len(exposed)} of {len(portfolio)}", help="Top-10 share of the loss below.")
-k5.metric(
-    "Flagged for review",
-    f"{result.review['asset_id'].nunique()}",
-    help=f"Chronic flooding (>{CHRONIC_DEPTH_M} m above floor in the 2-year flood, undefended) or EAL "
-    f"above {REVIEW_EAL_PCT:g}% of value per year.",
-)
-if len(exposed):
-    st.caption(
-        f"Concentration: the 10 most exposed assets carry **{top10_share:.0f}%** of the portfolio's "
-        f"{METRIC_LABELS[metric].lower()} in {charts.SCENARIO_NAMES[scenario]} {horizon}."
-        + (
-            ""
-            if is_eal
-            else " Event-loss sums assume every asset is hit by its own event in the same year: "
-            "an upper bound, not a portfolio PML."
-        )
-    )
+    whatif_note = f"what-if: {fmt_money(sel_total.central - ref_row.central, unit)} vs. no what-if"
 
-tabs = st.tabs(["Overview", "Assets", "Asset detail", "Heat", "Review & data quality", "Method"])
+tabs = st.tabs(["Dashboard", "Assets", "Asset detail", "Heat", "Review & data quality", "Method"])
 
-# --------------------------------------------------------------------------- Overview
+# --------------------------------------------------------------------------- Dashboard
 
 with tabs[0]:
-    c1, c2 = st.columns([3, 2])
-    with c1:
-        st.subheader(f"{METRIC_LABELS[metric]} over time")
+    row1_left, row1_right = st.columns([5, 7], gap="small")
+    with row1_left, st.container(border=True, key="panel-glance"):
+        theme.panel_header("Numbers at a glance", metric_word)
+        change_pp = sel_total.central_pct - base_total.central_pct
+        theme.kpi_rows(
+            [
+                (
+                    f"{'Annual' if is_eal else 'Event'} loss ({unit})",
+                    "loss",
+                    fmt_money(sel_total.central, ""),
+                    whatif_note or ("per year, central estimate" if is_eal else "sum over assets: upper bound"),
+                ),
+                ("Share of value", "pct", f"{sel_total.central_pct:.2f}%", f"{change_pp:+.2f} pp vs. today"),
+                (
+                    "Range, all sources",
+                    "range",
+                    f"{sel_total.combined_low_pct:.2f}–{sel_total.combined_high_pct:.2f}%",
+                    None,
+                ),
+                ("Assets with loss", "pin", f"{len(exposed)} / {len(portfolio)}", f"top 10 carry {top10_share:.0f}%"),
+                ("Flagged for review", "flag", f"{result.review['asset_id'].nunique()}", None),
+            ]
+        )
+
+    with row1_right, st.container(border=True, key="panel-breakdown"):
+        theme.panel_header("Loss breakdown", f"{charts.SCENARIO_NAMES[scenario]} · {horizon}")
+        with st.container():
+            by_hz = totals[
+                (totals["metric"] == metric)
+                & (totals["hazard"] != TOTAL)
+                & (
+                    ((totals["scenario"] == scenario) & (totals["horizon"] == horizon))
+                    | (totals["scenario"] == "baseline")
+                )
+            ]
+            now = by_hz[by_hz["scenario"] == scenario].set_index("hazard")
+            today = by_hz[by_hz["scenario"] == "baseline"].set_index("hazard")
+            total_central = now["central"].sum()
+            st.markdown('<div class="note"><b>By hazard</b></div>', unsafe_allow_html=True)
+            theme.segmented_bar(
+                [
+                    (
+                        HAZARD_NAMES[h],
+                        (now.at[h, "central"] / total_central) if total_central else 0,
+                        theme.HAZARD_COLOURS[h],
+                    )
+                    for h in (COASTAL, RIVERINE)
+                    if h in now.index
+                ]
+            )
+            theme.ledger(
+                ["Hazard", "% of loss", "Today", horizon],
+                [
+                    [
+                        theme.swatch(theme.HAZARD_COLOURS[h]) + theme.esc(HAZARD_NAMES[h]),
+                        f"{(now.at[h, 'central'] / total_central * 100) if total_central else 0:.0f}%",
+                        f"{today.at[h, 'central_pct']:.3f}%",
+                        f"{now.at[h, 'central_pct']:.3f}%",
+                    ]
+                    for h in (COASTAL, RIVERINE)
+                    if h in now.index
+                ],
+                numeric={1, 2, 3},
+                raw_html={0},
+            )
+            st.markdown(
+                '<div class="note" style="margin-top:8px">Today and future columns: loss as % of portfolio '
+                "value.</div>",
+                unsafe_allow_html=True,
+            )
+        with st.container():
+            st.markdown(
+                '<div class="note" style="margin-top:14px"><b>Where the uncertainty comes from</b></div>',
+                unsafe_allow_html=True,
+            )
+            src = result.sources[
+                (result.sources["scenario"] == scenario)
+                & (result.sources["horizon"] == horizon)
+                & (result.sources["metric"] == metric)
+            ]
+            st.plotly_chart(charts.source_ranges(src, total_value), width="stretch", config=PLOTLY_CONFIG)
+            st.markdown(
+                '<div class="note">Each bar varies one assumption; the black tick is the central estimate.</div>',
+                unsafe_allow_html=True,
+            )
+
+    row2_left, row2_right = st.columns([8, 4], gap="small")
+    with row2_left, st.container(border=True, key="panel-map"):
+        theme.panel_header("Asset locations", f"shade: {metric_word.lower()}")
+        m = sel_assets.merge(portfolio[["asset_id", "lat", "lon", "value"]], on="asset_id")
+        st.plotly_chart(charts.asset_map(m, metric_word.lower()), width="stretch", config=MAP_CONFIG)
+        st.markdown(charts.map_legend_html(metric_word), unsafe_allow_html=True)
+    with row2_right, st.container(border=True, key="panel-ledger"):
+        theme.panel_header("Most exposed assets")
+        top = sel_assets.sort_values("central", ascending=False)
+        shown = top.head(18)
+        rest = top.iloc[18:]
+        loss_total = top["central"].sum()
+        rows = [
+            [
+                theme.esc(r.name) + (' <span class="flag">⚑ review</span>' if r.flagged else ""),
+                f"{r.central_pct:.2f}%",
+                f"{(r.central / loss_total * 100) if loss_total else 0:.1f}%",
+            ]
+            for r in shown.itertuples()
+        ]
+        if len(rest):
+            rows.append(
+                [
+                    f'<span class="muted">Other {len(rest)} assets</span>',
+                    "",
+                    f"{(rest['central'].sum() / loss_total * 100) if loss_total else 0:.1f}%",
+                ]
+            )
+        theme.ledger(["Asset", "% of value", "% of loss"], rows, numeric={1, 2}, raw_html={0})
+
+    row3_left, row3_right = st.columns([7, 5], gap="small")
+    with row3_left, st.container(border=True, key="panel-time"):
+        theme.panel_header(f"{metric_word} over time", "% of portfolio value")
         band = st.radio(
             "Shaded range",
             ["combined", "climate"],
+            label_visibility="collapsed",
             horizontal=True,
             format_func={"combined": "All sources", "climate": "Climate models only"}.get,
         )
@@ -245,86 +335,67 @@ with tabs[0]:
                 hide_index=True,
                 width="stretch",
             )
-    with c2:
-        st.subheader("Where the uncertainty comes from")
-        src = result.sources[
-            (result.sources["scenario"] == scenario)
-            & (result.sources["horizon"] == horizon)
-            & (result.sources["metric"] == metric)
-        ]
-        st.plotly_chart(charts.source_ranges(src, total_value), width="stretch", config=PLOTLY_CONFIG)
-        st.caption(
-            "Each bar varies one assumption, holding the others at their central setting. Defences and "
-            "damage curves are usually as uncertain as the climate itself."
-        )
-        with st.expander("Table view"):
-            st.dataframe(
-                src.assign(**{c: src[c] / total_value * 100 for c in ["low", "central", "high"]})[
-                    ["source", "low", "central", "high"]
-                ].round(3),
-                hide_index=True,
-                width="stretch",
-            )
+    with row3_right, st.container(border=True, key="panel-heat"):
+        theme.panel_header("Heat", "operating cost pressure")
+        if result.heat is not None and len(result.heat.totals):
+            ht = result.heat.totals.set_index(["scenario", "horizon", "metric"])
 
-    by_hazard = totals[
-        (totals["metric"] == metric) & (totals["scenario"].isin(["baseline", scenario])) & (totals["hazard"] != TOTAL)
-    ]
-    st.subheader("By hazard")
-    hz = by_hazard.assign(
-        hazard=by_hazard["hazard"].map(HAZARD_NAMES), when=by_hazard["horizon"].map(charts.HORIZON_LABELS)
-    ).pivot_table(index="hazard", columns="when", values="central_pct")
-    st.dataframe(
-        hz[[c for c in ["Today", "2030", "2050", "2080"] if c in hz.columns]].style.format("{:.3f}%"), width="stretch"
-    )
+            def heat_value(metric_name: str, fmt: str, h: str = horizon) -> tuple[str, str | None]:
+                key = (scenario, h, metric_name)
+                if key not in ht.index:
+                    return "n/a", "data runs to 2050" if metric_name.startswith("work") else None
+                r = ht.loc[key]
+                return fmt.format(r.central), f"models: {fmt.format(r.low)} to {fmt.format(r.high)}"
+
+            wl_h = horizon if (scenario, horizon, "work_loss_change_pp") in ht.index else "2050"
+            wl, wl_note = heat_value("work_loss_change_pp", "{:+.1f} pp", wl_h)
+            cdd, cdd_note = heat_value("cdd_change_pct", "{:+.0f}%")
+            theme.kpi_rows(
+                [
+                    (f"Work hours lost, change ({wl_h})", "heat", wl, wl_note),
+                    (f"Cooling demand, change ({horizon})", "heat", cdd, cdd_note),
+                ]
+            )
+            st.markdown(
+                '<div class="note">Change from each climate model\'s own historical run, value-weighted. Work '
+                "hours assume un-cooled conditions. Details in the Heat tab.</div>",
+                unsafe_allow_html=True,
+            )
+        else:
+            st.markdown('<div class="note">No heat results.</div>', unsafe_allow_html=True)
 
 # --------------------------------------------------------------------------- Assets
 
 with tabs[1]:
     c1, c2 = st.columns([1, 1])
-    with c1:
-        st.subheader("Map")
-        m = sel_assets.merge(portfolio[["asset_id", "lat", "lon", "value"]], on="asset_id")
-        bins = np.array([0, 0.1, 0.5, 1, 2, 5, 10])
-        ramp = [[int(c[i : i + 2], 16) for i in (1, 3, 5)] for c in charts.BLUE_RAMP]
-        idx = np.clip(np.searchsorted(bins, m["central_pct"].to_numpy(), side="right") - 1, 0, len(ramp) - 1)
-        m["colour"] = [[200, 200, 200, 160] if v <= 0 else [*ramp[i], 220] for v, i in zip(m["central_pct"], idx)]
-        m["radius"] = np.sqrt(m["value"] / m["value"].max()) * 40000 + 4000
-        m["label"] = m["name"] + "<br>" + m["central_pct"].map("{:.2f}% of value".format)
-        st.pydeck_chart(
-            pdk.Deck(
-                layers=[
-                    pdk.Layer(
-                        "ScatterplotLayer",
-                        m,
-                        get_position=["lon", "lat"],
-                        get_fill_color="colour",
-                        get_radius="radius",
-                        pickable=True,
-                        stroked=True,
-                        get_line_color=[255, 255, 255],
-                        line_width_min_pixels=1,
-                    )
-                ],
-                initial_view_state=pdk.ViewState(
-                    latitude=float(m["lat"].mean()),
-                    longitude=float(m["lon"].mean()),
-                    zoom=3.5 if m["lat"].std() < 15 else 1,
-                ),
-                map_provider="carto",
-                map_style="light",
-                tooltip={"html": "{label}"},
-            )
-        )
-        st.caption(
-            "Circle size: asset value. Colour: "
-            + METRIC_LABELS[metric].lower()
-            + " as % of value - grey none, light blue < 0.1%, darkest blue ≥ 10%."
-        )
-    with c2:
-        st.subheader("Most exposed assets")
+    with c1, st.container(border=True, key="panel-conc"):
+        theme.panel_header("Concentration", f"{metric_word}, {unit} millions")
         st.plotly_chart(charts.concentration(sel_assets, money_unit=unit), width="stretch", config=PLOTLY_CONFIG)
-        st.caption("⚠ red bars are flagged for review: read their numbers with care.")
-    st.subheader("All assets")
+        st.markdown('<div class="note">Red bars are flagged for review.</div>', unsafe_allow_html=True)
+    with c2, st.container(border=True, key="panel-hazard-assets"):
+        theme.panel_header("By hazard, top assets", "% of value")
+        hz_assets = assets[
+            (assets["metric"] == metric)
+            & (assets["scenario"] == scenario)
+            & (assets["horizon"] == horizon)
+            & (assets["hazard"] != TOTAL)
+        ].pivot_table(index="asset_id", columns="hazard", values="central_pct")
+        order = sel_assets.sort_values("central", ascending=False)["asset_id"].head(15)
+        theme.ledger(
+            ["Asset", "Coastal", "Riverine"],
+            [
+                [
+                    theme.esc(names[a]),
+                    f"{hz_assets.at[a, COASTAL]:.2f}%" if COASTAL in hz_assets else "",
+                    f"{hz_assets.at[a, RIVERINE]:.2f}%" if RIVERINE in hz_assets else "",
+                ]
+                for a in order
+                if a in hz_assets.index
+            ],
+            numeric={1, 2},
+            raw_html={0},
+        )
+    st.markdown('<div class="panel-h" style="margin-top:18px"><span>All assets</span></div>', unsafe_allow_html=True)
     table = sel_assets.merge(portfolio[["asset_id", "region", "country", "value"]], on="asset_id")
     table = table[
         [

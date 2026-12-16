@@ -1,8 +1,8 @@
 """Plotly figures for the dashboard.
 
-Colours follow a validated categorical palette: slot 1 (blue) and slot 2
-(orange) for the two scenarios, a single-hue blue ramp for magnitudes, and the
-status red only for review flags. Marks are thin, grids are hairlines, and
+Colours: a validated teal / terracotta pair for the two scenarios (checked on
+the cream paper colour), a single-hue warm-grey ramp for magnitudes, ink for
+single-series bars, and red only for review flags. Marks are thin, grids are hairlines, and
 every chart has a table view in the app.
 """
 
@@ -11,16 +11,14 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
+from theme import CRITICAL, GREY_RAMP, HAIRLINE, INK, INK_2, PAPER, SCENARIO_COLOURS
 
-INK = "#191919"
-INK_2 = "#666666"
-GRID = "#e7e7e7"
-AXIS = "#c2c2c2"
-SCENARIO_COLOURS = {"ssp245": "#257de0", "ssp585": "#f47230"}
+GRID = HAIRLINE
+AXIS = "#a8a294"
 SCENARIO_NAMES = {"ssp245": "SSP2-4.5", "ssp585": "SSP5-8.5", "baseline": "Today"}
-BASELINE_COLOUR = "#666666"
-CRITICAL = "#dc3c3d"
-BLUE_RAMP = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
+BASELINE_COLOUR = INK_2
+RANGE_FILL = "#b0a999"
+FONT = "Space Grotesk, system-ui, -apple-system, Segoe UI, sans-serif"
 HORIZON_ORDER = ["baseline", "2030", "2050", "2080"]
 HORIZON_LABELS = {"baseline": "Today", "2030": "2030", "2050": "2050", "2080": "2080"}
 
@@ -36,10 +34,10 @@ def _layout(fig: go.Figure, height: int = 340, **kwargs) -> go.Figure:
     fig.update_layout(
         height=height,
         margin=dict(l=8, r=8, t=8, b=8),
-        paper_bgcolor="#ffffff",
-        plot_bgcolor="#ffffff",
-        font=dict(family="system-ui, -apple-system, Segoe UI, sans-serif", color=INK, size=13),
-        hoverlabel=dict(bgcolor="#ffffff", bordercolor=AXIS, font=dict(color=INK)),
+        paper_bgcolor=PAPER,
+        plot_bgcolor=PAPER,
+        font=dict(family=FONT, color=INK, size=13),
+        hoverlabel=dict(bgcolor=PAPER, bordercolor=INK, font=dict(color=INK, family=FONT)),
         **kwargs,
     )
     fig.update_xaxes(showgrid=False, linecolor=AXIS, tickfont=dict(color=INK_2), title_font=dict(color=INK_2))
@@ -88,7 +86,7 @@ def trajectory(
                 mode="lines+markers",
                 name=name,
                 line=dict(color=colour, width=2),
-                marker=dict(size=8, color=colour, line=dict(color="#ffffff", width=2)),
+                marker=dict(size=9, color=colour, line=dict(color=PAPER, width=2)),
                 customdata=np.stack([low, high], axis=1),
                 hovertemplate=f"<b>{name}</b> %{{x}}<br>Central %{{y:.2f}}{unit}<br>"
                 f"Range %{{customdata[0]:.2f}} – %{{customdata[1]:.2f}}{unit}<extra></extra>",
@@ -118,9 +116,9 @@ def source_ranges(sources: pd.DataFrame, total_value: float) -> go.Figure:
     order = ["climate", "vulnerability", "protection", "combined"]
     labels = {
         "climate": "Climate models",
-        "vulnerability": "Damage curves (±1 sd)",
-        "protection": "Flood defences (FLOPROS max–min)",
-        "combined": "All sources combined",
+        "vulnerability": "Damage curves",
+        "protection": "Flood defences",
+        "combined": "All sources",
     }
     s = sources.set_index("source").reindex(order).dropna(subset=["central"])
     y = [labels[i] for i in s.index][::-1]
@@ -135,7 +133,7 @@ def source_ranges(sources: pd.DataFrame, total_value: float) -> go.Figure:
             base=low,
             orientation="h",
             width=0.35,
-            marker=dict(color=BLUE_RAMP[2], cornerradius=4),
+            marker=dict(color=RANGE_FILL, cornerradius=4),
             name="Range",
             customdata=np.stack([low, high], axis=1),
             hovertemplate="%{y}<br>%{customdata[0]:.2f}% – %{customdata[1]:.2f}%<extra></extra>",
@@ -151,7 +149,7 @@ def source_ranges(sources: pd.DataFrame, total_value: float) -> go.Figure:
             hovertemplate="Central %{x:.2f}%<extra></extra>",
         )
     )
-    _layout(fig, height=260, showlegend=False, bargap=0.5)
+    _layout(fig, height=220, showlegend=False, bargap=0.5)
     fig.update_xaxes(title_text="% of portfolio value", showgrid=True, gridcolor=GRID, rangemode="tozero")
     fig.update_yaxes(showgrid=False)
     return fig
@@ -167,7 +165,7 @@ def concentration(assets: pd.DataFrame, n: int = 15, value_col: str = "central",
             x=top[value_col] / 1e6,
             orientation="h",
             width=0.6,
-            marker=dict(color=[CRITICAL if f else "#257de0" for f in top["flagged"]], cornerradius=4),
+            marker=dict(color=[CRITICAL if f else INK for f in top["flagged"]], cornerradius=4),
             customdata=np.stack([top["central_pct"], top["low_pct"], top["high_pct"]], axis=1),
             hovertemplate="<b>%{y}</b><br>%{x:,.1f}M per year<br>%{customdata[0]:.2f}% of value "
             "(climate range %{customdata[1]:.2f}–%{customdata[2]:.2f}%)<extra></extra>",
@@ -194,7 +192,7 @@ def depth_curves(
     fut = depths[(depths["scenario"] == scenario) & (depths["horizon"] == horizon)]
     if len(fut):
         vals = np.clip(fut[rp].to_numpy(dtype=float), 0, None)
-        colour = SCENARIO_COLOURS.get(scenario, "#257de0")
+        colour = SCENARIO_COLOURS.get(scenario, INK)
         fig.add_trace(
             go.Scatter(
                 x=rp + rp[::-1],
@@ -251,3 +249,66 @@ def depth_curves(
     )
     fig.update_yaxes(title_text="Flood depth (m)", rangemode="tozero")
     return fig
+
+
+def asset_map(df: pd.DataFrame, value_label: str) -> go.Figure:
+    """Assets as dots on a quiet world map: size = asset value, shade = loss as % of value.
+
+    ``df`` columns: name, lat, lon, value, central_pct, flagged.
+    """
+    bins = [0, 0.1, 0.5, 1, 2, 5]
+    shade_idx = np.clip(np.searchsorted(bins, df["central_pct"].to_numpy(), side="right") - 1, 0, len(GREY_RAMP) - 1)
+    colours = np.where(df["central_pct"].to_numpy() > 0, np.array(GREY_RAMP)[shade_idx], "rgba(0,0,0,0)")
+    size = 7 + 22 * np.sqrt(df["value"] / df["value"].max())
+    fig = go.Figure(
+        go.Scattergeo(
+            lon=df["lon"],
+            lat=df["lat"],
+            mode="markers",
+            marker=dict(
+                size=size, color=colours, line=dict(color=np.where(df["central_pct"] > 0, PAPER, AXIS), width=1.2)
+            ),
+            customdata=np.stack(
+                [df["name"], df["central_pct"], df["flagged"].map({True: "Flagged for review", False: ""})], axis=1
+            ),
+            hovertemplate="<b>%{customdata[0]}</b><br>%{customdata[1]:.2f}% of value" + f" ({value_label})"
+            "<br>%{customdata[2]}<extra></extra>",
+        )
+    )
+    span_lat = df["lat"].max() - df["lat"].min()
+    span_lon = df["lon"].max() - df["lon"].min()
+    fig.update_geos(
+        projection_type="natural earth",
+        showland=True,
+        landcolor="#e4e0d6",
+        showocean=True,
+        oceancolor="#d4e3d7",
+        showcountries=True,
+        countrycolor=PAPER,
+        countrywidth=0.8,
+        showcoastlines=False,
+        showframe=False,
+        showlakes=False,
+        bgcolor=PAPER,
+        fitbounds="locations" if span_lat < 60 and span_lon < 120 else False,
+    )
+    fig.update_layout(
+        height=430,
+        margin=dict(l=0, r=0, t=0, b=0),
+        paper_bgcolor=PAPER,
+        hoverlabel=dict(bgcolor=PAPER, bordercolor=INK, font=dict(color=INK, family=FONT)),
+    )
+    return fig
+
+
+def map_legend_html(value_label: str) -> str:
+    """Grey-scale legend in the style of the reference (a ramp with end labels)."""
+    stops = ", ".join(GREY_RAMP)
+    return (
+        '<div style="font-family:Space Grotesk,system-ui,sans-serif;font-size:11px;letter-spacing:.1em;'
+        f'text-transform:uppercase;font-weight:600;margin:8px 0 4px">{value_label}, % of asset value</div>'
+        f'<div style="height:10px;width:260px;background:linear-gradient(90deg,{stops})"></div>'
+        '<div style="display:flex;justify-content:space-between;width:260px;font-size:11px;color:#5f5b53">'
+        "<span>&lt;0.1%</span><span>0.5%</span><span>2%</span><span>&ge;5%</span></div>"
+        '<div style="font-size:11px;color:#5f5b53;margin-top:4px">Hollow: no loss · dot size: asset value</div>'
+    )
