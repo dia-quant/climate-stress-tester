@@ -14,7 +14,7 @@ Reproduce:
 ```bash
 python scripts/build_power_portfolio.py india_thermal_power_fleet   # downloads GPPD, writes the CSV
 stresstest data/portfolios/india_thermal_power_fleet.csv --out india_results.csv
-streamlit run app/streamlit_app.py               # the fleet is the dashboard's default portfolio
+streamlit run app/streamlit_app.py               # then pick India Thermal Power Fleet in the sidebar
 ```
 
 ## Portfolio and assumptions

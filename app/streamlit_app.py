@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import dataclasses
 import io
+import re
 import sys
 from pathlib import Path
 
@@ -82,7 +83,7 @@ from stresstest.hazards.wind import WIND  # noqa: E402
 from stresstest.protection import PROTECTION_MODES  # noqa: E402
 from stresstest.transition import CARBON_MODELS, MEDIAN, PRICE_UNIT, TRANSITION_NAMES  # noqa: E402
 
-st.set_page_config(page_title="Climate Portfolio Stress Tester", page_icon="🌊", layout="wide")
+st.set_page_config(page_title="Climate Portfolio Stress Tester", page_icon=":material/flood:", layout="wide")
 theme.inject()
 landing = intro.show()  # True while the one-page summary covers a first visit
 
@@ -1582,7 +1583,11 @@ with tab_review:
 # --------------------------------------------------------------------------- Method
 
 with tab_method:
-    st.markdown((ROOT / "README.md").read_text().split("## Method", 1)[1].split("## Project layout", 1)[0])
+    method = (ROOT / "docs" / "methodology.md").read_text().split("\n\n", 2)[2]  # skip title and intro
+    limits = (ROOT / "README.md").read_text().split("## Limitations", 1)[1].split("\n## ", 1)[0]
+    image = re.compile(r"^\s*!\[[^\]]*\]\([^)]*\)\s*$", re.M)  # repo-relative images do not resolve here
+    st.markdown(image.sub("", method))
+    st.markdown("## Limitations" + limits)
 
 # --------------------------------------------------------------------------- footer
 
@@ -1592,7 +1597,8 @@ theme.footer(
         ("Coverage", coverage_text(portfolio)),
         (
             "Data Sources",
-            "WRI Aqueduct Floods v2 · FLOPROS · JRC global depth-damage functions · OS-Climate CMIP6 heat indicators",
+            "WRI Aqueduct Floods · FLOPROS · JRC damage curves · IRIS cyclones · OS-Climate heat and drought · "
+            "NGFS Phase 5 · WRI power plant database · Moody's default and recovery rates · CERC",
         ),
         (
             "Basis",
