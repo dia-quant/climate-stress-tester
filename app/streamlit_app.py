@@ -304,12 +304,31 @@ with st.sidebar:
         "whose run gives the median lifetime loss for this portfolio.",
     )
     ca_pass = st.slider(
-        "Carbon Cost Passed Through to Tariffs (%)",
+        "Pass-Through Under Long-Term Contracts (%)",
         0,
         100,
-        75,
+        80,
         5,
-        help="Share recovered from buyers, e.g. under change-in-law clauses. Results are highly sensitive to it.",
+        help="Share of carbon cost recovered from buyers on contracted sales, e.g. under change-in-law clauses in "
+        "power purchase agreements. Recovery is often partial and late. Results are very sensitive to it.",
+    )
+    ca_pass_merchant = st.slider(
+        "Pass-Through on Open-Market Sales (%)",
+        0,
+        100,
+        30,
+        5,
+        help="Share recovered on power sold in short-term markets, through higher exchange prices when fossil plants "
+        "set the price.",
+    )
+    ca_contracted = st.slider(
+        "Share Sold Under Long-Term Contracts (%)",
+        0,
+        100,
+        87,
+        1,
+        help="Default 87%: short-term transactions were 13% of India's generation in 2024-25 (CERC, Report on "
+        "Short-term Power Market in India 2024-25, Table 9). A portfolio column contracted_share sets it per plant.",
     )
     output_response = st.selectbox(
         "Fossil Plant Output",
@@ -412,6 +431,8 @@ credit_assumptions = CreditAssumptions(
     asset_life_years=ca_life,
     discount_rate=ca_disc / 100,
     carbon_pass_through=ca_pass / 100,
+    merchant_pass_through=ca_pass_merchant / 100,
+    contracted_share=ca_contracted / 100,
     output_response=output_response,
 )
 credit = credit_metrics(result, credit_assumptions, transition=transition, carbon_model=carbon_model)
@@ -692,7 +713,7 @@ with tab_credit:
                     f"{c_fut['fossil_utilisation']:.0%} of today's output"
                     + (f", {int(c_fut['retired'])} retired" if c_fut["retired"] else "")
                     if volume_response
-                    else f", after {ca_pass}% pass-through"
+                    else f", after {c_fut['pass_through']:.0%} effective pass-through"
                 ),
                 c_fut["transition_cost"] > c_fut["physical_cost"],
             ),
@@ -795,14 +816,15 @@ with tab_credit:
         )
         theme.heat_table(
             [TRANSITION_NAMES[k].replace("NGFS ", "") for k in TRANSITION_NAMES],
-            [f"{pt}% Passed Through" for pt in pass_levels],
+            [f"{pt}% Under Contracts" for pt in pass_levels],
             sens,
             fmt="{:,.0f}",
             scale="table",
         )
         st.markdown(
             '<div class="note" style="margin-top:8px">Rows: NGFS scenario. Columns: share of carbon cost '
-            "recovered through tariffs. Darker is worse. Lifetime loss depends on timing as well as severity: "
+            f"recovered on contracted sales, with open-market sales at {ca_pass_merchant}% and {ca_contracted}% of "
+            "output under contracts (sidebar). Darker is worse. Lifetime loss depends on timing as well as severity: "
             "a shock that arrives after most of a loan is repaid costs less. "
             + (
                 "Plants run less as their fuel's generation falls, so pass-through cannot protect them from "
@@ -884,7 +906,8 @@ with tab_credit:
             + "."
             + (f" Carbon price in {horizon}: {price_note}." if price_note else ""),
             "Annual cost = expected damage (net of insurance) + downtime × earnings lost per day offline "
-            "+ transition cost: carbon after pass-through"
+            f"+ transition cost: carbon after pass-through ({ca_pass}% on the {ca_contracted}% of output sold under "
+            f"long-term contracts, {ca_pass_merchant}% on open-market sales)"
             + (
                 ", plus margin lost as fossil plants follow their fuel's NGFS generation (capped at today's output; "
                 + (

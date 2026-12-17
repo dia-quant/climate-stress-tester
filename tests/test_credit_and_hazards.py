@@ -151,10 +151,12 @@ def test_transition_cost(cache, plants):
     coal, gas = c.at[("C1", "ssp585", "2050"), "transition_cost"], c.at[("G1", "ssp585", "2050"), "transition_cost"]
     assert coal > gas > 0
     # With plants at today's output, full pass-through leaves no transition cost.
-    fixed_output = CreditAssumptions(carbon_pass_through=1.0, output_response="fixed")
+    fixed_output = CreditAssumptions(carbon_pass_through=1.0, merchant_pass_through=1.0, output_response="fixed")
     assert credit_metrics(r, fixed_output, transition="net_zero_2050")["transition_cost"].abs().max() == 0
     # With the volume response, lost output still costs money even when carbon is fully passed through.
-    full = credit_metrics(r, CreditAssumptions(carbon_pass_through=1.0), transition="net_zero_2050")
+    full = credit_metrics(
+        r, CreditAssumptions(carbon_pass_through=1.0, merchant_pass_through=1.0), transition="net_zero_2050"
+    )
     assert full["carbon_cost"].abs().max() == 0 and full["transition_cost"].max() > 0
 
 
@@ -184,7 +186,9 @@ def test_volume_response(cache, plants):
     # Volume response off: the old carbon-only cost on today's output.
     off = credit_metrics(r, CreditAssumptions(output_response="fixed"), transition="net_zero_2050")
     assert (off["utilisation"] == 1).all()
-    expected = off["emissions_t"] * off["carbon_price"] * (1 - CreditAssumptions().carbon_pass_through)
+    a = CreditAssumptions()
+    effective = a.contracted_share * a.carbon_pass_through + (1 - a.contracted_share) * a.merchant_pass_through
+    expected = off["emissions_t"] * off["carbon_price"] * (1 - effective)
     assert np.allclose(off["transition_cost"], expected)
 
 
@@ -359,3 +363,25 @@ def test_lifetime_migration(cache, plants):
     order = {g: i for i, g in enumerate(GRADES)}
     assert all(order[w] >= order[t] for t in GRADES for w in GRADES if table.at[t, w] > 0)
     assert lifetime_migration(c, loans, "ssp585", exclude={"C1"}).values.sum() == 2
+
+
+def test_pass_through_split_by_contract(cache, plants):
+    r = run(plants, cache, ["ssp585"], (2030, 2050), include_heat=False)
+    base = dict(output_response="fixed", carbon_pass_through=0.8, merchant_pass_through=0.2)
+    cost = {}
+    for share in (0.0, 0.5, 1.0):
+        c = credit_metrics(r, CreditAssumptions(contracted_share=share, **base), transition="ndcs")
+        cost[share] = c[(c.scenario == "ssp585") & (c.horizon == "2050")].set_index("asset_id")["carbon_cost"]
+    # More output under contracts (passing through more) means less carbon cost kept by the plant.
+    assert (cost[1.0] <= cost[0.5] + 1e-6).all() and (cost[0.5] <= cost[0.0] + 1e-6).all()
+    # The blend is linear in the contracted share.
+    assert ((cost[0.5] - (cost[0.0] + cost[1.0]) / 2).abs() < 1e-3).all()
+    # A portfolio column overrides the default for that plant only.
+    one = plants.assign(contracted_share=[1.0, None, None])
+    c = credit_metrics(
+        run(one, cache, ["ssp585"], (2030, 2050), include_heat=False),
+        CreditAssumptions(contracted_share=0.0, **base),
+        transition="ndcs",
+    )
+    got = c[(c.scenario == "ssp585") & (c.horizon == "2050")].set_index("asset_id")["carbon_cost"]
+    assert abs(got["C1"] - cost[1.0]["C1"]) < 1e-3 and abs(got["C2"] - cost[0.0]["C2"]) < 1e-3

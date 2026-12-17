@@ -104,7 +104,12 @@ class CreditAssumptions:
     insured_share: float = 0.0  # share of physical damage (flood, wind) covered by insurance
     # Share of carbon cost recovered through tariffs (e.g. "change in law" clauses in regulated PPAs).
     # Results are highly sensitive to it.
-    carbon_pass_through: float = 0.75
+    carbon_pass_through: float = 0.80  # under long-term contracts (change-in-law clauses; partial, often late)
+    merchant_pass_through: float = 0.30  # on open-market sales (partly through higher exchange prices)
+    # Share of output sold under long-term contracts (portfolio column contracted_share overrides). In India
+    # short-term transactions were 13.03% of total generation in 2024-25 (CERC, Report on Short-term Power
+    # Market in India 2024-25, Table 9), so about 87% is contracted.
+    contracted_share: float = 0.87
     # How fossil plants follow their fuel's falling generation in the NGFS scenario (see OUTPUT_RESPONSES).
     output_response: str = "oldest_first"
     # Share of the climate-adjusted collateral value realised in a distressed sale. Calibrated so the book's
@@ -215,6 +220,10 @@ def loan_book(portfolio: pd.DataFrame, a: CreditAssumptions) -> pd.DataFrame:
     book["insured_share"] = _column(pf, "insured_share", a.insured_share).clip(0, 1)
     book["is_plant"] = is_plant
     book["emissions_t"] = annual_emissions(portfolio, cf)
+    share = _column(pf, "contracted_share", a.contracted_share).clip(0, 1)
+    book["contracted_share"] = share
+    # Effective pass-through: contracted output at the contract rate, the rest at the open-market rate.
+    book["pass_through"] = share * a.carbon_pass_through + (1 - share) * a.merchant_pass_through
     return book
 
 
@@ -240,19 +249,21 @@ def _transition_one(m: pd.DataFrame, a: CreditAssumptions, transition: str, mode
     """Carbon price, utilisation, carbon cost and transition cost per row, for one NGFS model."""
     price = np.array([carbon_price(transition, h, r, model) for h, r in zip(m["horizon"], m["carbon_region"])])
     util = _plant_utilisation(m, a, transition, model)
-    carbon = m["emissions_t"].to_numpy() * util * price * (1 - a.carbon_pass_through)
+    carbon = m["emissions_t"].to_numpy() * util * price * (1 - m["pass_through"].to_numpy())
     if a.output_response != "fixed":
         contribution = m["contribution"].to_numpy()
         ebitda = m["ebitda"].to_numpy()
         fixed = np.clip(contribution - ebitda, 0, None)
         running = contribution * util - carbon - fixed
-        # A plant closed by the fleet's decline, or one that cannot cover its fixed costs, is retired: it runs
-        # at zero, emits nothing and loses today's whole EBITDA.
+        # A plant closed by the fleet's decline, or one that cannot cover its fixed costs on the days it is not
+        # offline from floods, heat or drought, is retired: it runs at zero, emits nothing and loses today's whole
+        # EBITDA. Counting downtime here means a running plant never loses more than it earns.
+        days_up = 1 - np.clip(m["downtime_days"].to_numpy(dtype=float), 0, 365) / 365.0
         is_plant = m["is_plant"].to_numpy(dtype=bool)
-        retired = is_plant & ((running < 0) | (util <= 0))
+        retired = is_plant & ((contribution * util * days_up - carbon - fixed < 0) | (util <= 0))
         util = np.where(retired, 0.0, util)
         carbon = np.where(retired, 0.0, carbon)
-        plant_cost = ebitda - np.maximum(running, 0.0)
+        plant_cost = np.where(retired, ebitda, ebitda - np.maximum(running, 0.0))
         cost = np.where(is_plant, plant_cost, carbon)
     else:
         retired = np.zeros(len(m), dtype=bool)
@@ -413,6 +424,8 @@ def credit_metrics(
         "capacity_mw",
         "commissioning_year",
         "contribution",
+        "contracted_share",
+        "pass_through",
         "carbon_region",
         "carbon_price",
         "ngfs_model",
@@ -455,6 +468,8 @@ def portfolio_credit(credit: pd.DataFrame, exclude: set[str] | None = None) -> p
                 "carbon_cost": g["carbon_cost"].sum(),
                 "output_loss": g["output_loss"].sum(),
                 "retired": int(g["retired"].sum()),
+                # Emissions-weighted pass-through across the book (contracted and open-market sales).
+                "pass_through": _weighted(g["pass_through"], g["emissions_t"]),
                 # Output of fossil plants relative to today, weighted by their contribution margin.
                 "fossil_utilisation": _weighted(g["utilisation"], g["contribution"].where(g["fuel"].notna(), 0)),
                 "event_breaches": int((live["dscr_event"] < 1.0).sum()),
