@@ -2,7 +2,9 @@
 
 **Live app: [climate-stress-tester.streamlit.app](https://climate-stress-tester.streamlit.app/)**
 (opens with a one-page summary; [`?intro=off`](https://climate-stress-tester.streamlit.app/?intro=off)
-goes straight to the dashboard)
+goes straight to the dashboard, and
+[`?portfolio=india`](https://climate-stress-tester.streamlit.app/?portfolio=india) opens on India's
+thermal fleet)
 
 How much could climate change cost a portfolio of power plants, and what would that do to the loans
 secured on them? This tool takes a list of assets and open climate data and works through to the

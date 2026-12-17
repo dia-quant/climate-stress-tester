@@ -185,6 +185,16 @@ def fmt_money(v: float, unit: str) -> str:
     return f"{prefix}{v:,.0f}"
 
 
+def linked_portfolio() -> int:
+    """Index of the portfolio a link asks for, e.g. ``?portfolio=india`` (any word of its file name)."""
+    wanted = st.query_params.get("portfolio", "").strip().lower()
+    if wanted:
+        for i, path in enumerate(PORTFOLIOS.values()):
+            if wanted in path.stem.lower().split("_") or wanted == path.stem.lower():
+                return i
+    return 0
+
+
 # --------------------------------------------------------------------------- sidebar: portfolio & assumptions
 
 with st.sidebar:
@@ -192,7 +202,7 @@ with st.sidebar:
         st.session_state[intro.INTRO_KEY] = True
         st.rerun()
     st.header("Portfolio")
-    choice = st.radio("Portfolio", [*PORTFOLIOS, UPLOAD], label_visibility="collapsed")
+    choice = st.radio("Portfolio", [*PORTFOLIOS, UPLOAD], index=linked_portfolio(), label_visibility="collapsed")
     if choice == UPLOAD:
         upload = st.file_uploader(
             "Portfolio CSV", type="csv", help="Required columns: asset_id, lat, lon, value, asset_type."

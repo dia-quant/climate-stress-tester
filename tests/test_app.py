@@ -47,6 +47,18 @@ def test_dashboard_renders_without_exceptions():
     assert "Flagged for review" in html and "Most Exposed Assets" in html
 
 
+def test_link_opens_a_chosen_portfolio():
+    at = _app()
+    at.query_params["portfolio"] = "india"
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    assert at.sidebar.radio[0].value == "India Thermal Power Fleet"
+    unknown = _app()
+    unknown.query_params["portfolio"] = "nowhere"
+    unknown.run()
+    assert unknown.sidebar.radio[0].value == "Global Large Power Plants"
+
+
 def test_switching_portfolio_and_metric():
     at = _run()
     at.sidebar.radio[0].set_value("Global Large Power Plants").run()
