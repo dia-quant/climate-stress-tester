@@ -98,6 +98,9 @@ class CreditAssumptions:
     loan_tenor_years: float = 20
     # Year loans start amortising (portfolio column loan_start_year overrides); today by default.
     loan_start_year: float = BASE_YEAR
+    # "run_off": today's loans amortise and are gone at maturity. "constant": the book is held at today's
+    # principal to CONSTANT_BOOK_END: refinanced at maturity instead of repaid, but not replaced after default.
+    loan_book: str = "run_off"
     interest_rate: float = 0.085
     asset_life_years: float = 25  # horizon over which climate costs are capitalised
     discount_rate: float = 0.09
@@ -179,6 +182,13 @@ OUTPUT_RESPONSES = {
     "uniform": "All Plants Run Less Equally",
     "fixed": "Output Unchanged (Carbon Only)",
 }
+
+
+LOAN_BOOKS = {
+    "run_off": "Run-Off: Today's Loans Amortise",
+    "constant": "Constant: Refinanced at Maturity",
+}
+CONSTANT_BOOK_END = 2080  # last year of the constant-book view (the last climate horizon)
 
 
 def _commissioning_years(pf: pd.DataFrame, is_plant: pd.Series) -> pd.Series:
@@ -367,7 +377,10 @@ def credit_metrics(
     m["adj_value"] = m["value"] - m["haircut"]
     # The loan amortises: at each horizon only the outstanding balance is at risk, and a repaid loan none.
     year = np.where(m["horizon"] == "baseline", BASE_YEAR, pd.to_numeric(m["horizon"], errors="coerce"))
-    m["ead"] = remaining_balance(m["loan_amount"], m["rate"], m["tenor"], year - m["start_year"])
+    if a.loan_book == "constant":  # refinanced at maturity: today's exposure at every horizon
+        m["ead"] = m["loan_amount"].astype(float)
+    else:
+        m["ead"] = remaining_balance(m["loan_amount"], m["rate"], m["tenor"], year - m["start_year"])
     live = m["ead"] > 0
     m["outstanding"] = live
     service = m["debt_service"].where(live)
@@ -530,6 +543,11 @@ def lifetime_credit(
         lifetime EL = sum over years of survival x PD x LGD x balance, discounted at the loan rate
         lifetime PD = 1 - product over years of (1 - PD)
 
+    With ``a.loan_book == "constant"`` each loan is refinanced at maturity instead of repaid, so its balance
+    stays at the original principal every year to ``CONSTANT_BOOK_END``. Defaulted loans are not replaced
+    (a bank would not relend to a plant that failed or retired), so survival weighting still applies and the
+    loss is capped at the loan.
+
     A reference path, ``TODAY_CLIMATE``, holds today's physical cost flat with no transition, so the
     difference is the loss due to climate change and transition.
 
@@ -550,11 +568,16 @@ def lifetime_credit(
     service = base["debt_service"].to_numpy(dtype=float)
     ebitda = base["ebitda"].to_numpy(dtype=float)
     value = base["value"].to_numpy(dtype=float)
-    last = int(np.ceil(np.nanmax(start + tenor))) if len(loans) else BASE_YEAR
+    constant = a.loan_book == "constant"
+    last = CONSTANT_BOOK_END + 1 if constant else (int(np.ceil(np.nanmax(start + tenor))) if len(loans) else BASE_YEAR)
     years = np.arange(BASE_YEAR, max(last, BASE_YEAR + 1))
     elapsed = years[None, :] - start[:, None]
-    active = (elapsed >= 0) & (elapsed < tenor[:, None])
-    balance = remaining_balance(principal[:, None], rate[:, None], tenor[:, None], elapsed) * active
+    if constant:  # refinanced at maturity: the full principal every year until default
+        active = np.ones_like(elapsed, dtype=bool)
+        balance = np.repeat(principal[:, None], len(years), axis=1)
+    else:
+        active = (elapsed >= 0) & (elapsed < tenor[:, None])
+        balance = remaining_balance(principal[:, None], rate[:, None], tenor[:, None], elapsed) * active
     discount = (1 + rate[:, None]) ** -(years[None, :] - BASE_YEAR + 1)
 
     today_physical = base["climate_cost"].to_numpy(dtype=float)

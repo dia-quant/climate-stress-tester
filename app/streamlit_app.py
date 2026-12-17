@@ -58,7 +58,9 @@ import theme  # noqa: E402
 from stresstest import PointCache, PortfolioError, quality, run, validate  # noqa: E402
 from stresstest.config import DATA_DIR, DEFAULT_CACHE_PATH, FUTURE_YEARS, SCENARIOS  # noqa: E402
 from stresstest.credit import (  # noqa: E402
+    CONSTANT_BOOK_END,
     DSCR_SCALE,
+    LOAN_BOOKS,
     MASTER_SCALE_SOURCE,
     OUTPUT_RESPONSES,
     TODAY_CLIMATE,
@@ -174,6 +176,7 @@ def coverage_text(pf: pd.DataFrame) -> str:
 
 def fmt_money(v: float, unit: str) -> str:
     prefix = f"{unit} " if unit else ""
+    v = v + 0.0 if abs(v) >= 0.5 else 0.0  # no "-0"
     for div, suffix in ((1e9, "bn"), (1e6, "M"), (1e3, "k")):
         if abs(v) >= div:
             return f"{prefix}{v / div:,.{0 if abs(v) / div >= 100 else 1}f}{suffix}"
@@ -287,6 +290,15 @@ with st.sidebar:
             help="Horizon over which annual climate costs are capitalised into the collateral haircut.",
         )
         ca_disc = st.slider("Discount Rate (%)", 3.0, 15.0, 9.0, 0.5)
+    loan_book_choice = st.selectbox(
+        "Loan Book Over Time",
+        list(LOAN_BOOKS),
+        format_func=LOAN_BOOKS.get,
+        help="Run-off: today's loans amortise and are gone at maturity (what this book will lose). Constant: the "
+        "loans are refinanced at maturity instead of repaid, so each stays at its full amount to 2080 until it "
+        "defaults (what staying lent to these plants costs as the climate changes).",
+    )
+    constant_book = loan_book_choice == "constant"
     transition = st.selectbox(
         "Transition Scenario",
         list(TRANSITION_NAMES),
@@ -434,6 +446,7 @@ credit_assumptions = CreditAssumptions(
     merchant_pass_through=ca_pass_merchant / 100,
     contracted_share=ca_contracted / 100,
     output_response=output_response,
+    loan_book=loan_book_choice,
 )
 credit = credit_metrics(result, credit_assumptions, transition=transition, carbon_model=carbon_model)
 credit_excluded = set() if include_flagged else flagged_ids
@@ -677,22 +690,28 @@ with tab_credit:
             (
                 "Exposure Today",
                 fmt_money(c_now["ead"], unit),
-                f"{int(c_now['loans'])} loans, repaid by {repaid_by}"
+                f"{int(c_now['loans'])} loans, "
+                + (f"held constant to {CONSTANT_BOOK_END}" if constant_book else f"repaid by {repaid_by}")
                 + (f" · {fmt_money(excluded_ead, unit)} flagged, excluded" if credit_excluded else ""),
                 False,
             ),
             (
-                "Lifetime Expected Loss",
+                f"Expected Loss to {CONSTANT_BOOK_END}" if constant_book else "Lifetime Expected Loss",
                 f"{life_s['lifetime_el_bps']:,.0f} bps",
                 f"{fmt_money(life_s['lifetime_el'], unit)} · {life_ref['lifetime_el_bps']:,.0f} bps at today's "
-                f"climate · default probability {life_s['lifetime_pd']:.0%} over the loans' life",
+                + (
+                    "climate · discounted, book held constant"
+                    if constant_book
+                    else f"climate · default probability {life_s['lifetime_pd']:.0%} over the loans' life"
+                ),
                 life_s["lifetime_el_bps"] > 1.5 * life_ref["lifetime_el_bps"],
             ),
             (
                 f"Outstanding in {horizon}",
                 f"{c_fut['outstanding_share']:.0%}",
                 (
-                    f"Of today's loans · expected loss that year {c_fut['el_bps']:,.0f} bps"
+                    ("Book held constant · " if constant_book else "Of today's loans · ")
+                    + f"expected loss that year {c_fut['el_bps']:,.0f} bps"
                     if any_live
                     else "All loans repaid by then"
                 ),
@@ -778,7 +797,11 @@ with tab_credit:
                 unsafe_allow_html=True,
             )
     with k2, st.container(border=True, key="panel-el-time"):
-        theme.panel_header("Expected Credit Loss by Year", f"Today's loans as they run off · {trans_word}")
+        theme.panel_header(
+            "Expected Credit Loss by Year",
+            (f"Book held constant to {CONSTANT_BOOK_END}" if constant_book else "Today's loans as they run off")
+            + f" · {trans_word}",
+        )
         paths = (
             life_years[~life_years["asset_id"].isin(credit_excluded)]
             .groupby(["scenario", "year"], as_index=False)["el"]
@@ -787,15 +810,23 @@ with tab_credit:
         fig = charts.annual_loss(paths, unit, TODAY_CLIMATE, height=300)
         st.plotly_chart(fig, width="stretch", config=PLOTLY_CONFIG)
         st.markdown(
-            '<div class="note">Each year: probability the loan defaults that year (having survived so far) × LGD '
-            "× the balance still owed. Balances fall as loans amortise, so losses fade as they are repaid. "
-            "Dashed: today's physical climate and no transition.</div>",
+            (
+                '<div class="note">Each year: probability the loan defaults that year (having survived so far) × '
+                "LGD × the full loan, refinanced at maturity instead of repaid. Balances do not fall, so changes over "
+                "time come from climate, transition and earlier defaults, not repayment. "
+                if constant_book
+                else '<div class="note">Each year: probability the loan defaults that year (having survived so far) '
+                "× LGD × the balance still owed. Balances fall as loans amortise, so losses fade as they are repaid. "
+            )
+            + "Dashed: today's physical climate and no transition.</div>",
             unsafe_allow_html=True,
         )
 
     with st.container(border=True, key="panel-transition-sensitivity"):
         theme.panel_header(
-            "Transition Sensitivity", f"Lifetime Expected Credit Loss, bps · {charts.SCENARIO_NAMES[scenario]} Physical"
+            "Transition Sensitivity",
+            ("Expected Loss to 2080" if constant_book else "Lifetime Expected Credit Loss")
+            + f", bps · {charts.SCENARIO_NAMES[scenario]} Physical",
         )
         if unit != "USD":
             st.markdown(
@@ -857,7 +888,7 @@ with tab_credit:
             return "below 0×" if x < 0 else (">10×" if x > 10 else f"{x:.2f}×")
 
         theme.ledger(
-            ["Asset", "Rating", "Lowest DSCR", "Default Prob.", "Lifetime EL", "Repaid", "Δ EL"],
+            ["Asset", "Rating", "Lowest DSCR", "Default Prob.", "Lifetime EL", "Matures", "Δ EL"],
             [
                 [
                     f'<span title="{theme.esc(names[a])}">{theme.esc(names[a])}</span>',
@@ -923,10 +954,16 @@ with tab_credit:
             f"Collateral haircut = annual cost capitalised over {ca_life} years at {ca_disc:.1f}%.",
             f"Loans without a loan_amount are sized to the lower of {ca_ltv:.0%} LTV and a {ca_sizing:.2f}× DSCR "
             f"({ca_tenor}-year tenor, {ca_rate:.1f}% interest).",
-            "Loans amortise with level payments from today (or loan_start_year). Horizon figures cover loans still "
-            "outstanding then. Lifetime expected loss follows each loan year by year to repayment: costs "
-            "interpolated between horizons (transition on the NGFS five-year grid), that year's PD and LGD on the "
-            "balance owed, compounded for survival and discounted at the loan rate.",
+            (
+                f"Constant book: loans are refinanced at maturity instead of repaid, so each stays at its full "
+                f"amount to {CONSTANT_BOOK_END} unless it defaults; defaulted loans are not replaced. Each year's "
+                "loss is survival × PD × LGD × the full loan, discounted at the loan rate."
+                if constant_book
+                else "Loans amortise with level payments from today (or loan_start_year). Horizon figures cover loans "
+                "still outstanding then. Lifetime expected loss follows each loan year by year to repayment: costs "
+                "interpolated between horizons (transition on the NGFS five-year grid), that year's PD and LGD on "
+                "the balance owed, compounded for survival and discounted at the loan rate."
+            ),
             "Plant downtime follows WRI's published curves for thermal power plants (Luo et al., 2023); cyclone "
             "damage follows Eberenz et al. (2021).",
             "Climate-adjusted ratings are DSCR-implied (the year's DSCR on the master scale), not agency ratings. The "

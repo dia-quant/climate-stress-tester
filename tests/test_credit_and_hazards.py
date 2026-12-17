@@ -385,3 +385,28 @@ def test_pass_through_split_by_contract(cache, plants):
     )
     got = c[(c.scenario == "ssp585") & (c.horizon == "2050")].set_index("asset_id")["carbon_cost"]
     assert abs(got["C1"] - cost[1.0]["C1"]) < 1e-3 and abs(got["C2"] - cost[0.0]["C2"]) < 1e-3
+
+
+def test_constant_book(cache, plants):
+    from stresstest.credit import CONSTANT_BOOK_END, TODAY_CLIMATE, lifetime_credit, portfolio_lifetime
+
+    r = run(plants, cache, ["ssp585"], (2030, 2050, 2080), include_heat=False)
+    runoff, const = CreditAssumptions(), CreditAssumptions(loan_book="constant")
+    c_run, c_con = credit_metrics(r, runoff), credit_metrics(r, const)
+    late = c_con[c_con.horizon == "2080"]
+    assert (late["ead"] == late["loan_amount"]).all() and late["outstanding"].all()
+    assert (c_run[c_run.horizon == "2080"]["ead"] == 0).all()
+    l_run, _ = lifetime_credit(c_run, runoff)
+    l_con, y_con = lifetime_credit(c_con, const)
+    assert y_con["year"].max() == CONSTANT_BOOK_END
+    life_run = portfolio_lifetime(l_run).set_index("scenario")
+    life_con = portfolio_lifetime(l_con).set_index("scenario")
+    assert (life_con["lifetime_el"] >= life_run["lifetime_el"] - 1e-6).all()
+    # Physical climate change after today's loans mature shows up only in the constant book.
+    uplift_run = life_run.at["ssp585", "lifetime_el"] - life_run.at[TODAY_CLIMATE, "lifetime_el"]
+    uplift_con = life_con.at["ssp585", "lifetime_el"] - life_con.at[TODAY_CLIMATE, "lifetime_el"]
+    assert uplift_con >= uplift_run - 1e-6
+    # Defaulted loans are not replaced, so no loan can lose more than its LGD cap times the principal.
+    principal = c_con.drop_duplicates("asset_id").set_index("asset_id")["loan_amount"]
+    bound = const.lgd_cap * l_con["asset_id"].map(principal)
+    assert (l_con["lifetime_el"] <= bound + 1e-6).all()
