@@ -16,8 +16,10 @@ def test_check_matrix_covers_every_asset_and_check(cache, portfolio):
 def test_data_gap_and_defence_source(cache, portfolio):
     protected = portfolio.copy()
     protected["flood_protection_rp"] = [100.0, np.nan, np.nan]
+    no_snap = run(protected, cache, ["ssp585"], (2050,), include_heat=False, snap_to_land_cells=False)
+    assert quality.check_matrix(no_snap).set_index("asset_id").at["C", "coverage_status"] == "warning"
     m = quality.check_matrix(run(protected, cache, ["ssp585"], (2050,), include_heat=False)).set_index("asset_id")
-    assert m.at["C", "coverage_status"] == "warning"  # offshore point: no flood data
+    assert m.at["C", "coverage_status"] == "info" and m.at["C", "coverage_label"].startswith("Snapped")
     assert m.at["A", "coverage_status"] == "ok"
     assert m.at["A", "defences_label"] == "Site Data"
     assert m.at["B", "defences_status"] == "warning"  # synthetic FLOPROS has no value: none assumed
@@ -40,5 +42,6 @@ def test_explain_is_built_from_the_data(cache, portfolio):
     assert exp["headline"].endswith("drives this result.")
     assert any("1-in-100 year flood reaches" in p for p in exp["points"])
     assert any("elevation_m" in a for a in exp["actions"])
-    dry = quality.explain(result, "C", "ssp585", "2050")
+    no_snap = run(portfolio, cache, ["ssp585"], (2050,), include_heat=False, snap_to_land_cells=False)
+    dry = quality.explain(no_snap, "C", "ssp585", "2050")
     assert dry["points"] == [] and "No flood or wind loss" in dry["headline"]

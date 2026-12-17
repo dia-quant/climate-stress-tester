@@ -88,10 +88,25 @@ def test_portfolio_protection_overrides_default(cache, portfolio):
 
 
 def test_nodata_locations_are_dry_and_reported(cache, portfolio):
-    result = run(portfolio, cache, ["ssp585"], (2050,))
+    result = run(portfolio, cache, ["ssp585"], (2050,), snap_to_land_cells=False)
     assert _pick(result.assets, "C", "ssp585", "2050").high == 0
     assert any("Offshore (C)" in w for w in result.warnings)
     assert not any("(A)" in w for w in result.warnings)
+
+
+def test_water_cells_snap_to_nearest_land(cache, portfolio):
+    from stresstest.engine import GRID_DEG
+
+    result = run(portfolio, cache, ["ssp585"], (2050,))
+    snaps = result.snapped.set_index(["asset_id", "hazard"])
+    # The offshore point (on a water cell) is read one cell away for both flood types; others stay put.
+    assert set(snaps.index.get_level_values("asset_id")) == {"C"}
+    assert (snaps["km"] < 1.0).all() and (snaps["lat"].abs() >= GRID_DEG - 1e-9).all()
+    assert any("nearest land cell" in w for w in result.warnings)
+    assert not any("no riverine flood data" in w and "(C)" in w for w in result.warnings)
+    # Snapped depths are real data now: never the -9999 no-data code.
+    d = result.depths[result.depths["asset_id"] == "C"].select_dtypes("number")
+    assert (d.fillna(0).to_numpy() > -9000).all()
 
 
 def test_protection_modes(cache, portfolio):

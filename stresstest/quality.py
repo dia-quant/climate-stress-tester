@@ -38,8 +38,8 @@ CHECKS = {
     ),
     "coverage": (
         "Flood Data",
-        "Whether the flood maps have data at this point. Gaps are usually shoreline "
-        "sites that fall on a water cell; the asset is treated as dry for that hazard.",
+        "Whether the flood maps have data at this point. Shoreline sites often fall on a water cell: they are "
+        "read at the nearest land cell within about 5 km (Snapped), or treated as dry if there is none.",
     ),
     "defences": (
         "Defence Data",
@@ -87,6 +87,8 @@ def check_matrix(result: StressTestResult) -> pd.DataFrame:
     d = result.depths
     nodata = d[d[rp].isna().all(axis=1) | (d[rp] < NODATA_THRESHOLD).any(axis=1)]
     gaps = nodata.groupby("asset_id")["hazard"].apply(set)
+    snaps = result.snapped if result.snapped is not None else pd.DataFrame(columns=["asset_id", "km"])
+    snapped_km = snaps.groupby("asset_id")["km"].max().to_dict()
     prot = result.protection.groupby("asset_id")["protection_source"].agg(lambda s: set(s))
     prot_rp = result.protection.groupby("asset_id")["protection_rp"].min()
 
@@ -123,6 +125,9 @@ def check_matrix(result: StressTestResult) -> pd.DataFrame:
                 if len(missing) > 1
                 else {RIVERINE: "No River Data", COASTAL: "No Coastal Data"}[missing.pop()]
             )
+        elif asset_id in snapped_km:
+            row["coverage_status"] = "info"
+            row["coverage_label"] = f"Snapped {snapped_km[asset_id]:.1f} km"
         else:
             row["coverage_status"], row["coverage_label"] = "ok", "Complete"
 

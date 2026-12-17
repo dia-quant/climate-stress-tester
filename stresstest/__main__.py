@@ -75,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
         portfolio,
         cache,
         args.scenario,
-        tuple(args.year or FUTURE_YEARS),
+        FUTURE_YEARS,  # always every horizon: lifetime credit loss interpolates between them
         protection=args.protection,
         dynamic_protection=not args.static_protection,
         include_heat=not args.no_heat,
@@ -99,9 +99,12 @@ def main(argv: list[str] | None = None) -> int:
         f"{'static return periods' if args.static_protection else 'defence heights fixed at baseline'}\n"
     )
 
+    shown = {"baseline", *(str(y) for y in (args.year or FUTURE_YEARS))}  # horizons to print
     t = result.totals[result.totals["hazard"] == TOTAL].set_index(["scenario", "horizon", "metric"])
     rows = []
     for scenario, horizon in t.index.droplevel("metric").unique():
+        if horizon not in shown:
+            continue
         eal = t.loc[(scenario, horizon, "eal")]
         rp100 = t.loc[(scenario, horizon, "loss_rp100")]
         rows.append(
@@ -122,7 +125,7 @@ def main(argv: list[str] | None = None) -> int:
         "an upper bound that assumes they all flood at once."
     )
 
-    s = result.sources[result.sources["metric"] == "eal"]
+    s = result.sources[(result.sources["metric"] == "eal") & result.sources["horizon"].isin(shown)]
     last = s.iloc[-1]
     sel = s[(s["scenario"] == last["scenario"]) & (s["horizon"] == last["horizon"])]
     print(f"\nEAL uncertainty by source ({last['scenario']} {last['horizon']}), % of total value")
@@ -142,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
         print("\nHeat (value-weighted portfolio average; range across climate models)")
         heat_rows = []
         for scenario, horizon in sorted(h.index.droplevel("metric").unique(), key=lambda k: (k[1], k[0])):
-            if scenario == "baseline":
+            if scenario == "baseline" or horizon not in shown:
                 continue
             row = {"scenario": scenario, "horizon": horizon}
             for metric, label in (
@@ -180,6 +183,7 @@ def main(argv: list[str] | None = None) -> int:
             "LTV > 80%": int(r.ltv_above_80),
         }
         for (sc, hz), r in pc.iterrows()
+        if hz in shown
     ]
     print(pd.DataFrame(credit_rows).to_string(index=False))
     excluded = set(result.review["asset_id"])

@@ -74,6 +74,9 @@ class StressTestResult:
     chronic: pd.DataFrame | None = None
     # Screening levels for hazards without a damage model (wildfire, hail): see ``screening``
     screening: pd.DataFrame | None = None
+    # Flood hazards read at the nearest land cell because the asset's own cell has no data:
+    # asset_id, hazard, lat, lon, km (distance moved)
+    snapped: pd.DataFrame | None = None
 
 
 def _portfolio_protection(portfolio: pd.DataFrame) -> pd.DataFrame:
@@ -150,6 +153,106 @@ def flood_metrics(
 def _central_only(members: pd.DataFrame) -> pd.Series:
     """Central band of every asset/hazard/metric, including the flood total."""
     return add_total(summarise(members, METRICS), name=TOTAL).set_index(KEYS)["central"]
+
+
+GRID_DEG = 1 / 120  # Aqueduct Floods grid: 30 arc-seconds, about 0.9 km
+SNAP_MAX_CELLS = 5  # search up to five cells (about 5 km) for the nearest land cell
+SNAP_COLUMNS = ["asset_id", "hazard", "lat", "lon", "km"]
+
+
+def _no_snaps() -> pd.DataFrame:
+    return pd.DataFrame(columns=SNAP_COLUMNS)
+
+
+def _is_nodata(values: pd.Series) -> bool:
+    v = values.to_numpy(dtype=float)
+    return bool(np.isnan(v).all() or (v < NODATA_THRESHOLD).any())
+
+
+def _km(lat0: float, lon0: float, lat1: float, lon1: float) -> float:
+    dy = (lat1 - lat0) * 111.0
+    dx = (lon1 - lon0) * 111.0 * np.cos(np.radians(lat0))
+    return float(np.hypot(dx, dy))
+
+
+def snap_to_land(
+    cache: PointCache, portfolio: pd.DataFrame, members, progress: ProgressCallback | None = None
+) -> pd.DataFrame:
+    """Nearest cell with flood data, for assets whose own cell has none (water or outside the model).
+
+    At ~1 km resolution a plant on a shore or riverbank often falls on a cell the flood model marks as
+    permanent water, and would otherwise be treated as dry. For each flood type, the cells around such an
+    asset are searched ring by ring, up to ``SNAP_MAX_CELLS``, and the nearest one with data in today's map
+    is used for that flood type in every scenario. Assets with no land cell in range stay dry and are
+    reported.
+    """
+    rows = []
+    for hazard in FLOOD_HAZARDS:
+        base = [m for m in members if m.hazard == hazard and m.scenario == "baseline"]
+        if not base:
+            continue
+        ds = base[0].dataset
+        cache.ensure([ds], portfolio["lat"], portfolio["lon"], progress=progress)
+        here = cache.lookup([ds], portfolio["lat"], portfolio["lon"])
+        lat_r, lon_r = PointCache._round(portfolio["lat"]), PointCache._round(portfolio["lon"])
+        by_point = {k: g["value"] for k, g in here.groupby(["lat", "lon"])}
+        need = [
+            (a, la, lo, rla, rlo)
+            for a, la, lo, rla, rlo in zip(portfolio["asset_id"], portfolio["lat"], portfolio["lon"], lat_r, lon_r)
+            if (rla, rlo) not in by_point or _is_nodata(by_point[(rla, rlo)])
+        ]
+        if not need:
+            continue
+        offsets = sorted(
+            [
+                (i, j)
+                for i in range(-SNAP_MAX_CELLS, SNAP_MAX_CELLS + 1)
+                for j in range(-SNAP_MAX_CELLS, SNAP_MAX_CELLS + 1)
+                if (i, j) != (0, 0)
+            ],
+            key=lambda o: o[0] ** 2 + o[1] ** 2,
+        )
+        cand = [(a, la + i * GRID_DEG, lo + j * GRID_DEG) for a, la, lo, _, _ in need for i, j in offsets]
+        c_lat = pd.Series([c[1] for c in cand])
+        c_lon = pd.Series([c[2] for c in cand])
+        cache.ensure([ds], c_lat, c_lon, progress=progress)
+        found = cache.lookup([ds], c_lat, c_lon)
+        valid = {k for k, g in found.groupby(["lat", "lon"]) if not _is_nodata(g["value"])}
+        for a, la, lo, _, _ in need:
+            for i, j in offsets:
+                p = (la + i * GRID_DEG, lo + j * GRID_DEG)
+                key = tuple(PointCache._round([p[0]])) + tuple(PointCache._round([p[1]]))
+                if key in valid:
+                    rows.append((a, hazard, p[0], p[1], _km(la, lo, *p)))
+                    break
+    return pd.DataFrame(rows, columns=SNAP_COLUMNS) if rows else _no_snaps()
+
+
+def _sample_with_snaps(
+    cache: PointCache, members, portfolio: pd.DataFrame, snapped: pd.DataFrame, progress
+) -> pd.DataFrame:
+    """Sample flood members, reading snapped assets at their land cell for that flood type."""
+    frames = []
+    for hazard in {m.hazard for m in members}:
+        group = [m for m in members if m.hazard == hazard]
+        pf = portfolio
+        moves = snapped[snapped["hazard"] == hazard].set_index("asset_id")
+        if len(moves):
+            pf = portfolio.copy()
+            sel = pf["asset_id"].isin(moves.index)
+            pf.loc[sel, "lat"] = pf.loc[sel, "asset_id"].map(moves["lat"]).to_numpy()
+            pf.loc[sel, "lon"] = pf.loc[sel, "asset_id"].map(moves["lon"]).to_numpy()
+        frames.append(sample_members(cache, group, pf, progress=progress))
+    return pd.concat(frames, ignore_index=True)
+
+
+def snap_notes(snapped: pd.DataFrame, portfolio: pd.DataFrame) -> list[str]:
+    names = portfolio.set_index("asset_id")["name"]
+    return [
+        f"{names.get(a, a)} ({a}): {h.replace('_', ' ')} read at the nearest land cell, {km:.1f} km away "
+        "(its own cell is water in the flood map)."
+        for a, h, km in snapped[["asset_id", "hazard", "km"]].itertuples(index=False)
+    ]
 
 
 def nodata_warnings(depths: pd.DataFrame, portfolio: pd.DataFrame) -> list[str]:
@@ -318,6 +421,7 @@ def run(
     include_wind: bool = True,
     include_screening: bool = True,
     riverine_delta: bool = True,
+    snap_to_land_cells: bool = True,
     progress: ProgressCallback | None = None,
 ) -> StressTestResult:
     """Run the flood stress test for a validated portfolio.
@@ -329,7 +433,8 @@ def run(
     """
     years = tuple(sorted({*years, min(FUTURE_YEARS)}))
     members = flood_members(scenarios, years)
-    samples = sample_members(cache, members, portfolio, progress=progress)
+    snapped = snap_to_land(cache, portfolio, members, progress) if snap_to_land_cells else _no_snaps()
+    samples = _sample_with_snaps(cache, members, portfolio, snapped, progress)
     depths = samples.pivot_table(index=MEMBER_KEYS, columns="idx", values="value", aggfunc="first")
     depths.columns = [RETURN_PERIODS[int(i)] for i in depths.columns]
     depths = depths.reset_index()
@@ -395,10 +500,11 @@ def run(
         totals,
         _source_table(totals),
         review,
-        nodata_warnings(depths, portfolio),
+        nodata_warnings(depths, portfolio) + snap_notes(snapped, portfolio),
         heat,
         chronic,
         screening(cache, portfolio, progress=progress) if include_screening else None,
+        snapped,
     )
 
 
