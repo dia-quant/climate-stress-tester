@@ -26,13 +26,14 @@ plant it is the fall in EBITDA from three effects, each from the same NGFS model
 
 ``transition EBITDA = max(contribution x u - carbon - fixed costs, 0)`` and
 ``transition cost = EBITDA today - transition EBITDA``, where contribution is revenue x the
-contribution margin and fixed costs = contribution - EBITDA today. The central case is the median
-outcome across the three NGFS models. ``output_response`` says how a fuel's falling generation is shared
-among plants: ``oldest_first`` (default) closes plants in order of commissioning year while the rest run
-at today's output (by its place in its national fleet's age profile, ``transition.oldest_first_share``);
-``uniform`` has every plant run less by the same share; ``fixed`` keeps today's
-output, so the transition cost is the carbon cost alone. Other assets pay carbon on
-``annual_emissions_t``.
+contribution margin and fixed costs = contribution - EBITDA today. The central case is the NGFS model
+whose run gives the median lifetime loss for the portfolio (``central_model``).
+
+``output_response`` says how a fuel's falling generation is shared among plants: ``oldest_first``
+(default) closes plants in order of commissioning year, by each plant's place in its national fleet's
+age profile (``transition.oldest_first_share``), while the rest run at today's output; ``uniform`` has
+every plant run less by the same share; ``fixed`` keeps today's output, so the transition cost is the
+carbon cost alone. Other assets pay carbon on ``annual_emissions_t``.
 
 Where the portfolio gives no ``loan_amount``, debt is sized as a project-finance
 lender would: the lower of an LTV cap and the amount a minimum DSCR supports.
@@ -46,6 +47,7 @@ Results are only as good as these inputs: treat them as a screening view.
 
 from __future__ import annotations
 
+import dataclasses
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -53,6 +55,7 @@ import pandas as pd
 
 from .engine import TOTAL, StressTestResult
 from .transition import (
+    BASE_YEAR,
     MEDIAN,
     MODELS,
     NONE,
@@ -88,6 +91,8 @@ class CreditAssumptions:
     ltv: float = 0.60
     sizing_dscr: float = 1.50
     loan_tenor_years: float = 20
+    # Year loans start amortising (portfolio column loan_start_year overrides); today by default.
+    loan_start_year: float = BASE_YEAR
     interest_rate: float = 0.085
     asset_life_years: float = 25  # horizon over which climate costs are capitalised
     discount_rate: float = 0.09
@@ -116,6 +121,19 @@ class CreditAssumptions:
     )
     # Other assets: EBITDA as a share of value
     ebitda_yield: float = 0.12
+
+
+def remaining_balance(
+    loan: np.ndarray | float, rate: np.ndarray | float, tenor: np.ndarray | float, years_elapsed: np.ndarray | float
+) -> np.ndarray:
+    """Outstanding balance of a level-payment (annuity) loan after ``years_elapsed`` years.
+
+    The full amount before the loan starts, zero from maturity on.
+    """
+    loan, rate, tenor, t = (np.asarray(x, dtype=float) for x in (loan, rate, tenor, years_elapsed))
+    payment = loan / annuity_factor(rate, tenor)
+    left = np.clip(tenor - np.clip(t, 0, None), 0, None)
+    return np.where(left > 0, payment * annuity_factor(rate, left), 0.0)
 
 
 def annuity_factor(rate: float | np.ndarray, years: float | np.ndarray) -> np.ndarray:
@@ -178,8 +196,10 @@ def loan_book(portfolio: pd.DataFrame, a: CreditAssumptions) -> pd.DataFrame:
     book["rate"] = _column(pf, "interest_rate", a.interest_rate)
     book["ebitda"] = _column(pf, "annual_ebitda", pd.Series(ebitda_default, index=pf.index))
     supportable = book["ebitda"].clip(lower=0) * annuity_factor(book["rate"], book["tenor"]) / a.sizing_dscr
-    book["ead"] = _column(pf, "loan_amount", np.minimum(pf["value"] * a.ltv, supportable))
-    book["debt_service"] = book["ead"] / annuity_factor(book["rate"], book["tenor"])
+    book["loan_amount"] = _column(pf, "loan_amount", np.minimum(pf["value"] * a.ltv, supportable))
+    book["debt_service"] = book["loan_amount"] / annuity_factor(book["rate"], book["tenor"])
+    book["start_year"] = _column(pf, "loan_start_year", a.loan_start_year)
+    book["maturity"] = book["start_year"] + book["tenor"]
     book["contribution"] = np.where(is_plant, revenue * by_fuel(a.contribution_margin), 0.0)
     book["lost_per_day"] = book["contribution"] / 365.0
     book["fuel"] = fuel.where(is_plant, None)
@@ -239,25 +259,32 @@ def _transition_one(m: pd.DataFrame, a: CreditAssumptions, transition: str, mode
     }
 
 
-def _add_transition(m: pd.DataFrame, a: CreditAssumptions, transition: str, carbon_model: str) -> None:
-    """Transition columns. The median case takes, for each scenario and horizon, the NGFS model whose
-    portfolio transition cost is the median of the three, so every plant follows the same model run."""
-    if carbon_model != MEDIAN:
-        parts = _transition_one(m, a, transition, carbon_model)
-        chosen = np.full(len(m), carbon_model, dtype=object)
-    else:
-        runs = [_transition_one(m, a, transition, model) for model in MODELS]
-        costs = pd.DataFrame({model: r["transition_cost"] for model, r in zip(MODELS, runs)})
-        totals = costs.groupby([m["scenario"].to_numpy(), m["horizon"].to_numpy()]).transform("sum")
-        order = np.argsort(totals.to_numpy(), axis=1, kind="stable")
-        pick = order[:, len(MODELS) // 2]
-        rows = np.arange(len(m))
-        parts = {k: np.vstack([r[k] for r in runs])[pick, rows] for k in runs[0]}
-        chosen = np.array(MODELS, dtype=object)[pick]
+def _add_transition(m: pd.DataFrame, a: CreditAssumptions, transition: str, model: str) -> None:
+    """Transition columns for one NGFS model."""
+    parts = _transition_one(m, a, transition, model)
     for key, values in parts.items():
         m[key] = values
-    m["ngfs_model"] = np.where(m["scenario"] == "baseline", None, chosen) if transition != NONE else None
+    m["ngfs_model"] = np.where(m["scenario"] == "baseline", None, model) if transition != NONE else None
     m["output_loss"] = m["transition_cost"] - m["carbon_cost"]
+
+
+def central_model(result: StressTestResult, a: CreditAssumptions, transition: str, band: str = "central") -> str:
+    """The NGFS model whose run gives the median lifetime expected loss for this portfolio.
+
+    One model is used for every year, so each loan follows a single, internally consistent NGFS run. Models
+    are ranked with no carbon pass-through, so the choice depends on the scenario and the portfolio, not on
+    the contract assumption being tested.
+    """
+    if transition == NONE:
+        return MODELS[0]
+    ranking = dataclasses.replace(a, carbon_pass_through=0.0)
+    losses = {}
+    for model in MODELS:
+        c = credit_metrics(result, ranking, band, transition, model)
+        loans, _ = lifetime_credit(c, ranking, transition, model)
+        losses[model] = float(loans["lifetime_el"].sum())
+    ordered = sorted(MODELS, key=lambda mdl: (losses[mdl], MODELS.index(mdl)))
+    return ordered[len(ordered) // 2]
 
 
 def credit_metrics(
@@ -271,12 +298,14 @@ def credit_metrics(
 
     ``band`` picks which climate estimate to use: "central", "low" or "high".
     ``transition`` adds the transition cost of an NGFS scenario (carbon and lost output, see the
-    module docstring), for each asset's country with ``carbon_model`` (by default the median
-    outcome of the three NGFS models).
+    module docstring), for each asset's country with ``carbon_model`` (by default the model with the
+    median lifetime loss, see ``central_model``).
     Also returns no-climate reference columns (``ltv_pre``, ``dscr_pre``, ``grade_pre``) and
     the physical / transition split of the annual cost.
     """
     a = a or CreditAssumptions()
+    if carbon_model == MEDIAN:
+        carbon_model = central_model(result, a, transition, band)
     book = loan_book(result.portfolio, a)
     m = result.assets[result.assets["hazard"] == TOTAL].pivot_table(
         index=["asset_id", "scenario", "horizon"], columns="metric", values=band
@@ -319,20 +348,35 @@ def credit_metrics(
     m["haircut"] = np.minimum(m["total_cost"] * af, m["value"])
     m["haircut_pct"] = m["haircut"] / m["value"] * 100
     m["adj_value"] = m["value"] - m["haircut"]
-    m["ltv_pre"] = m["ead"] / m["value"]
-    m["ltv"] = np.where(m["adj_value"] > 0, m["ead"] / m["adj_value"].clip(lower=1e-9), np.inf)
-    m["dscr_pre"] = m["ebitda"] / m["debt_service"]
-    m["dscr"] = (m["ebitda"] - m["total_cost"]) / m["debt_service"]
-    m["dscr_event"] = (m["ebitda"] - m["event_cost"] - m["transition_cost"]) / m["debt_service"]
-    m["grade_pre"], m["pd_pre"] = grade_for(m["dscr_pre"])
-    m["grade"], m["pd"] = grade_for(m["dscr"])
-    m["lgd"] = (1 - a.recovery_rate * m["adj_value"] / m["ead"]).clip(a.lgd_floor, a.lgd_cap)
+    # The loan amortises: at each horizon only the outstanding balance is at risk, and a repaid loan none.
+    year = np.where(m["horizon"] == "baseline", BASE_YEAR, pd.to_numeric(m["horizon"], errors="coerce"))
+    m["ead"] = remaining_balance(m["loan_amount"], m["rate"], m["tenor"], year - m["start_year"])
+    live = m["ead"] > 0
+    m["outstanding"] = live
+    service = m["debt_service"].where(live)
+    m["ltv_pre"] = m["loan_amount"] / m["value"]
+    m["ltv"] = np.where(~live, 0.0, np.where(m["adj_value"] > 0, m["ead"] / m["adj_value"].clip(lower=1e-9), np.inf))
+    m["dscr_pre"] = m["ebitda"] / service
+    m["dscr"] = (m["ebitda"] - m["total_cost"]) / service
+    m["dscr_event"] = (m["ebitda"] - m["event_cost"] - m["transition_cost"]) / service
+    m["grade_pre"], m["pd_pre"] = grade_for(m["dscr_pre"].fillna(np.inf))
+    m["grade"], m["pd"] = grade_for(m["dscr"].fillna(np.inf))
+    for col, none in (("grade_pre", None), ("grade", None), ("pd_pre", 0.0), ("pd", 0.0)):
+        m[col] = m[col].where(live, none)
+    lgd = (1 - a.recovery_rate * m["adj_value"] / m["ead"].where(live)).clip(a.lgd_floor, a.lgd_cap)
+    m["lgd"] = lgd.fillna(0.0)
     m["el"] = m["pd"] * m["lgd"] * m["ead"]
     keep = [
         "asset_id",
         "scenario",
         "horizon",
         "value",
+        "loan_amount",
+        "rate",
+        "tenor",
+        "start_year",
+        "maturity",
+        "outstanding",
         "ead",
         "ebitda",
         "debt_service",
@@ -358,6 +402,7 @@ def credit_metrics(
         "flood_downtime_days",
         "chronic_days",
         "emissions_t",
+        "is_plant",
         "fuel",
         "capacity_mw",
         "commissioning_year",
@@ -387,27 +432,30 @@ def portfolio_credit(credit: pd.DataFrame, exclude: set[str] | None = None) -> p
         credit = credit[~credit["asset_id"].isin(exclude)]
     rows = []
     for (scenario, horizon), g in credit.groupby(["scenario", "horizon"], sort=False):
-        ead = g["ead"].sum()
+        live = g[g["outstanding"]]  # loans not yet repaid at this horizon
+        ead = live["ead"].sum()
         rows.append(
             {
                 "scenario": scenario,
                 "horizon": horizon,
                 "ead": ead,
-                "el": g["el"].sum(),
-                "el_bps": g["el"].sum() / ead * 1e4 if ead else np.nan,
+                "outstanding_share": ead / g["loan_amount"].sum() if g["loan_amount"].sum() else 0.0,
+                "el": live["el"].sum(),
+                "el_bps": live["el"].sum() / ead * 1e4 if ead else np.nan,
                 "haircut_pct": g["haircut"].sum() / g["value"].sum() * 100,
                 "bi_loss": g["bi_loss"].sum(),
                 "physical_cost": g["climate_cost"].sum(),
                 "transition_cost": g["transition_cost"].sum(),
                 "carbon_cost": g["carbon_cost"].sum(),
                 "output_loss": g["output_loss"].sum(),
-                # Output of fossil plants relative to today, weighted by their contribution margin.
                 "retired": int(g["retired"].sum()),
+                # Output of fossil plants relative to today, weighted by their contribution margin.
                 "fossil_utilisation": _weighted(g["utilisation"], g["contribution"].where(g["fuel"].notna(), 0)),
-                "event_breaches": int((g["dscr_event"] < 1.0).sum()),
-                "dscr_below_1": int((g["dscr"] < 1.0).sum()),
-                "ltv_above_80": int((g["ltv"] > 0.80).sum()),
-                "loans": len(g),
+                "event_breaches": int((live["dscr_event"] < 1.0).sum()),
+                "dscr_below_1": int((live["dscr"] < 1.0).sum()),
+                "ltv_above_80": int((live["ltv"] > 0.80).sum()),
+                "loans": len(live),
+                "loans_total": len(g),
             }
         )
     return pd.DataFrame(rows)
@@ -428,3 +476,141 @@ def notches(from_grade: pd.Series, to_grade: pd.Series) -> pd.Series:
     """Grades moved: positive = downgrade."""
     order = {g: i for i, g in enumerate(GRADES)}
     return to_grade.map(order) - from_grade.map(order)
+
+
+TODAY_CLIMATE = "today_climate"  # reference path: today's physical climate, no transition, for every year
+
+
+def lifetime_credit(
+    credit: pd.DataFrame, a: CreditAssumptions | None = None, transition: str = NONE, carbon_model: str = MEDIAN
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Expected credit loss over each loan's remaining life, as it amortises, for every scenario.
+
+    Each year from today to maturity has an annual cost: the physical cost interpolated between today and
+    the scenario's horizons (2030, 2050, 2080; held after the last), plus the transition cost evaluated
+    on the NGFS five-year grid (``transition`` and ``carbon_model`` as for ``credit_metrics``, which
+    produced ``credit``) and interpolated between those years. That cost gives the year's DSCR, grade,
+    PD and LGD on the balance outstanding at the start of the year. The loan defaults in a year with
+    that year's PD if it has survived so far:
+
+        lifetime EL = sum over years of survival x PD x LGD x balance, discounted at the loan rate
+        lifetime PD = 1 - product over years of (1 - PD)
+
+    A reference path, ``TODAY_CLIMATE``, holds today's physical cost flat with no transition, so the
+    difference is the loss due to climate change and transition.
+
+    Returns ``(loans, years)``: one row per loan and scenario (lifetime EL and PD, worst grade, lowest
+    DSCR, balance today), and one row per loan, scenario and year (balance, PD, expected loss that year).
+    """
+    a = a or CreditAssumptions()
+    used = credit["ngfs_model"].dropna()
+    if carbon_model == MEDIAN:  # the model credit_metrics resolved the median to
+        carbon_model = str(used.iloc[0]) if len(used) else MODELS[0]
+    af_asset = float(annuity_factor(a.discount_rate, a.asset_life_years))
+    base = credit[credit["scenario"] == "baseline"].set_index("asset_id")
+    loans = base.index.to_numpy()
+    start = base["start_year"].to_numpy(dtype=float)
+    tenor = base["tenor"].to_numpy(dtype=float)
+    rate = base["rate"].to_numpy(dtype=float)
+    principal = base["loan_amount"].to_numpy(dtype=float)
+    service = base["debt_service"].to_numpy(dtype=float)
+    ebitda = base["ebitda"].to_numpy(dtype=float)
+    value = base["value"].to_numpy(dtype=float)
+    last = int(np.ceil(np.nanmax(start + tenor))) if len(loans) else BASE_YEAR
+    years = np.arange(BASE_YEAR, max(last, BASE_YEAR + 1))
+    elapsed = years[None, :] - start[:, None]
+    active = (elapsed >= 0) & (elapsed < tenor[:, None])
+    balance = remaining_balance(principal[:, None], rate[:, None], tenor[:, None], elapsed) * active
+    discount = (1 + rate[:, None]) ** -(years[None, :] - BASE_YEAR + 1)
+
+    today_physical = base["climate_cost"].to_numpy(dtype=float)
+    paths = {TODAY_CLIMATE: np.repeat(today_physical[:, None], len(years), axis=1)}
+    carbon_path = _transition_path(base, a, transition, carbon_model, years)
+    for scenario in [s for s in credit["scenario"].unique() if s != "baseline"]:
+        rows = credit[credit["scenario"] == scenario]
+        anchors = sorted(int(h) for h in rows["horizon"].unique())
+        by_h = rows.pivot_table(index="asset_id", columns="horizon", values="climate_cost").reindex(loans)
+        xs = np.array([BASE_YEAR, *anchors], dtype=float)
+        ys = np.column_stack([today_physical, *(by_h[str(h)].to_numpy(dtype=float) for h in anchors)])
+        physical = np.vstack([np.interp(years, xs, ys[i]) for i in range(len(loans))])
+        paths[scenario] = physical + carbon_path
+
+    loan_rows, year_rows = [], []
+    order = {g: i for i, g in enumerate(GRADES)}
+    for scenario, cost in paths.items():
+        dscr = np.where(active, (ebitda[:, None] - cost) / service[:, None], np.nan)
+        grades, pds = grade_for(np.nan_to_num(dscr, nan=np.inf))
+        pds = np.where(active, pds, 0.0)
+        adj = value[:, None] - np.minimum(cost * af_asset, value[:, None])
+        with np.errstate(divide="ignore", invalid="ignore"):
+            lgd = np.clip(1 - a.recovery_rate * adj / balance, a.lgd_floor, a.lgd_cap)
+        lgd = np.where(active, lgd, 0.0)
+        survival = np.cumprod(np.column_stack([np.ones(len(loans)), 1 - pds[:, :-1]]), axis=1)
+        el_year = survival * pds * lgd * balance
+        worst = [
+            max((g for g, on in zip(gr, act) if on), key=order.get, default=None) for gr, act in zip(grades, active)
+        ]
+        loan_rows.append(
+            pd.DataFrame(
+                {
+                    "asset_id": loans,
+                    "scenario": scenario,
+                    "ead_today": balance[:, 0] if len(years) else 0.0,
+                    "maturity": start + tenor,
+                    "lifetime_el": (el_year * discount).sum(axis=1),
+                    "lifetime_pd": 1 - np.prod(1 - pds, axis=1),
+                    "min_dscr": np.nanmin(np.where(active, dscr, np.inf), axis=1),
+                    "worst_grade": worst,
+                }
+            )
+        )
+        year_rows.append(
+            pd.DataFrame(
+                {
+                    "asset_id": np.repeat(loans, len(years)),
+                    "scenario": scenario,
+                    "year": np.tile(years, len(loans)),
+                    "ead": balance.ravel(),
+                    "pd": pds.ravel(),
+                    "el": el_year.ravel(),
+                }
+            )
+        )
+    return pd.concat(loan_rows, ignore_index=True), pd.concat(year_rows, ignore_index=True)
+
+
+def _transition_path(
+    base: pd.DataFrame, a: CreditAssumptions, transition: str, carbon_model: str, years: np.ndarray
+) -> np.ndarray:
+    """Transition cost per loan (rows) and year (columns), from the NGFS five-year grid."""
+    if transition == NONE or not len(years):
+        return np.zeros((len(base), len(years)))
+    grid = np.arange(BASE_YEAR, max(int(years[-1]), BASE_YEAR) + 5, 5)
+    frames = []
+    for year in grid:
+        f = base.reset_index().copy()
+        f["scenario"], f["horizon"] = "path", str(int(year))
+        frames.append(f)
+    path = pd.concat(frames, ignore_index=True)
+    _add_transition(path, a, transition, carbon_model)
+    costs = path.pivot_table(index="asset_id", columns="horizon", values="transition_cost").reindex(base.index)
+    values = costs[[str(int(y)) for y in grid]].to_numpy(dtype=float)
+    return np.vstack([np.interp(years, grid, row) for row in values])
+
+
+def portfolio_lifetime(loans: pd.DataFrame, exclude: set[str] | None = None) -> pd.DataFrame:
+    """Lifetime expected loss per scenario, in money and in bps of today's exposure."""
+    if exclude:
+        loans = loans[~loans["asset_id"].isin(exclude)]
+    g = loans.groupby("scenario", sort=False)
+    out = pd.DataFrame(
+        {
+            "ead_today": g["ead_today"].sum(),
+            "lifetime_el": g["lifetime_el"].sum(),
+            # Exposure-weighted probability that a loan defaults before it is repaid.
+            "lifetime_pd": g.apply(lambda d: _weighted(d["lifetime_pd"], d["ead_today"]), include_groups=False),
+            "loans": g["asset_id"].size(),
+        }
+    )
+    out["lifetime_el_bps"] = out["lifetime_el"] / out["ead_today"].where(out["ead_today"] > 0) * 1e4
+    return out.reset_index()

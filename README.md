@@ -29,10 +29,10 @@ streamlit run app/streamlit_app.py
   % of value, all-source range, exposed assets, review flags), loss by hazard, where the
   uncertainty comes from, a map of assets shaded by loss, the most exposed assets, loss over time
   per scenario, and heat. Works for any scenario, horizon and metric (EAL, 1-in-100, 1-in-250).
-- **Credit:** exposure, expected credit loss (bps), physical vs. carbon cost, covenant breaches in a
-  1-in-100 year event, LTV after the collateral haircut, a rating-migration heat map, expected loss
-  over time, a transition sensitivity map (carbon price path × pass-through) and the loans driving
-  the change. Loan and transition assumptions sit in the sidebar.
+- **Credit:** lifetime expected credit loss as today's loans amortise, expected loss year by year
+  as the book runs off, the share still outstanding at each horizon, physical and transition cost,
+  covenant breaches in a 1-in-100 year event, a rating-migration heat map, a transition sensitivity
+  map (NGFS scenario × pass-through) and the loans driving the change. Loan and transition assumptions sit in the sidebar.
   ![Credit tab: global large power plants, SSP5-8.5 2080](docs/img/credit.png)
 - **Assets:** concentration chart (flagged assets in red), loss by hazard per asset, full table and
   CSV download.
@@ -57,9 +57,15 @@ baseline baseline 0.20% 0.20% - 0.20%    0.12% - 0.22%          7.63%           
   ssp585     2080 0.41% 0.30% - 0.71%    0.18% - 0.72%         10.56%            0.12%
   ...
 Credit (illustrative loan terms; transition: NGFS Current Policies; flagged assets excluded)
-scenario  horizon expected credit loss physical cost / yr transition cost / yr  1-in-100 DSCR < 1.0x  LTV > 80%
-baseline baseline             38.8 bps        556,304,917                    0                    38          1
-  ssp585     2080            188.4 bps      1,015,978,929        2,298,106,806                    54         10
+scenario  horizon outstanding expected credit loss physical cost / yr transition cost / yr  1-in-100 DSCR < 1.0x  LTV > 80%
+baseline baseline        100%             38.8 bps        556,304,917                    0                    38          1
+  ssp585     2030         88%             37.8 bps        597,794,639        1,138,423,135                    45          0
+  ssp585     2080          0%               repaid      1,015,978,929        2,298,106,806                     0          0
+
+Lifetime expected credit loss (loans amortise from today to maturity)
+       scenario lifetime EL default probability          loss
+today's climate     181 bps               21.5% 2,705,126,757
+         ssp585     210 bps               25.0% 3,137,861,819
 ```
 
 ## Quick start
@@ -114,6 +120,7 @@ For a new portfolio, values are fetched on first use (about 10–15 s) and cache
 | `capacity_mw`, `fuel` | no | Power plants: enables business interruption, heat/drought downtime and carbon cost. `fuel`: Coal, Gas, Oil, Nuclear |
 | `cooling` | no | Power plants: `seawater`, `freshwater` or `dry`. Blank: seawater within 10 km of the coast, else freshwater. Only freshwater-cooled steam units face drought downtime |
 | `loan_amount`, `loan_tenor_years`, `interest_rate` | no | Loan terms. Blank: sized to the lower of an LTV cap and a minimum DSCR (sidebar) |
+| `loan_start_year` | no | Year the loan started amortising (default: today, 2025). Earlier starts have less left to repay |
 | `annual_ebitda`, `tariff_per_mwh`, `capacity_factor` | no | Earnings inputs; defaults by fuel for power plants, a yield on value otherwise |
 | `insured_share` | no | Share of physical damage covered by insurance |
 | `annual_emissions_t` | no | tCO2 a year; overrides the plant estimate (generation × fuel emission factor) |
@@ -206,6 +213,15 @@ asset (lat, lon) ──► hazard: flood depth at 9 return periods (2 to 1000 y)
       = PD × LGD × exposure, with LGD rising as the haircut cuts recoverable value.
     - Loans without terms are sized as a project-finance lender would: the lower of an LTV cap and
       the debt a minimum DSCR supports.
+    - **Loans amortise** with level payments from today (or `loan_start_year`), so a 20-year loan
+      is repaid by 2045. Horizon figures (migration, breaches, LTV) cover only loans still
+      outstanding then.
+    - **Lifetime expected loss** follows each loan year by year to repayment. Each year's cost is
+      the physical cost interpolated between horizons plus the transition cost on the NGFS five-year
+      grid; it sets that year's DSCR, PD and LGD on the balance still owed. Lifetime EL = Σ survival ×
+      PD × LGD × balance, discounted at the loan rate; lifetime PD = 1 − Π(1 − PD). A reference
+      path holds today's physical climate with no transition, so the difference is the cost of
+      climate change and transition.
 11. **Transition risk** ([`transition.py`](stresstest/transition.py)). Everything comes from the
     **NGFS Climate Scenarios Phase 5** (November 2024) for all seven scenarios, from the NGFS Scenario
     Explorer ([`ngfs_phase5_carbon_price.csv`](data/reference/ngfs_phase5_carbon_price.csv),
@@ -230,10 +246,11 @@ asset (lat, lon) ──► hazard: flood depth at 9 return periods (2 to 1000 y)
       switch to every plant running less by the same share, or to today's output (carbon cost only).
 
     Assets in India use India's figures, others the world's (MESSAGEix-GLOBIOM reports South Asia,
-    used as India's proxy). Prices and volumes always come from the same NGFS model; the central case
-    is the median outcome of GCAM, MESSAGEix-GLOBIOM and REMIND-MAgPIE, and each can be chosen on its
-    own. For each scenario and horizon, the central case takes the model whose portfolio transition
-    cost is the median, so every plant follows the same model run.
+    used as India's proxy). Prices and volumes always come from the same NGFS model. The central case
+    is, for each scenario, the model (GCAM, MESSAGEix-GLOBIOM or REMIND-MAgPIE) whose run gives the
+    median lifetime loss for the portfolio, ranked with no pass-through so the choice does not move
+    with the contract assumption; every year and every plant then follows that one run. Each model
+    can also be chosen on its own.
 12. **Review flags.** An asset is flagged rather than trusted when the baseline 2-year flood puts
     more than 0.1 m of water above floor level with no defence (chronic flooding or a mislocated
     point), when its EAL exceeds 5% of value a year in any scenario, or when heat and drought
@@ -275,10 +292,13 @@ This is a **screening tool**, not an engineering or underwriting model.
   plants. The range uses the paper's alternative calibration, which is usually milder.
 - **Transition ranks plants by age only.** Plants close in order of commissioning year; real
   closures also follow efficiency, contracts and local grid needs. The age profile is GPPD's (data to
-  about 2020; 38% of the global portfolio has no year and follows the fleet average). Loans are held at
-  today's terms at every horizon, though a 20-year loan made today has matured by 2050. Under any NGFS scenario stronger than NDCs, unabated coal
-  is phased out by 2050 and most coal loans reach the bottom grade: read that as "stranded", not as a
-  precise loss.
+  about 2020; 38% of the global portfolio has no year and follows the fleet average). Under the
+  ambitious NGFS scenarios unabated coal is phased out before today's loans are repaid and most coal
+  loans default somewhere in their life: read that as "stranded", not as a precise loss.
+- **Lifetime credit is a run-off view.** Today's loans amortise and are not replaced, defaults are
+  independent across loans and years, and each year's PD comes from the one-year master scale. A
+  bank's book would also refinance and lend anew, so climate change after 2045 still matters for
+  new lending even where it misses today's loans.
 - **Model disagreement.** The five riverine climate models disagree on direction at some sites,
   so the median can fall between horizons or sit lower under SSP5-8.5 than SSP2-4.5 for one asset.
   That reflects the source data, not an error; the climate band shows the disagreement.
@@ -331,7 +351,8 @@ tests/                  offline tests against a synthetic hazard store
 - [x] **NGFS Phase 5 transition:** carbon prices and fossil generation for India and the world, three
       models; plants run less and retire as their fuel's generation falls
 - [x] **Oldest-first retirement** against each national fleet's age profile
-- [ ] **Later:** amortising loans, pluvial flood, nearest-land snapping for shoreline assets, backtesting
+- [x] **Amortising loans** with lifetime expected loss and a run-off view by year
+- [ ] **Later:** pluvial flood, nearest-land snapping for shoreline assets, backtesting
 
 ## Data sources and credits
 

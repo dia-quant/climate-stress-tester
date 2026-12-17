@@ -10,7 +10,7 @@ import pandas as pd
 
 from . import PointCache, load, run
 from .config import DEFAULT_CACHE_PATH, FUTURE_YEARS, SCENARIOS
-from .credit import credit_metrics, portfolio_credit
+from .credit import TODAY_CLIMATE, credit_metrics, lifetime_credit, portfolio_credit, portfolio_lifetime
 from .engine import TOTAL
 from .protection import PROTECTION_MODES
 from .transition import CARBON_MODELS, MEDIAN, TRANSITION_NAMES
@@ -172,7 +172,8 @@ def main(argv: list[str] | None = None) -> int:
         {
             "scenario": sc,
             "horizon": hz,
-            "expected credit loss": f"{r.el_bps:.1f} bps",
+            "outstanding": f"{r.outstanding_share:.0%}",
+            "expected credit loss": "repaid" if not r.loans else f"{r.el_bps:.1f} bps",
             "physical cost / yr": f"{r.physical_cost:,.0f}",
             "transition cost / yr": f"{r.transition_cost:,.0f}",
             "1-in-100 DSCR < 1.0x": int(r.event_breaches),
@@ -181,6 +182,21 @@ def main(argv: list[str] | None = None) -> int:
         for (sc, hz), r in pc.iterrows()
     ]
     print(pd.DataFrame(credit_rows).to_string(index=False))
+    excluded = set(result.review["asset_id"])
+    loans, _ = lifetime_credit(credit, transition=args.transition, carbon_model=args.carbon_model)
+    life = portfolio_lifetime(loans, excluded)
+    life["scenario"] = life["scenario"].replace({TODAY_CLIMATE: "today's climate"})
+    print("\nLifetime expected credit loss (loans amortise from today to maturity)")
+    print(
+        pd.DataFrame(
+            {
+                "scenario": life["scenario"],
+                "lifetime EL": life["lifetime_el_bps"].map(lambda v: f"{v:,.0f} bps"),
+                "default probability": life["lifetime_pd"].map(lambda v: f"{v:.1%}"),
+                "loss": life["lifetime_el"].map(lambda v: f"{v:,.0f}"),
+            }
+        ).to_string(index=False)
+    )
 
     if len(result.review):
         print(f"\nFlagged for review ({result.review['asset_id'].nunique()} assets):")

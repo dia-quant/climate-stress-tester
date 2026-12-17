@@ -60,11 +60,15 @@ from stresstest.config import DATA_DIR, DEFAULT_CACHE_PATH, FUTURE_YEARS, SCENAR
 from stresstest.credit import (  # noqa: E402
     DSCR_SCALE,
     OUTPUT_RESPONSES,
+    TODAY_CLIMATE,
     CreditAssumptions,
+    central_model,
     credit_metrics,
+    lifetime_credit,
     migration,
     notches,
     portfolio_credit,
+    portfolio_lifetime,
 )
 from stresstest.engine import REVIEW_EAL_PCT, TOTAL  # noqa: E402
 from stresstest.hazards.flood import COASTAL, RETURN_PERIODS, RIVERINE  # noqa: E402
@@ -123,6 +127,34 @@ def compute(
         sel = portfolio["asset_id"].isin(raise_ids)
         portfolio.loc[sel, "elevation_m"] = portfolio.loc[sel, "elevation_m"] + raise_m
     return run(portfolio, PointCache(DEFAULT_CACHE_PATH), protection=protection, dynamic_protection=dynamic)
+
+
+@st.cache_data(show_spinner=False, max_entries=32)
+def transition_sensitivity(
+    compute_key: tuple,
+    _result,
+    ca: CreditAssumptions,
+    carbon_model: str,
+    scenario: str,
+    excluded: tuple[str, ...],
+    pass_levels: tuple[int, ...],
+) -> list[list[float]]:
+    """Lifetime expected loss (bps of today's exposure) for every NGFS scenario and pass-through level.
+
+    ``compute_key`` identifies the stress-test result (``_result`` itself is not hashed)."""
+    out = []
+    for t_key in TRANSITION_NAMES:
+        # The central model depends on the scenario, not on pass-through: choose it once per row.
+        model = central_model(_result, ca, t_key) if carbon_model == MEDIAN else carbon_model
+        row = []
+        for pt in pass_levels:
+            a = dataclasses.replace(ca, carbon_pass_through=pt / 100)
+            metrics = credit_metrics(_result, a, transition=t_key, carbon_model=model)
+            loans, _ = lifetime_credit(metrics, a, t_key, model)
+            life = portfolio_lifetime(loans, set(excluded)).set_index("scenario")
+            row.append(float(life.at[scenario, "lifetime_el_bps"]))
+        out.append(row)
+    return out
 
 
 def coverage_text(pf: pd.DataFrame) -> str:
@@ -227,7 +259,14 @@ with st.sidebar:
             0.05,
             help="Loans are sized to the lower of the LTV cap and what this DSCR supports.",
         )
-        ca_tenor = st.slider("Loan Tenor (Years)", 5, 30, 20)
+        ca_tenor = st.slider(
+            "Loan Tenor (Years)",
+            5,
+            30,
+            20,
+            help="Loans start today and amortise with level payments, so a 20-year loan is repaid by 2045. "
+            "A portfolio column loan_start_year sets an earlier start for existing loans.",
+        )
         ca_rate = st.slider("Interest Rate (%)", 4.0, 15.0, 8.5, 0.5)
         ca_tariff = st.number_input(
             "Power Tariff (per MWh)",
@@ -259,7 +298,8 @@ with st.sidebar:
         list(CARBON_MODELS),
         format_func=CARBON_MODELS.get,
         help="The three NGFS models give different carbon prices and fossil generation for the same scenario. "
-        "Prices and generation always come from the same model; the median outcome is the central case.",
+        "Prices and generation always come from the same model. The median picks, for each scenario, the model "
+        "whose run gives the median lifetime loss for this portfolio.",
     )
     ca_pass = st.slider(
         "Carbon Cost Passed Through to Tariffs (%)",
@@ -374,6 +414,18 @@ credit_assumptions = CreditAssumptions(
 )
 credit = credit_metrics(result, credit_assumptions, transition=transition, carbon_model=carbon_model)
 credit_excluded = set() if include_flagged else flagged_ids
+life_loans, life_years = lifetime_credit(credit, credit_assumptions, transition, carbon_model)
+life = portfolio_lifetime(life_loans, credit_excluded).set_index("scenario")
+COMPUTE_KEY = (
+    hash(csv_bytes),
+    protection,
+    dynamic,
+    structure_share,
+    defence_override,
+    raise_ids,
+    raise_m,
+    ENGINE_VERSION,
+)
 tab_dash, tab_credit, tab_assets, tab_detail, tab_heat, tab_review, tab_method = st.tabs(
     ["Dashboard", "Credit", "Assets", "Asset Detail", "Heat", "Review & Data Quality", "Method"]
 )
@@ -591,32 +643,48 @@ with tab_credit:
     c_now = pc.loc[("baseline", "baseline")]
     c_fut = pc.loc[(scenario, horizon)]
     scen_word = f"{charts.SCENARIO_NAMES[scenario]} {horizon}"
+    trans_word = TRANSITION_NAMES[transition].replace("NGFS ", "")
+    life_s, life_ref = life.loc[scenario], life.loc[TODAY_CLIMATE]
+    live_loans = life_loans[(life_loans["scenario"] == TODAY_CLIMATE) & ~life_loans["asset_id"].isin(credit_excluded)]
+    repaid_by = int(np.ceil(live_loans["maturity"].max())) if len(live_loans) else None
+    any_live = c_fut["loans"] > 0
     excluded_ead = credit[(credit["scenario"] == "baseline") & credit["asset_id"].isin(credit_excluded)]["ead"].sum()
     theme.tiles(
         [
             (
-                "Exposure",
-                fmt_money(c_fut["ead"], unit),
-                f"{int(c_fut['loans'])} loans"
+                "Exposure Today",
+                fmt_money(c_now["ead"], unit),
+                f"{int(c_now['loans'])} loans, repaid by {repaid_by}"
                 + (f" · {fmt_money(excluded_ead, unit)} flagged, excluded" if credit_excluded else ""),
                 False,
             ),
             (
-                "Expected Credit Loss",
-                f"{c_fut['el_bps']:.1f} bps",
-                f"Today {c_now['el_bps']:.1f} bps · {fmt_money(c_fut['el'], unit)} a year",
-                c_fut["el_bps"] > 1.5 * c_now["el_bps"],
+                "Lifetime Expected Loss",
+                f"{life_s['lifetime_el_bps']:,.0f} bps",
+                f"{fmt_money(life_s['lifetime_el'], unit)} · {life_ref['lifetime_el_bps']:,.0f} bps at today's "
+                f"climate · default probability {life_s['lifetime_pd']:.0%} over the loans' life",
+                life_s["lifetime_el_bps"] > 1.5 * life_ref["lifetime_el_bps"],
+            ),
+            (
+                f"Outstanding in {horizon}",
+                f"{c_fut['outstanding_share']:.0%}",
+                (
+                    f"Of today's loans · expected loss that year {c_fut['el_bps']:,.0f} bps"
+                    if any_live
+                    else "All loans repaid by then"
+                ),
+                False,
             ),
             (
                 "Physical Climate Cost",
                 fmt_money(c_fut["physical_cost"], unit),
-                f"A year · today {fmt_money(c_now['physical_cost'], unit)}",
+                f"A year in {horizon} · today {fmt_money(c_now['physical_cost'], unit)}",
                 False,
             ),
             (
                 "Transition Cost",
                 fmt_money(c_fut["transition_cost"], unit),
-                f"A year · carbon {fmt_money(c_fut['carbon_cost'], unit)}"
+                f"A year in {horizon} · carbon {fmt_money(c_fut['carbon_cost'], unit)}"
                 + (
                     f" · lost output {fmt_money(c_fut['output_loss'], unit)} · fossil plants at "
                     f"{c_fut['fossil_utilisation']:.0%} of today's output"
@@ -628,16 +696,14 @@ with tab_credit:
             ),
             (
                 "1-in-100 Year Breaches",
-                f"{int(c_fut['event_breaches'])}",
-                f"Today {int(c_now['event_breaches'])} · DSCR below 1.0×"
+                f"{int(c_fut['event_breaches'])}" if any_live else "–",
+                (
+                    f"Of {int(c_fut['loans'])} loans outstanding in {horizon} · today {int(c_now['event_breaches'])}"
+                    if any_live
+                    else f"No loans outstanding in {horizon} · today {int(c_now['event_breaches'])}"
+                )
                 + (" · no insurance assumed" if ca_insured == 0 else f" · {ca_insured}% insured"),
-                c_fut["event_breaches"] > c_now["event_breaches"],
-            ),
-            (
-                "LTV Above 80%",
-                f"{int(c_fut['ltv_above_80'])}",
-                f"Today {int(c_now['ltv_above_80'])} · after haircut",
-                c_fut["ltv_above_80"] > c_now["ltv_above_80"],
+                any_live and c_fut["event_breaches"] > c_now["event_breaches"],
             ),
         ]
     )
@@ -645,12 +711,21 @@ with tab_credit:
     k1, k2 = st.columns([5, 7], gap="small")
     with k1, st.container(border=True, key="panel-migration"):
         theme.panel_header("Rating Migration", f"Today → {scen_word}")
-        theme.migration_matrix(migration(credit, scenario, horizon, credit_excluded))
-        st.markdown(
-            '<div class="note" style="margin-top:10px">Number of loans. Grey: grade unchanged. Red: downgraded. '
-            "Green: upgraded. Grades come from average-year DSCR on an illustrative master scale.</div>",
-            unsafe_allow_html=True,
-        )
+        if any_live:
+            theme.migration_matrix(migration(credit, scenario, horizon, credit_excluded))
+            st.markdown(
+                f'<div class="note" style="margin-top:10px">Loans still outstanding in {horizon}. Grey: grade '
+                "unchanged. Red: downgraded. Green: upgraded. Grades come from average-year DSCR on an "
+                "illustrative master scale.</div>",
+                unsafe_allow_html=True,
+            )
+        else:
+            st.markdown(
+                f'<div class="note">All of today\'s loans are repaid by {repaid_by}, before {horizon}: nothing is '
+                "left to migrate. Pick an earlier horizon, or read the lifetime view, which follows each loan "
+                "year by year until it is repaid.</div>",
+                unsafe_allow_html=True,
+            )
         with st.expander("Master Scale (Illustrative)"):
             theme.ledger(
                 ["Grade", "Average-Year DSCR", "One-Year PD"],
@@ -661,25 +736,25 @@ with tab_credit:
                 numeric={2},
             )
     with k2, st.container(border=True, key="panel-el-time"):
-        theme.panel_header("Expected Credit Loss Over Time", "bps of Exposure")
-        el_rows = pc.reset_index()[["scenario", "horizon", "el_bps"]].rename(columns={"el_bps": "central_pct"})
-        el_rows = el_rows.assign(
-            low_pct=el_rows["central_pct"],
-            high_pct=el_rows["central_pct"],
-            combined_low_pct=el_rows["central_pct"],
-            combined_high_pct=el_rows["central_pct"],
+        theme.panel_header("Expected Credit Loss by Year", f"Today's loans as they run off · {trans_word}")
+        paths = (
+            life_years[~life_years["asset_id"].isin(credit_excluded)]
+            .groupby(["scenario", "year"], as_index=False)["el"]
+            .sum()
         )
-        fig = charts.trajectory(el_rows, band="climate", unit=" bps", height=300)
-        fig.update_yaxes(title_text="Expected Credit Loss (bps)")
+        fig = charts.annual_loss(paths, unit, TODAY_CLIMATE, height=300)
         st.plotly_chart(fig, width="stretch", config=PLOTLY_CONFIG)
         st.markdown(
-            '<div class="note">Expected loss = PD × LGD × exposure, summed over loans. PD follows the grade; LGD '
-            "rises as the collateral haircut cuts recoverable value.</div>",
+            '<div class="note">Each year: probability the loan defaults that year (having survived so far) × LGD '
+            "× the balance still owed. Balances fall as loans amortise, so losses fade as they are repaid. "
+            "Dashed: today's physical climate and no transition.</div>",
             unsafe_allow_html=True,
         )
 
     with st.container(border=True, key="panel-transition-sensitivity"):
-        theme.panel_header("Transition Sensitivity", f"Expected Credit Loss, bps · {scen_word} Physical")
+        theme.panel_header(
+            "Transition Sensitivity", f"Lifetime Expected Credit Loss, bps · {charts.SCENARIO_NAMES[scenario]} Physical"
+        )
         if unit != "USD":
             st.markdown(
                 '<div class="note flagged-text" style="margin-bottom:8px">Carbon prices are in 2024 USD per '
@@ -688,16 +763,15 @@ with tab_credit:
                 unsafe_allow_html=True,
             )
         pass_levels = (0, 50, 75, 100)
-        sens = []
-        for t_key in TRANSITION_NAMES:
-            row_vals = []
-            for pt in pass_levels:
-                ca = dataclasses.replace(credit_assumptions, carbon_pass_through=pt / 100)
-                pcs = portfolio_credit(
-                    credit_metrics(result, ca, transition=t_key, carbon_model=carbon_model), credit_excluded
-                )
-                row_vals.append(float(pcs.set_index(["scenario", "horizon"]).at[(scenario, horizon), "el_bps"]))
-            sens.append(row_vals)
+        sens = transition_sensitivity(
+            COMPUTE_KEY,
+            result,
+            credit_assumptions,
+            carbon_model,
+            scenario,
+            tuple(sorted(credit_excluded)),
+            pass_levels,
+        )
         theme.heat_table(
             [TRANSITION_NAMES[k].replace("NGFS ", "") for k in TRANSITION_NAMES],
             [f"{pt}% Passed Through" for pt in pass_levels],
@@ -707,55 +781,62 @@ with tab_credit:
         )
         st.markdown(
             '<div class="note" style="margin-top:8px">Rows: NGFS scenario. Columns: share of carbon cost '
-            "recovered through tariffs. Darker is worse. "
+            "recovered through tariffs. Darker is worse. Lifetime loss depends on timing as well as severity: "
+            "a shock that arrives after most of a loan is repaid costs less. "
             + (
-                "Plants run less as their fuel's generation falls in the scenario, so pass-through cannot "
-                "protect them from lost output or retirement.</div>"
+                "Plants run less as their fuel's generation falls, so pass-through cannot protect them from "
+                "lost output or retirement.</div>"
                 if volume_response
-                else "Plants keep today's output (volume response off), so only the carbon cost counts.</div>"
+                else "Plants keep today's output, so only the carbon cost counts.</div>"
             ),
             unsafe_allow_html=True,
         )
 
     with st.container(border=True, key="panel-credit-loans"):
-        theme.panel_header("Loans Driving the Change", f"Largest increase in expected loss · {scen_word}")
-        base_c = credit[credit["scenario"] == "baseline"].set_index("asset_id")
-        fut_c = credit[(credit["scenario"] == scenario) & (credit["horizon"] == horizon)].set_index("asset_id")
-        fut_c = fut_c[~fut_c.index.isin(credit_excluded)]
-        fut_c = fut_c.assign(
-            d_el=fut_c["el"] - base_c["el"].reindex(fut_c.index),
-            notch=notches(base_c["grade"].reindex(fut_c.index), fut_c["grade"]),
-            grade_today=base_c["grade"].reindex(fut_c.index),
+        theme.panel_header(
+            "Loans Driving the Change",
+            f"Largest increase in lifetime expected loss · {charts.SCENARIO_NAMES[scenario]} + {trans_word}",
         )
-        top = fut_c.sort_values("d_el", ascending=False).head(12)
+        ref_l = life_loans[life_loans["scenario"] == TODAY_CLIMATE].set_index("asset_id")
+        cur_l = life_loans[life_loans["scenario"] == scenario].set_index("asset_id")
+        cur_l = cur_l[~cur_l.index.isin(credit_excluded) & (cur_l["ead_today"] > 0)]
+        grade_today = credit[credit["scenario"] == "baseline"].set_index("asset_id")["grade"]
+        cur_l = cur_l.assign(
+            d_el=cur_l["lifetime_el"] - ref_l["lifetime_el"].reindex(cur_l.index),
+            grade_today=grade_today.reindex(cur_l.index),
+        )
+        cur_l = cur_l.assign(notch=notches(cur_l["grade_today"], cur_l["worst_grade"]))
+        top = cur_l.sort_values("d_el", ascending=False).head(12)
 
         def ratio(x: float) -> str:
-            return "n/a" if not np.isfinite(x) else (">10×" if x > 10 else f"{x:.2f}×")
+            if not np.isfinite(x):
+                return "n/a"
+            return "below 0×" if x < 0 else (">10×" if x > 10 else f"{x:.2f}×")
 
         theme.ledger(
-            ["Asset", "Grade", "DSCR", "DSCR 1-in-100", "LTV", "Haircut", "Downtime", "Δ EL"],
+            ["Asset", "Grade", "Lowest DSCR", "Default Prob.", "Lifetime EL", "Repaid", "Δ EL"],
             [
                 [
                     f'<span title="{theme.esc(names[a])}">{theme.esc(names[a])}</span>',
-                    f"{r.grade_today} → {r.grade}",
-                    ratio(r.dscr),
-                    ratio(r.dscr_event),
-                    "∞" if not np.isfinite(r.ltv) else (">999%" if r.ltv > 9.99 else f"{r.ltv:.0%}"),
-                    f"{r.haircut_pct:.1f}%",
-                    f"{r.downtime_days:.1f} d/yr",
+                    f"{r.grade_today} → {r.worst_grade}",
+                    ratio(r.min_dscr),
+                    f"{r.lifetime_pd:.0%}",
+                    fmt_money(r.lifetime_el, unit),
+                    f"{int(np.ceil(r.maturity))}",
                     fmt_money(r.d_el, unit),
                 ]
                 for a, r in top.iterrows()
             ],
-            numeric={2, 3, 4, 5, 6, 7},
+            numeric={2, 3, 4, 5, 6},
             raw_html={0},
-            flagged_rows={i for i, (_, r) in enumerate(top.iterrows()) if r.notch >= 2 or r.dscr_event < 1.0},
+            flagged_rows={i for i, (_, r) in enumerate(top.iterrows()) if r.notch >= 2 or r.min_dscr < 1.0},
             tight=True,
         )
         st.markdown(
-            '<div class="note" style="margin-top:8px">Red: downgraded two grades or more, or DSCR below 1.0× in a '
-            "1-in-100 year event year. LTV ∞: the haircut exceeds the collateral value. Downtime: expected days "
-            "offline a year (flood, heat, drought). Δ EL: change in expected credit loss a year.</div>",
+            '<div class="note" style="margin-top:8px">Over each loan\'s remaining life. Grade: today → the worst '
+            "grade before repayment. Lowest DSCR: the worst average year. Default Prob.: chance of default before "
+            "the loan is repaid. Δ EL: lifetime expected loss above the same loan at today's climate. Red: "
+            "downgraded two grades or more, or DSCR below 1.0× in some year.</div>",
             unsafe_allow_html=True,
         )
 
@@ -767,13 +848,18 @@ with tab_credit:
             f"{region} {p:,.0f}" for region, p in priced.groupby("carbon_region")["carbon_price"].first().items()
         )
         price_note = f"{price_note} {PRICE_UNIT}" if priced["carbon_price"].gt(0).any() else ""
+        used_model = next(iter(credit["ngfs_model"].dropna()), "–")
         basis = [
             f"Physical: {charts.SCENARIO_NAMES[scenario]} reaches {sc.warming_2100} by 2100 (IPCC AR6 best "
             f"estimate): {sc.ngfs}.",
             "Physical hazards in the numbers: riverine and coastal flood, tropical cyclone wind (damage), and flood, "
             "heat and drought downtime for power plants. Wildfire and hail are screening levels only.",
             f"Transition: {TRANSITION_NAMES[transition]}, NGFS Climate Scenarios Phase 5 (Nov 2024), "
-            + ("median outcome of the three NGFS models" if carbon_model == MEDIAN else f"{carbon_model} model")
+            + (
+                f"{used_model} model, the run with the median lifetime loss for this portfolio"
+                if carbon_model == MEDIAN
+                else f"{carbon_model} model"
+            )
             + "."
             + (f" Carbon price in {horizon}: {price_note}." if price_note else ""),
             "Annual cost = expected damage (net of insurance) + downtime × earnings lost per day offline "
@@ -781,7 +867,8 @@ with tab_credit:
             + (
                 ", plus margin lost as fossil plants follow their fuel's NGFS generation (capped at today's output; "
                 + (
-                    "plants close oldest first by commissioning year, blanks at their fuel's median"
+                    "plants close oldest first by commissioning year within their national fleet; plants with no "
+                    "year follow the fleet average"
                     if output_response == "oldest_first"
                     else "every plant runs less by the same share"
                 )
@@ -792,6 +879,10 @@ with tab_credit:
             f"Collateral haircut = annual cost capitalised over {ca_life} years at {ca_disc:.1f}%.",
             f"Loans without a loan_amount are sized to the lower of {ca_ltv:.0%} LTV and a {ca_sizing:.2f}× DSCR "
             f"({ca_tenor}-year tenor, {ca_rate:.1f}% interest).",
+            "Loans amortise with level payments from today (or loan_start_year). Horizon figures cover loans still "
+            "outstanding then. Lifetime expected loss follows each loan year by year to repayment: costs "
+            "interpolated between horizons (transition on the NGFS five-year grid), that year's PD and LGD on the "
+            "balance owed, compounded for survival and discounted at the loan rate.",
             "Plant downtime follows WRI's published curves for thermal power plants (Luo et al., 2023); cyclone "
             "damage follows Eberenz et al. (2021).",
             "The master scale is illustrative; replace it with your institution's own grades and PDs.",
@@ -1022,33 +1113,47 @@ with tab_detail:
             today_c, fut_a = ac.loc[("baseline", "baseline")], ac.loc[(scenario, horizon)]
 
             def ratio_txt(x: float) -> str:
-                return "n/a" if not np.isfinite(x) else (">10×" if x > 10 else f"{x:.2f}×")
+                if not np.isfinite(x):
+                    return "n/a"
+                return "below 0×" if x < 0 else (">10×" if x > 10 else f"{x:.2f}×")
 
+            al = life_loans[life_loans["asset_id"] == asset_id].set_index("scenario")
+            a_life, a_ref = al.loc[scenario], al.loc[TODAY_CLIMATE]
+            live_a = bool(fut_a["outstanding"])
+            loan_today = today_c["ead"]
             theme.tiles(
                 [
                     (
-                        "Grade",
-                        f"{today_c['grade']} → {fut_a['grade']}",
-                        f"PD {fut_a['pd'] * 100:.1f}%",
-                        fut_a["grade"] != today_c["grade"],
+                        "Lifetime Expected Loss",
+                        fmt_money(a_life["lifetime_el"], unit),
+                        (
+                            f"{a_life['lifetime_el'] / loan_today * 1e4:,.0f} bps of the loan · default "
+                            f"probability {a_life['lifetime_pd']:.0%} · today's climate "
+                            f"{fmt_money(a_ref['lifetime_el'], unit)}"
+                            if loan_today > 0
+                            else "No loan outstanding"
+                        ),
+                        a_life["lifetime_el"] > 1.5 * a_ref["lifetime_el"],
                     ),
                     (
-                        "DSCR, Average Year",
-                        ratio_txt(fut_a["dscr"]),
-                        f"Today {ratio_txt(today_c['dscr'])}",
-                        fut_a["dscr"] < 1.0,
+                        "Grade Before Repayment",
+                        f"{today_c['grade']} → {a_life['worst_grade']}",
+                        f"Worst year · lowest DSCR {ratio_txt(a_life['min_dscr'])} · repaid "
+                        f"{int(np.ceil(a_life['maturity']))}",
+                        a_life["worst_grade"] != today_c["grade"],
                     ),
                     (
-                        "DSCR, 1-in-100 Year",
-                        ratio_txt(fut_a["dscr_event"]),
-                        f"Today {ratio_txt(today_c['dscr_event'])}",
-                        fut_a["dscr_event"] < 1.0,
+                        f"DSCR 1-in-100 Year, {horizon}",
+                        ratio_txt(fut_a["dscr_event"]) if live_a else "Repaid",
+                        f"Today {ratio_txt(today_c['dscr_event'])}"
+                        + (f" · average year {ratio_txt(fut_a['dscr'])}" if live_a else ""),
+                        live_a and fut_a["dscr_event"] < 1.0,
                     ),
                     (
-                        "LTV After Haircut",
-                        "∞" if not np.isfinite(fut_a["ltv"]) else f"{fut_a['ltv']:.0%}",
+                        f"LTV After Haircut, {horizon}",
+                        ("∞" if not np.isfinite(fut_a["ltv"]) else f"{fut_a['ltv']:.0%}") if live_a else "Repaid",
                         f"Haircut {fut_a['haircut_pct']:.1f}% of value",
-                        fut_a["ltv"] > 0.8,
+                        live_a and fut_a["ltv"] > 0.8,
                     ),
                     (
                         "Downtime",

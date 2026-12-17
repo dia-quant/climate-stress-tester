@@ -116,10 +116,10 @@ def test_annuity_and_grades():
 def test_debt_is_sized_to_lower_of_ltv_and_dscr(plants):
     a = CreditAssumptions()
     book = loan_book(plants, a)
-    assert (book["ead"] <= plants.set_index("asset_id")["value"] * a.ltv + 1e-6).all()
+    assert (book["loan_amount"] <= plants.set_index("asset_id")["value"] * a.ltv + 1e-6).all()
     assert (book["ebitda"] / book["debt_service"] >= a.sizing_dscr - 1e-9).all()
     given = loan_book(plants.assign(loan_amount=[1e8, np.nan, np.nan]), a)
-    assert given.at["C1", "ead"] == 1e8
+    assert given.at["C1", "loan_amount"] == 1e8
 
 
 def test_credit_metrics_and_portfolio(cache, plants):
@@ -127,13 +127,19 @@ def test_credit_metrics_and_portfolio(cache, plants):
     c = credit_metrics(r)
     base = c[c.scenario == "baseline"].set_index("asset_id")
     fut = c[(c.scenario == "ssp585") & (c.horizon == "2050")].set_index("asset_id")
+    mid = c[(c.scenario == "ssp585") & (c.horizon == "2030")].set_index("asset_id")
     assert (fut["climate_cost"] >= 0).all() and (fut["haircut"] <= fut["value"]).all()
-    assert (fut["dscr"] <= fut["dscr_pre"] + 1e-9).all()  # climate never improves coverage
+    assert (mid["dscr"] <= mid["dscr_pre"] + 1e-9).all()  # climate never improves coverage
     assert fut.at["C1", "climate_cost"] > base.at["C1", "climate_cost"]  # hotter, drier, windier
-    table = migration(c, "ssp585", "2050")
+    # 20-year loans from today: partly repaid by 2030, fully repaid by 2050.
+    assert (mid["ead"] < base["ead"]).all() and (mid["ead"] > 0).all()
+    assert (fut["ead"] == 0).all() and (fut["el"] == 0).all() and fut["grade"].isna().all()
+    table = migration(c, "ssp585", "2030")
     assert table.values.sum() == 3 and list(table.columns) == list(GRADES)
-    pc = portfolio_credit(c, exclude={"C2"})
-    assert (pc["loans"] == 2).all()
+    assert migration(c, "ssp585", "2050").values.sum() == 0  # nothing left to migrate
+    pc = portfolio_credit(c, exclude={"C2"}).set_index(["scenario", "horizon"])
+    assert pc.at[("ssp585", "2030"), "loans"] == 2 and pc.at[("ssp585", "2050"), "loans"] == 0
+    assert np.isnan(pc.at[("ssp585", "2050"), "el_bps"])
 
 
 def test_transition_cost(cache, plants):
@@ -283,3 +289,56 @@ def test_output_responses_on_plants(cache, plants):
     assert oldest.at["G1", "utilisation"] >= uniform.at["G1", "utilisation"]
     c2 = (oldest.at["C2", "utilisation"], uniform.at["C2", "utilisation"])
     assert np.isclose(*c2) or oldest.at["C2", "retired"]
+
+
+def test_amortisation():
+    from stresstest.credit import remaining_balance
+
+    assert remaining_balance(100, 0.085, 20, 0) == 100 and remaining_balance(100, 0.085, 20, 20) == 0
+    assert remaining_balance(100, 0.085, 20, -3) == 100  # not started yet
+    b = [float(remaining_balance(100, 0.085, 20, t)) for t in range(21)]
+    assert all(x > y for x, y in zip(b, b[1:]))  # falls every year
+    # Level payments: payment = interest on the balance + the fall in the balance.
+    pay = 100 / float(annuity_factor(0.085, 20))
+    assert all(abs(pay - (0.085 * b[t] + b[t] - b[t + 1])) < 1e-9 for t in range(20))
+
+
+def test_lifetime_credit(cache, plants):
+    from stresstest.credit import TODAY_CLIMATE, lifetime_credit, portfolio_lifetime
+
+    r = run(plants, cache, ["ssp585"], (2030, 2050), include_heat=False)
+    for t in ("none", "ndcs"):
+        c = credit_metrics(r, transition=t)
+        loans, years = lifetime_credit(c, transition=t)
+        assert set(loans["scenario"]) == {TODAY_CLIMATE, "ssp585"}
+        assert loans["lifetime_pd"].between(0, 1).all() and (loans["lifetime_el"] >= 0).all()
+        # Years run from today to maturity; balances fall to zero, and so does the loss.
+        assert years["year"].min() == 2025 and years["year"].max() == 2044
+        last = years[years["year"] == 2044]
+        assert (last["ead"] < years[years["year"] == 2025]["ead"].to_numpy()).all()
+        # Lifetime loss is at most every year's balance times the worst LGD.
+        a = CreditAssumptions()
+        bound = years.groupby(["asset_id", "scenario"])["ead"].max() * a.lgd_cap
+        el = loans.set_index(["asset_id", "scenario"])["lifetime_el"]
+        assert (el <= bound.reindex(el.index) + 1e-6).all()
+    life = portfolio_lifetime(loans).set_index("scenario")
+    # Transition and climate change only add risk compared with today's climate.
+    assert life.at["ssp585", "lifetime_el"] >= life.at[TODAY_CLIMATE, "lifetime_el"] - 1e-6
+    # Existing loans that started earlier have less left to lose.
+    older = plants.assign(loan_start_year=[2015.0, 2015.0, 2015.0])
+    c_old = credit_metrics(run(older, cache, ["ssp585"], (2030, 2050), include_heat=False))
+    l_old, _ = lifetime_credit(c_old)
+    assert (l_old.groupby("scenario")["ead_today"].sum() < loans.groupby("scenario")["ead_today"].sum()).all()
+
+
+def test_more_pass_through_never_raises_lifetime_loss(cache, plants):
+    from stresstest.credit import lifetime_credit, portfolio_lifetime
+
+    r = run(plants, cache, ["ssp585"], (2030, 2050), include_heat=False)
+    for t in ("current_policies", "ndcs", "net_zero_2050"):
+        losses = []
+        for pt in (0.0, 0.5, 0.75, 1.0):
+            a = CreditAssumptions(carbon_pass_through=pt)
+            loans, _ = lifetime_credit(credit_metrics(r, a, transition=t), a, t)
+            losses.append(portfolio_lifetime(loans).set_index("scenario").at["ssp585", "lifetime_el"])
+        assert all(x >= y - 1e-6 for x, y in zip(losses, losses[1:])), (t, losses)

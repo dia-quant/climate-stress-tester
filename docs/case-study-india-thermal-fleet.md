@@ -117,45 +117,54 @@ climate range at Barh (1.9–16.3%) shows that the climate models disagree stron
 
 The sections above cover flood. The credit view adds cyclone wind damage and plant downtime from
 flood, hot air and drought, then translates the annual climate cost into loan metrics. Each plant is
-treated as the collateral for one loan sized to the lower of 60% LTV and a 1.5× DSCR. The 4 flagged
-plants are excluded from totals.
+treated as the collateral for one loan made today, sized to the lower of 60% LTV and a 1.5× DSCR and
+repaid with level payments over 20 years, so the book (USD 149bn across 164 loans) is repaid by 2045.
+The 4 flagged plants are excluded from totals.
 
-| | Today | SSP5-8.5, 2050 | SSP5-8.5, 2080 |
+| Physical climate | Today | SSP5-8.5, 2050 | SSP5-8.5, 2080 |
 |---|---|---|---|
 | Expected annual loss, all hazards (% of value) | 0.18% | 0.24% | 0.29% |
 | of which cyclone wind | 0.10% | 0.13% | 0.13% |
 | Physical climate cost a year (damage + downtime) | USD 556M | USD 757M | USD 1,016M |
-| Expected credit loss, physical only | 39 bps | 52 bps | 72 bps |
-| Loans with DSCR < 1.0× in a 1-in-100 year event year (of 164) | 38 | 51 | 52 |
-| Expected credit loss, with NGFS Current Policies transition | 39 bps | 83 bps | 188 bps |
+
+| Lifetime of today's loans, SSP5-8.5 physical | Lifetime expected loss | Chance a loan defaults before repayment | NGFS model (median run) |
+|---|---|---|---|
+| Today's climate, no transition (reference) | 181 bps | 22% | – |
+| Physical climate change only | 184 bps | 22% | – |
+| NGFS Current Policies | 210 bps | 25% | MESSAGEix-GLOBIOM |
+| NGFS Fragmented World | 852 bps | 91% | REMIND-MAgPIE |
+| NGFS NDCs | 1,258 bps | 91% | GCAM |
+| NGFS Delayed Transition | 1,543 bps | 93% | REMIND-MAgPIE |
+| NGFS Below 2 °C | 3,631 bps | 93% | GCAM |
+| NGFS Net Zero 2050 | 3,736 bps | 93% | GCAM |
 
 - **Wind is the largest single hazard for this fleet today**, driven by east-coast plants. It is
   larger than river and coastal flooding combined (0.10% against 0.08% of value).
-- **Physical risk alone nearly doubles expected credit loss by 2080** under SSP5-8.5 (39 → 72 bps).
-  Most loans hold their grade, with a tail of downgrades: 8 BB loans fall to B, 5 B loans fall to
-  CCC or CC, and 2 CCC loans fall to CC. 9 loans end at CCC or CC.
-- **Event-year coverage is the binding constraint.** About a quarter of loans would breach 1.0× DSCR
-  in a 1-in-100 year event year even today, because the plants are assumed to sit at ground level
-  behind the same default 50-year defences.
-- **Under Current Policies, transition is a slow squeeze.** NGFS keeps India's coal generation
-  growing, so existing plants keep running and only pay a small carbon price (about USD 6/t in 2050,
-  USD 9/t in 2080, 2024 dollars, median of the three NGFS models). With 75% passed through to
-  tariffs, that costs USD 1.6bn a year by 2050 and lifts expected loss to 83 bps.
-- **Under NDCs, the old half of the fleet closes.** In NGFS, India's unabated coal generation falls
-  to about a third of today's by 2050 under NDCs (median model). Plants close oldest first by
-  commissioning year: 87 of 164 retire by 2050 (median commissioning year 2004), while newer plants
-  (median 2015) keep running and pay USD 46/t on 25% of their emissions. The transition cost is
-  USD 18bn a year, three quarters of the fleet's EBITDA, and expected loss reaches about 2,200 bps.
-- **Anything stronger strands the fleet.** Fragmented World, Delayed Transition, Below 2 °C, Low
-  Demand and Net Zero 2050 phase out unabated coal by 2050; under Net Zero 2050 the carbon price
-  (about USD 150/t by 2030) already makes even the newest plants uneconomic, and 144 of 164 retire by
-  2030. Pass-through no longer helps: it recovers carbon cost, not lost output.
-- **Even a small decline closes specific plants.** Under Current Policies in 2030, a 1% fall in
-  coal generation retires the three oldest plants (median commissioning year 1972), lifting expected
-  loss from 48 to 69 bps, where an even 1% cut across the fleet would barely register.
-- **Read the stranded results as direction, not precision.** Plants close by age only, whereas
-  efficiency, contracts and grid needs also matter, and loans are held at today's terms although a
-  20-year loan made today matures before 2050.
+- **Physical climate change barely reaches today's loans.** Physical cost grows most after 2050, and
+  these loans are repaid by 2045: physical change adds only about 3 bps of lifetime loss (181 → 184).
+  It matters for new lending and for the assets' value, not for this book.
+- **Event-year coverage is the binding physical constraint.** About a quarter of loans would breach
+  1.0× DSCR in a 1-in-100 year event year even today, because the plants are assumed to sit at
+  ground level behind the same default 50-year defences, with no insurance.
+- **Under Current Policies, transition is a slow squeeze.** NGFS keeps India's coal running and the
+  carbon price stays small (about USD 4–6/t to 2050, 2024 dollars); with 75% passed through to
+  tariffs, lifetime loss rises from 181 to 210 bps.
+- **Under NDCs, the carbon price alone does the damage.** In the median run (GCAM) India's coal keeps
+  running at today's output, but the price reaches about USD 41/t by 2040. With a quarter of it
+  unrecovered, that takes about half of a coal plant's EBITDA, most loans fall to the bottom grade in
+  the 2030s, and lifetime loss reaches 1,258 bps.
+- **Timing matters as much as severity.** Fragmented World and Delayed Transition both phase coal out
+  by 2050, but late: in their median run (REMIND-MAgPIE) coal still runs at full output in 2030 and
+  falls to about 40% by 2040, when much of each loan is already repaid. Fragmented World therefore
+  costs less over the loans' life (852 bps) than NDCs, whose price bites earlier. Below 2 °C and Net
+  Zero 2050 strand the fleet by 2030 (coal at about half its output, carbon at about USD 130–150/t,
+  144 of 164 plants retired) and cost over 3,600 bps.
+- **Pass-through decides most of it.** At 100% pass-through, NDCs add nothing over Current Policies;
+  at 0% they reach about 4,200 bps (the Credit tab's sensitivity table). Pass-through cannot protect
+  against lost output, so the phase-out scenarios stay severe even at 100%.
+- **Read the stranded results as direction, not precision.** Plants close by age only (efficiency,
+  contracts and grid needs also matter), defaults are independent across loans, and the view is a
+  run-off of today's book with no refinancing or new lending.
 
 These figures use illustrative loan terms, tariffs, margins and master scale (see the
 README). They show how the pieces connect, not a credit opinion on any plant.
@@ -185,8 +194,10 @@ README). They show how the pieces connect, not a credit opinion on any plant.
   the physical uncertainty sits there.
 - Set carbon pass-through per PPA, and check each NGFS model as well as the median (NGFS Model
   selector): under Current Policies they disagree on whether Indian coal keeps running.
-- Amortise loans over their tenor, rank closures by efficiency and contract as well as age, and add
-  rainfall-driven flooding: the largest gaps left for this fleet.
+- Load real loan start dates and tenors (`loan_start_year`, `loan_tenor_years`): lifetime loss hinges
+  on how much of each loan is left when the transition bites.
+- Rank closures by efficiency and contract as well as age, and add rainfall-driven flooding: the
+  largest gaps left for this fleet.
 
 ## Data credits
 

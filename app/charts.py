@@ -137,6 +137,37 @@ def trajectory(
     return fig
 
 
+def annual_loss(paths: pd.DataFrame, unit: str, reference: str, height: int = 300) -> go.Figure:
+    """Expected credit loss in each year as today's loans run off, one line per scenario.
+
+    ``paths`` rows: scenario, year, el (money). ``reference`` names the today's-climate path, drawn as a
+    dashed grey line for comparison.
+    """
+    fig = go.Figure()
+    scale, suffix = (1e9, "bn") if paths["el"].max() >= 1e9 else (1e6, "M")
+    names = {**SCENARIO_NAMES, reference: "Today's Climate"}
+    for scenario in [reference, *[s for s in SCENARIO_COLOURS if s in set(paths["scenario"])]]:
+        rows = paths[paths["scenario"] == scenario].sort_values("year")
+        if rows.empty:
+            continue
+        ref = scenario == reference
+        colour = BASELINE_COLOUR if ref else SCENARIO_COLOURS[scenario]
+        fig.add_trace(
+            go.Scatter(
+                x=rows["year"],
+                y=rows["el"] / scale,
+                mode="lines",
+                name=names[scenario],
+                line=dict(color=colour, width=1.5 if ref else 2, dash="dash" if ref else "solid"),
+                hovertemplate=f"<b>{names[scenario]}</b> %{{x}}<br>{unit} %{{y:,.2f}}{suffix}<extra></extra>",
+            )
+        )
+    _layout(fig, height=height, hovermode="x unified")
+    fig.update_yaxes(title_text=f"Expected Loss ({unit} {suffix} a Year)", rangemode="tozero")
+    fig.update_xaxes(dtick=5)
+    return fig
+
+
 def source_ranges(sources: pd.DataFrame, total_value: float) -> go.Figure:
     """Uncertainty by source: low-high range per source with the shared central marker."""
     order = ["climate", "vulnerability", "protection", "combined"]
