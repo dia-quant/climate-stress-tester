@@ -34,6 +34,7 @@ def plants():
                 "asset_type": ["industrial"] * 3,
                 "capacity_mw": [1000.0, 1000.0, 1000.0],
                 "fuel": ["Coal", "Coal", "Gas"],
+                "commissioning_year": [1985.0, None, 2015.0],
             }
         )
     )
@@ -144,7 +145,7 @@ def test_transition_cost(cache, plants):
     coal, gas = c.at[("C1", "ssp585", "2050"), "transition_cost"], c.at[("G1", "ssp585", "2050"), "transition_cost"]
     assert coal > gas > 0
     # With plants at today's output, full pass-through leaves no transition cost.
-    fixed_output = CreditAssumptions(carbon_pass_through=1.0, volume_response=False)
+    fixed_output = CreditAssumptions(carbon_pass_through=1.0, output_response="fixed")
     assert credit_metrics(r, fixed_output, transition="net_zero_2050")["transition_cost"].abs().max() == 0
     # With the volume response, lost output still costs money even when carbon is fully passed through.
     full = credit_metrics(r, CreditAssumptions(carbon_pass_through=1.0), transition="net_zero_2050")
@@ -170,11 +171,12 @@ def test_volume_response(cache, plants):
         assert (c["transition_cost"] <= c["ebitda"] + 1e-6).all()  # a plant cannot lose more than it earns
         assert (c["output_loss"] >= -1e-6).all() and (c["carbon_cost"] >= 0).all()
         assert np.allclose(c["transition_cost"], c["carbon_cost"] + c["output_loss"])
-        # The median case pairs each row's price and utilisation from one model.
+        # The median case uses one NGFS model per scenario and horizon, for every plant.
+        assert (c[c.scenario != "baseline"].groupby(["scenario", "horizon"])["ngfs_model"].nunique() == 1).all()
         prices = {m: credit_metrics(r, transition=t, carbon_model=m)["carbon_price"].to_numpy() for m in MODELS}
         assert all(any(np.isclose(p, prices[m][i]) for m in MODELS) for i, p in enumerate(c["carbon_price"]))
     # Volume response off: the old carbon-only cost on today's output.
-    off = credit_metrics(r, CreditAssumptions(volume_response=False), transition="net_zero_2050")
+    off = credit_metrics(r, CreditAssumptions(output_response="fixed"), transition="net_zero_2050")
     assert (off["utilisation"] == 1).all()
     expected = off["emissions_t"] * off["carbon_price"] * (1 - CreditAssumptions().carbon_pass_through)
     assert np.allclose(off["transition_cost"], expected)
@@ -229,3 +231,55 @@ def test_ngfs_carbon_prices():
     assert abs(carbon_price("ndcs", "2050", "World", "GCAM") - expected) < 1e-6
     # Countries without their own path use the world price.
     assert price_region("India") == "India" and price_region("Brazil") == "World" and price_region(None) == "World"
+
+
+def test_oldest_first():
+    from stresstest.transition import fleet_position, oldest_first_share
+
+    # Position: share of the fleet's capacity commissioned before and up to the plant's year.
+    old, new = fleet_position("India", "Coal", 1975), fleet_position("India", "Coal", 2015)
+    assert 0 <= old[0] <= old[1] < new[0] <= new[1] <= 1
+    assert fleet_position("India", "Coal", float("nan")) is None
+    assert fleet_position("Brazil", "Coal", 2000) == fleet_position("World", "Coal", 2000)  # world profile
+    # A cohort before the cut closes, one after it keeps today's output, one straddling it shares the cut.
+    assert oldest_first_share(0.5, (0.1, 0.2)) == 0
+    assert oldest_first_share(0.5, (0.7, 0.8)) == 1
+    assert abs(oldest_first_share(0.5, (0.4, 0.6)) - 0.5) < 1e-12
+    # Unknown position, or a fleet unchanged or gone: the fleet average.
+    assert oldest_first_share(0.37, None) == 0.37
+    assert oldest_first_share(1.0, (0.0, 0.1)) == 1 and oldest_first_share(0.0, (0.9, 1.0)) == 0
+    # Averaged over the whole fleet, output kept equals the fleet's utilisation.
+    import numpy as np
+
+    from stresstest.transition import age_profile
+
+    t = age_profile()
+    t = t[(t.region == "India") & (t.fuel == "Coal")].sort_values("commissioning_year")
+    share = (t.capacity_mw / t.capacity_mw.sum()).to_numpy()
+    edges = np.concatenate([[0], np.cumsum(share)])
+    for u in (0.2, 0.5, 0.9):
+        kept = sum(s_ * oldest_first_share(u, (lo, hi)) for s_, lo, hi in zip(share, edges[:-1], edges[1:]))
+        assert abs(kept - u) < 1e-9
+
+
+def test_output_responses_on_plants(cache, plants):
+    import numpy as np
+
+    r = run(plants, cache, ["ssp585"], (2050,), include_heat=False)
+    out = {
+        mode: credit_metrics(r, CreditAssumptions(output_response=mode), transition="ndcs", carbon_model="GCAM")
+        for mode in ("oldest_first", "uniform", "fixed")
+    }
+    fut = {k: v[(v.scenario == "ssp585") & (v.horizon == "2050")].set_index("asset_id") for k, v in out.items()}
+    assert (fut["fixed"]["utilisation"] == 1).all()
+    for mode in ("oldest_first", "uniform"):
+        f = fut[mode]
+        assert ((f["utilisation"] == 0) == f["retired"]).all()
+        assert (f["transition_cost"] <= f["ebitda"] + 1e-6).all()
+    # Oldest first: the old coal plant closes before the newer gas plant; the plant with no year (C2)
+    # follows its fleet's average, as under the uniform response.
+    oldest, uniform = fut["oldest_first"], fut["uniform"]
+    assert oldest.at["C1", "utilisation"] <= uniform.at["C1", "utilisation"]
+    assert oldest.at["G1", "utilisation"] >= uniform.at["G1", "utilisation"]
+    c2 = (oldest.at["C2", "utilisation"], uniform.at["C2", "utilisation"])
+    assert np.isclose(*c2) or oldest.at["C2", "retired"]

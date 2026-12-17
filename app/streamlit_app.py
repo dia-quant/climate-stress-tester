@@ -59,6 +59,7 @@ from stresstest import PointCache, PortfolioError, quality, run, validate  # noq
 from stresstest.config import DATA_DIR, DEFAULT_CACHE_PATH, FUTURE_YEARS, SCENARIOS  # noqa: E402
 from stresstest.credit import (  # noqa: E402
     DSCR_SCALE,
+    OUTPUT_RESPONSES,
     CreditAssumptions,
     credit_metrics,
     migration,
@@ -268,12 +269,16 @@ with st.sidebar:
         5,
         help="Share recovered from buyers, e.g. under change-in-law clauses. Results are highly sensitive to it.",
     )
-    volume_response = st.toggle(
-        "Plants Run Less as Carbon Prices Rise",
-        value=True,
-        help="Fossil plants follow their fuel's generation in the NGFS scenario (capped at today's output) and "
-        "retire when they stop covering fixed costs. Off: plants keep today's output and pay carbon on it.",
+    output_response = st.selectbox(
+        "Fossil Plant Output",
+        list(OUTPUT_RESPONSES),
+        format_func=OUTPUT_RESPONSES.get,
+        help="How plants share their fuel's falling generation in the NGFS scenario. Oldest first: plants close "
+        "in order of commissioning year and the rest keep today's output. Equally: every plant runs less by the "
+        "same share. Unchanged: plants keep today's output and pay carbon on it. In every case a plant that "
+        "cannot cover its fixed costs retires.",
     )
+    volume_response = output_response != "fixed"
     include_flagged = st.toggle(
         "Include Flagged Assets in Credit Totals",
         value=False,
@@ -365,7 +370,7 @@ credit_assumptions = CreditAssumptions(
     asset_life_years=ca_life,
     discount_rate=ca_disc / 100,
     carbon_pass_through=ca_pass / 100,
-    volume_response=volume_response,
+    output_response=output_response,
 )
 credit = credit_metrics(result, credit_assumptions, transition=transition, carbon_model=carbon_model)
 credit_excluded = set() if include_flagged else flagged_ids
@@ -774,8 +779,13 @@ with tab_credit:
             "Annual cost = expected damage (net of insurance) + downtime × earnings lost per day offline "
             "+ transition cost: carbon after pass-through"
             + (
-                ", plus margin lost as fossil plants follow their fuel's NGFS generation (capped at today's "
-                "output, retired when they stop covering fixed costs)."
+                ", plus margin lost as fossil plants follow their fuel's NGFS generation (capped at today's output; "
+                + (
+                    "plants close oldest first by commissioning year, blanks at their fuel's median"
+                    if output_response == "oldest_first"
+                    else "every plant runs less by the same share"
+                )
+                + "; any plant that stops covering its fixed costs retires)."
                 if volume_response
                 else " (plants keep today's output)."
             ),

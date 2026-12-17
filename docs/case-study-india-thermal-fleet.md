@@ -141,16 +141,21 @@ plants are excluded from totals.
   growing, so existing plants keep running and only pay a small carbon price (about USD 6/t in 2050,
   USD 9/t in 2080, 2024 dollars, median of the three NGFS models). With 75% passed through to
   tariffs, that costs USD 1.6bn a year by 2050 and lifts expected loss to 83 bps.
-- **Under NDCs and anything stronger, the fleet is stranded.** In NGFS, India's unabated coal
-  generation falls to about a third of today's by 2050 under NDCs (median model) and to zero under
-  Fragmented World, Delayed Transition, Below 2 °C, Low Demand and Net Zero 2050. Running a third as
-  much while paying USD 46/t leaves most plants unable to cover their fixed costs: 144 of 164 retire
-  by 2050 under NDCs, and the same number by 2030 under Net Zero 2050. The transition cost then equals
-  the fleet's whole EBITDA (about USD 21bn of USD 24bn a year) and nearly every loan reaches the bottom
-  grade. Pass-through no longer helps: it recovers carbon cost, not lost output.
-- **Read the stranded results as direction, not precision.** Every plant follows the fleet-average
-  path, whereas in reality the oldest plants would close first and newer ones keep running, and loans
-  are held at today's terms although a 20-year loan made today matures before 2050.
+- **Under NDCs, the old half of the fleet closes.** In NGFS, India's unabated coal generation falls
+  to about a third of today's by 2050 under NDCs (median model). Plants close oldest first by
+  commissioning year: 87 of 164 retire by 2050 (median commissioning year 2004), while newer plants
+  (median 2015) keep running and pay USD 46/t on 25% of their emissions. The transition cost is
+  USD 18bn a year, three quarters of the fleet's EBITDA, and expected loss reaches about 2,200 bps.
+- **Anything stronger strands the fleet.** Fragmented World, Delayed Transition, Below 2 °C, Low
+  Demand and Net Zero 2050 phase out unabated coal by 2050; under Net Zero 2050 the carbon price
+  (about USD 150/t by 2030) already makes even the newest plants uneconomic, and 144 of 164 retire by
+  2030. Pass-through no longer helps: it recovers carbon cost, not lost output.
+- **Even a small decline closes specific plants.** Under Current Policies in 2030, a 1% fall in
+  coal generation retires the three oldest plants (median commissioning year 1972), lifting expected
+  loss from 48 to 69 bps, where an even 1% cut across the fleet would barely register.
+- **Read the stranded results as direction, not precision.** Plants close by age only, whereas
+  efficiency, contracts and grid needs also matter, and loans are held at today's terms although a
+  20-year loan made today matures before 2050.
 
 These figures use illustrative loan terms, tariffs, margins and master scale (see the
 README). They show how the pieces connect, not a credit opinion on any plant.
@@ -180,8 +185,8 @@ README). They show how the pieces connect, not a credit opinion on any plant.
   the physical uncertainty sits there.
 - Set carbon pass-through per PPA, and check each NGFS model as well as the median (NGFS Model
   selector): under Current Policies they disagree on whether Indian coal keeps running.
-- Retire plants in age order rather than at the fleet average, amortise loans over their tenor, and
-  add rainfall-driven flooding: the largest gaps left for this fleet.
+- Amortise loans over their tenor, rank closures by efficiency and contract as well as age, and add
+  rainfall-driven flooding: the largest gaps left for this fleet.
 
 ## Data credits
 

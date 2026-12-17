@@ -23,6 +23,14 @@ Annual carbon cost = emissions x carbon price x (1 - pass-through to tariffs).
   is that generation relative to 2025, for its fuel and region, from the same model
   as its carbon price. It is capped at 1: growth in a fuel's generation is served by
   new plants, and an existing plant is not assumed to run more than it does today.
+* **Who closes.** By default the fleet's lost output is closed oldest first: each
+  plant is placed in its national (or world) fleet by commissioning year, using the
+  capacity-by-year profile of the WRI Global Power Plant Database
+  (``data/reference/fleet_age_profile.csv``). When a fleet's output falls by a
+  share c, the oldest c of its capacity closes; a plant keeps running at today's
+  output if its cohort is newer than the cut, and a cohort straddling the cut
+  shares it (``oldest_first_share``). A plant with no commissioning year gets the
+  fleet average, its expected outcome when its place in the queue is unknown.
 
 Today (the baseline) carries no carbon price: India has no economy-wide explicit
 carbon price, and the NGFS paths are projections from 2025.
@@ -39,6 +47,7 @@ from .config import REPO_ROOT
 
 PRICE_TABLE = REPO_ROOT / "data" / "reference" / "ngfs_phase5_carbon_price.csv"
 GENERATION_TABLE = REPO_ROOT / "data" / "reference" / "ngfs_phase5_generation.csv"
+AGE_PROFILE = REPO_ROOT / "data" / "reference" / "fleet_age_profile.csv"
 BASE_YEAR = 2025  # first NGFS projection year: utilisation is measured against it
 MODELS = ("GCAM", "MESSAGEix-GLOBIOM", "REMIND-MAgPIE")
 # US CPI-U annual averages (BLS): 2010 = 218.056, 2024 = 313.689.
@@ -139,6 +148,48 @@ def utilisation(scenario: str, horizon: str, region: str, fuel: object, model: s
         return 1.0
     now = float(np.interp(int(horizon), t["year"], t["generation_ej"]))
     return float(np.clip(now / base, 0.0, 1.0))
+
+
+@lru_cache(maxsize=1)
+def age_profile() -> pd.DataFrame:
+    """Fossil capacity (MW) by commissioning year, per NGFS region and fuel (WRI GPPD)."""
+    return pd.read_csv(AGE_PROFILE, comment="#")
+
+
+@lru_cache(maxsize=4096)
+def fleet_position(region: str, fuel: object, year: float) -> tuple[float, float] | None:
+    """Share of the fleet's capacity commissioned before the plant's year, and up to and including it.
+
+    ``None`` where the fleet or the plant's year is unknown.
+    """
+    if fuel is None or year is None or not np.isfinite(year):
+        return None
+    t = age_profile()
+    t = t[(t["region"] == price_region(region)) & (t["fuel"] == fuel)]
+    total = float(t["capacity_mw"].sum())
+    if total <= 0:
+        return None
+    y = int(year)
+    before = float(t.loc[t["commissioning_year"] < y, "capacity_mw"].sum()) / total
+    through = float(t.loc[t["commissioning_year"] <= y, "capacity_mw"].sum()) / total
+    return before, through
+
+
+def oldest_first_share(fleet_utilisation: float, position: tuple[float, float] | None) -> float:
+    """Output a plant keeps when its fleet falls to ``fleet_utilisation`` and closes oldest first.
+
+    The fleet closes its oldest (1 - u) of capacity. A plant whose cohort lies entirely before the cut
+    closes (0), one entirely after it runs at today's output (1), and a cohort straddling the cut keeps
+    the share of it beyond the cut. Unknown position: the fleet average.
+    """
+    u = float(np.clip(fleet_utilisation, 0.0, 1.0))
+    if position is None or u in (0.0, 1.0):
+        return u
+    before, through = position
+    cut = 1.0 - u
+    if through <= before:  # a cohort with no capacity in the profile: a point in the queue
+        return 1.0 if before >= cut else 0.0
+    return float(np.clip((through - cut) / (through - before), 0.0, 1.0))
 
 
 def annual_emissions(portfolio: pd.DataFrame, capacity_factor: pd.Series) -> pd.Series:

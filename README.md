@@ -221,11 +221,19 @@ asset (lat, lon) ──► hazard: flood depth at 9 return periods (2 to 1000 y)
       to tariffs). Fixed costs stay as output falls, so a plant losing a quarter of its output loses
       about a third of its EBITDA. A plant that can no longer cover its fixed costs retires: it runs
       at zero, emits nothing and loses today's whole EBITDA, rather than running at a loss.
+    - **Oldest plants close first** (default). Each plant is placed in its national (or world) fleet
+      by commissioning year, using the capacity-by-year profile of the WRI Global Power Plant Database
+      ([`fleet_age_profile.csv`](data/reference/fleet_age_profile.csv), built by
+      [`build_fleet_age_profile.py`](scripts/build_fleet_age_profile.py)). When the fleet's output
+      falls by a share c, its oldest c of capacity closes; newer plants keep today's output. A plant
+      with no commissioning year follows the fleet average, its expected outcome. The sidebar can
+      switch to every plant running less by the same share, or to today's output (carbon cost only).
 
     Assets in India use India's figures, others the world's (MESSAGEix-GLOBIOM reports South Asia,
     used as India's proxy). Prices and volumes always come from the same NGFS model; the central case
     is the median outcome of GCAM, MESSAGEix-GLOBIOM and REMIND-MAgPIE, and each can be chosen on its
-    own. The volume response can be switched off to see carbon cost on today's output alone.
+    own. For each scenario and horizon, the central case takes the model whose portfolio transition
+    cost is the median, so every plant follows the same model run.
 12. **Review flags.** An asset is flagged rather than trusted when the baseline 2-year flood puts
     more than 0.1 m of water above floor level with no defence (chronic flooding or a mislocated
     point), when its EAL exceeds 5% of value a year in any scenario, or when heat and drought
@@ -265,10 +273,10 @@ This is a **screening tool**, not an engineering or underwriting model.
   none, so event-year covenant breaches are a gross, before-insurance view.
 - **Cyclone damage curves** come from building losses and probably overstate damage to engineered
   plants. The range uses the paper's alternative calibration, which is usually milder.
-- **Transition is fleet-average and static.** Every plant of a fuel in a region follows that fuel's
-  NGFS generation; in reality the oldest and least efficient plants retire first while newer ones keep
-  running, so results are too uniform. Loans are held at today's terms at every horizon, though a
-  20-year loan made today has matured by 2050. Under any NGFS scenario stronger than NDCs, unabated coal
+- **Transition ranks plants by age only.** Plants close in order of commissioning year; real
+  closures also follow efficiency, contracts and local grid needs. The age profile is GPPD's (data to
+  about 2020; 38% of the global portfolio has no year and follows the fleet average). Loans are held at
+  today's terms at every horizon, though a 20-year loan made today has matured by 2050. Under any NGFS scenario stronger than NDCs, unabated coal
   is phased out by 2050 and most coal loans reach the bottom grade: read that as "stranded", not as a
   precise loss.
 - **Model disagreement.** The five riverine climate models disagree on direction at some sites,
@@ -304,7 +312,7 @@ stresstest/
   engine.py          runs the pipeline, review flags
   __main__.py        CLI
 app/                    Streamlit dashboard and its charts
-scripts/                cache prefetch, India power fleet portfolio builder
+scripts/                cache prefetch, power plant portfolios, NGFS data, fleet age profile
 data/                   portfolios, reference data, hazard cache
 docs/                   case study
 tests/                  offline tests against a synthetic hazard store
@@ -322,7 +330,8 @@ tests/                  offline tests against a synthetic hazard store
       screening, transition risk and NGFS scenario mapping
 - [x] **NGFS Phase 5 transition:** carbon prices and fossil generation for India and the world, three
       models; plants run less and retire as their fuel's generation falls
-- [ ] **Later:** age-ordered retirement, amortising loans, pluvial flood, nearest-land snapping for shoreline assets, backtesting
+- [x] **Oldest-first retirement** against each national fleet's age profile
+- [ ] **Later:** amortising loans, pluvial flood, nearest-land snapping for shoreline assets, backtesting
 
 ## Data sources and credits
 
@@ -332,7 +341,7 @@ tests/                  offline tests against a synthetic hazard store
 | Flood protection | FLOPROS (Scussolini et al., 2016, NHESS 16), via OS-Climate | see source |
 | Depth-damage curves | Huizinga, de Moel & Szewczyk (2017), *Global flood depth-damage functions*, EC JRC; tidy table from [OS-Climate physrisk](https://github.com/os-climate/physrisk) | JRC reuse policy; physrisk Apache-2.0 |
 | Heat indicators | OS-Climate chronic heat indicators (work loss, cooling degree days) from NEX-GDDP-CMIP6 | see source |
-| Power plants | WRI Global Power Plant Database v1.3.0 | CC BY 4.0 |
+| Power plants, fleet age profile | WRI Global Power Plant Database v1.3.0 | CC BY 4.0 |
 | Plant downtime curves | Luo et al. (2023), WRI working paper doi:10.46830/wriwp.21.00060; table via OS-Climate physrisk | see source; physrisk Apache-2.0 |
 | Cyclone wind | IRIS (Sparks & Toumi), via OS-Climate | see source |
 | Cyclone damage | Eberenz, Lüthi & Bresch (2021), NHESS 21; table via OS-Climate physrisk | CC BY 4.0 (paper); physrisk Apache-2.0 |

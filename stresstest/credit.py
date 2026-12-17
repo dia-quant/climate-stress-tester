@@ -27,8 +27,12 @@ plant it is the fall in EBITDA from three effects, each from the same NGFS model
 ``transition EBITDA = max(contribution x u - carbon - fixed costs, 0)`` and
 ``transition cost = EBITDA today - transition EBITDA``, where contribution is revenue x the
 contribution margin and fixed costs = contribution - EBITDA today. The central case is the median
-outcome across the three NGFS models. With ``volume_response`` off, plants keep today's output and
-the transition cost is the carbon cost alone. Other assets pay carbon on ``annual_emissions_t``.
+outcome across the three NGFS models. ``output_response`` says how a fuel's falling generation is shared
+among plants: ``oldest_first`` (default) closes plants in order of commissioning year while the rest run
+at today's output (by its place in its national fleet's age profile, ``transition.oldest_first_share``);
+``uniform`` has every plant run less by the same share; ``fixed`` keeps today's
+output, so the transition cost is the carbon cost alone. Other assets pay carbon on
+``annual_emissions_t``.
 
 Where the portfolio gives no ``loan_amount``, debt is sized as a project-finance
 lender would: the lower of an LTV cap and the amount a minimum DSCR supports.
@@ -48,7 +52,17 @@ import numpy as np
 import pandas as pd
 
 from .engine import TOTAL, StressTestResult
-from .transition import MEDIAN, MODELS, NONE, annual_emissions, carbon_price, price_region, utilisation
+from .transition import (
+    MEDIAN,
+    MODELS,
+    NONE,
+    annual_emissions,
+    carbon_price,
+    fleet_position,
+    oldest_first_share,
+    price_region,
+    utilisation,
+)
 
 HOURS_PER_YEAR = 8760.0
 
@@ -81,8 +95,8 @@ class CreditAssumptions:
     # Share of carbon cost recovered through tariffs (e.g. "change in law" clauses in regulated PPAs).
     # Results are highly sensitive to it.
     carbon_pass_through: float = 0.75
-    # Fossil plants run less (and retire) as their fuel's generation falls in the NGFS scenario.
-    volume_response: bool = True
+    # How fossil plants follow their fuel's falling generation in the NGFS scenario (see OUTPUT_RESPONSES).
+    output_response: str = "oldest_first"
     # Share of the climate-adjusted collateral value realised in a distressed sale. With the floor, typical
     # LGD lands near 20-25%, in line with published project-finance recovery studies.
     recovery_rate: float = 0.45
@@ -130,6 +144,19 @@ def _column(pf: pd.DataFrame, name: str, default: pd.Series | float) -> pd.Serie
     return default if isinstance(default, pd.Series) else pd.Series(default, index=pf.index, dtype=float)
 
 
+OUTPUT_RESPONSES = {
+    "oldest_first": "Oldest Plants Retire First",
+    "uniform": "All Plants Run Less Equally",
+    "fixed": "Output Unchanged (Carbon Only)",
+}
+
+
+def _commissioning_years(pf: pd.DataFrame, is_plant: pd.Series) -> pd.Series:
+    """Commissioning year per plant (NaN where unknown: such plants follow the fleet average)."""
+    years = pd.to_numeric(pf.get("commissioning_year", pd.Series(np.nan, index=pf.index)), errors="coerce")
+    return years.where(is_plant)
+
+
 def loan_book(portfolio: pd.DataFrame, a: CreditAssumptions) -> pd.DataFrame:
     """Per-asset loan and earnings inputs (portfolio columns override the defaults)."""
     pf = portfolio.set_index("asset_id")
@@ -156,33 +183,50 @@ def loan_book(portfolio: pd.DataFrame, a: CreditAssumptions) -> pd.DataFrame:
     book["contribution"] = np.where(is_plant, revenue * by_fuel(a.contribution_margin), 0.0)
     book["lost_per_day"] = book["contribution"] / 365.0
     book["fuel"] = fuel.where(is_plant, None)
+    book["capacity_mw"] = capacity
+    book["commissioning_year"] = _commissioning_years(pf, is_plant)
     book["insured_share"] = _column(pf, "insured_share", a.insured_share).clip(0, 1)
     book["is_plant"] = is_plant
     book["emissions_t"] = annual_emissions(portfolio, cf)
     return book
 
 
+def _plant_utilisation(m: pd.DataFrame, a: CreditAssumptions, transition: str, model: str) -> np.ndarray:
+    """Output of each row relative to today under ``a.output_response``."""
+    if a.output_response == "fixed":
+        return np.ones(len(m))
+    keys = zip(m["horizon"], m["carbon_region"], m["fuel"])
+    fleet = np.array([utilisation(transition, h, r, f, model) for h, r, f in keys])
+    if a.output_response == "uniform":
+        return fleet
+    if a.output_response != "oldest_first":
+        raise ValueError(f"Unknown output_response {a.output_response!r}; use one of {list(OUTPUT_RESPONSES)}")
+    # Oldest first: each plant's place in its national (or world) fleet by commissioning year.
+    positions = [
+        fleet_position(r, f, y) if pd.notna(f) else None
+        for r, f, y in zip(m["carbon_region"], m["fuel"], m["commissioning_year"])
+    ]
+    return np.array([oldest_first_share(u, pos) for u, pos in zip(fleet, positions)])
+
+
 def _transition_one(m: pd.DataFrame, a: CreditAssumptions, transition: str, model: str) -> dict[str, np.ndarray]:
     """Carbon price, utilisation, carbon cost and transition cost per row, for one NGFS model."""
-    keys = list(zip(m["horizon"], m["carbon_region"], m["fuel"]))
-    price = np.array([carbon_price(transition, h, r, model) for h, r, _ in keys])
-    if a.volume_response:
-        util = np.array([utilisation(transition, h, r, f, model) for h, r, f in keys])
-    else:
-        util = np.ones(len(m))
+    price = np.array([carbon_price(transition, h, r, model) for h, r in zip(m["horizon"], m["carbon_region"])])
+    util = _plant_utilisation(m, a, transition, model)
     carbon = m["emissions_t"].to_numpy() * util * price * (1 - a.carbon_pass_through)
-    if a.volume_response:
+    if a.output_response != "fixed":
         contribution = m["contribution"].to_numpy()
         ebitda = m["ebitda"].to_numpy()
         fixed = np.clip(contribution - ebitda, 0, None)
         running = contribution * util - carbon - fixed
-        # A plant that cannot cover its fixed costs is mothballed: it runs at zero, emits nothing and loses
-        # today's whole EBITDA.
-        retired = m["is_plant"].to_numpy(dtype=bool) & (running < 0)
+        # A plant closed by the fleet's decline, or one that cannot cover its fixed costs, is retired: it runs
+        # at zero, emits nothing and loses today's whole EBITDA.
+        is_plant = m["is_plant"].to_numpy(dtype=bool)
+        retired = is_plant & ((running < 0) | (util <= 0))
         util = np.where(retired, 0.0, util)
         carbon = np.where(retired, 0.0, carbon)
         plant_cost = ebitda - np.maximum(running, 0.0)
-        cost = np.where(m["is_plant"].to_numpy(dtype=bool), plant_cost, carbon)
+        cost = np.where(is_plant, plant_cost, carbon)
     else:
         retired = np.zeros(len(m), dtype=bool)
         cost = carbon
@@ -196,17 +240,23 @@ def _transition_one(m: pd.DataFrame, a: CreditAssumptions, transition: str, mode
 
 
 def _add_transition(m: pd.DataFrame, a: CreditAssumptions, transition: str, carbon_model: str) -> None:
-    """Transition columns; for the median case, each row takes the model with the median transition cost."""
+    """Transition columns. The median case takes, for each scenario and horizon, the NGFS model whose
+    portfolio transition cost is the median of the three, so every plant follows the same model run."""
     if carbon_model != MEDIAN:
         parts = _transition_one(m, a, transition, carbon_model)
+        chosen = np.full(len(m), carbon_model, dtype=object)
     else:
         runs = [_transition_one(m, a, transition, model) for model in MODELS]
-        costs = np.vstack([r["transition_cost"] for r in runs])
-        pick = np.argsort(costs, axis=0, kind="stable")[len(MODELS) // 2]
+        costs = pd.DataFrame({model: r["transition_cost"] for model, r in zip(MODELS, runs)})
+        totals = costs.groupby([m["scenario"].to_numpy(), m["horizon"].to_numpy()]).transform("sum")
+        order = np.argsort(totals.to_numpy(), axis=1, kind="stable")
+        pick = order[:, len(MODELS) // 2]
         rows = np.arange(len(m))
         parts = {k: np.vstack([r[k] for r in runs])[pick, rows] for k in runs[0]}
+        chosen = np.array(MODELS, dtype=object)[pick]
     for key, values in parts.items():
         m[key] = values
+    m["ngfs_model"] = np.where(m["scenario"] == "baseline", None, chosen) if transition != NONE else None
     m["output_loss"] = m["transition_cost"] - m["carbon_cost"]
 
 
@@ -309,9 +359,12 @@ def credit_metrics(
         "chronic_days",
         "emissions_t",
         "fuel",
+        "capacity_mw",
+        "commissioning_year",
         "contribution",
         "carbon_region",
         "carbon_price",
+        "ngfs_model",
         "utilisation",
         "retired",
         "carbon_cost",
