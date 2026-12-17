@@ -1,4 +1,4 @@
-"""Transition risk: carbon cost on plant earnings, under the NGFS Phase 5 scenarios.
+"""Transition risk: carbon cost and lost output for fossil plants, under the NGFS Phase 5 scenarios.
 
 Annual carbon cost = emissions x carbon price x (1 - pass-through to tariffs).
 
@@ -8,7 +8,7 @@ Annual carbon cost = emissions x carbon price x (1 - pass-through to tariffs).
 * **Carbon price.** NGFS Climate Scenarios Phase 5 (November 2024), variable
   ``Price|Carbon`` from the NGFS Scenario Explorer, in
   ``data/reference/ngfs_phase5_carbon_price.csv`` (rebuilt by
-  ``scripts/fetch_ngfs_carbon_prices.py``). Each asset takes its country's price
+  ``scripts/fetch_ngfs.py``). Each asset takes its country's price
   where the table has that country (India) and the world price otherwise. The
   central path is the median of the three NGFS models (GCAM, MESSAGEix-GLOBIOM,
   REMIND-MAgPIE); a single model can be chosen instead. MESSAGEix-GLOBIOM reports
@@ -16,6 +16,13 @@ Annual carbon cost = emissions x carbon price x (1 - pass-through to tariffs).
   2010 to 2024 US dollars with the US consumer price index.
 * **Pass-through.** Share of the carbon cost recovered through tariffs (for
   example under cost-plus power purchase agreements). The rest hits EBITDA.
+* **Utilisation (volume risk).** As carbon prices rise, fossil plants run less and
+  retire. The same NGFS model runs project electricity from unabated coal, gas and
+  oil plants (``Secondary Energy|Electricity|<fuel>|w/o CCS``, in
+  ``data/reference/ngfs_phase5_generation.csv``). A plant's utilisation in a horizon
+  is that generation relative to 2025, for its fuel and region, from the same model
+  as its carbon price. It is capped at 1: growth in a fuel's generation is served by
+  new plants, and an existing plant is not assumed to run more than it does today.
 
 Today (the baseline) carries no carbon price: India has no economy-wide explicit
 carbon price, and the NGFS paths are projections from 2025.
@@ -31,6 +38,9 @@ import pandas as pd
 from .config import REPO_ROOT
 
 PRICE_TABLE = REPO_ROOT / "data" / "reference" / "ngfs_phase5_carbon_price.csv"
+GENERATION_TABLE = REPO_ROOT / "data" / "reference" / "ngfs_phase5_generation.csv"
+BASE_YEAR = 2025  # first NGFS projection year: utilisation is measured against it
+MODELS = ("GCAM", "MESSAGEix-GLOBIOM", "REMIND-MAgPIE")
 # US CPI-U annual averages (BLS): 2010 = 218.056, 2024 = 313.689.
 USD2010_TO_USD2024 = 313.689 / 218.056
 PRICE_UNIT = "USD (2024) per tCO2"
@@ -97,6 +107,38 @@ def carbon_price(scenario: str, horizon: str, region: str = WORLD, model: str = 
     if model == MEDIAN:
         return float(np.median(list(by_model.values())))
     return by_model[model]
+
+
+@lru_cache(maxsize=1)
+def generation_table() -> pd.DataFrame:
+    """NGFS electricity from unabated fossil plants (EJ a year), by region, scenario, model, fuel and year."""
+    return pd.read_csv(GENERATION_TABLE, comment="#")
+
+
+@lru_cache(maxsize=1)
+def generation_fuels() -> frozenset[str]:
+    return frozenset(generation_table()["fuel"])
+
+
+@lru_cache(maxsize=2048)
+def utilisation(scenario: str, horizon: str, region: str, fuel: object, model: str) -> float:
+    """Output of an existing plant relative to today, 0 to 1, for one NGFS model.
+
+    The fuel's unabated generation in the horizon year relative to 2025, in the plant's region. Today,
+    no scenario, and fuels NGFS does not project (nuclear, other) stay at 1.
+    """
+    if scenario == NONE or horizon == "baseline" or fuel not in generation_fuels():
+        return 1.0
+    t = generation_table()
+    sel = (t["scenario"] == scenario) & (t["region"] == price_region(region))
+    t = t[sel & (t["model"] == model) & (t["fuel"] == fuel)].sort_values("year")
+    if t.empty:
+        raise KeyError(f"No NGFS generation for {fuel} in {region}, {scenario}, {model}")
+    base = float(np.interp(BASE_YEAR, t["year"], t["generation_ej"]))
+    if base <= 0:
+        return 1.0
+    now = float(np.interp(int(horizon), t["year"], t["generation_ej"]))
+    return float(np.clip(now / base, 0.0, 1.0))
 
 
 def annual_emissions(portfolio: pd.DataFrame, capacity_factor: pd.Series) -> pd.Series:

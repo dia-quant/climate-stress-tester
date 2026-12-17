@@ -1,49 +1,49 @@
-# NGFS Climate Scenarios Phase 5 (Nov 2024), NGFS Scenario Explorer (IIASA), variable Price|Carbon.
-# Regenerate with scripts/fetch_ngfs_carbon_prices.py
+# NGFS Climate Scenarios Phase 5 (Nov 2024), NGFS Scenario Explorer (IIASA): Price|Carbon.
+# Regenerate with scripts/fetch_ngfs.py
 scenario,ngfs_scenario,model,region,source_region,year,price_usd2010_per_t
 below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2020,0.0
-below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2025,0.199
-below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2030,90.466
-below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2035,141.36
-below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2040,195.079
-below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2045,279.534
-below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2050,377.754
-below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2055,466.362
-below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2060,617.506
-below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2065,804.003
-below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2070,1009.095
-below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2075,1346.555
-below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2080,1123.991
-below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2085,986.994
-below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2090,910.671
-below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2095,873.492
-below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2100,842.522
+below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2025,0.199272
+below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2030,90.465646
+below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2035,141.359807
+below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2040,195.078791
+below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2045,279.534378
+below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2050,377.754366
+below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2055,466.361578
+below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2060,617.506155
+below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2065,804.002829
+below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2070,1009.095425
+below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2075,1346.554768
+below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2080,1123.990771
+below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2085,986.993646
+below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2090,910.670988
+below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2095,873.491547
+below_2c,Below 2°C,GCAM,India,GCAM 6.0 NGFS|India,2100,842.521772
 below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.0
 below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,0.0
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,50.909
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,54.641
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,71.486
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,87.521
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,111.359
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,121.132
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,150.595
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,251.374
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,425.441
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,277.189
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,270.132
-below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2020,1.12
-below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2025,5.911
-below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2030,12.868
-below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2035,26.34
-below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2040,49.374
-below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2045,85.298
-below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2050,137.161
-below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2055,159.266
-below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2060,181.371
-below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2070,225.58
-below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2080,266.91
-below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2090,308.24
-below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2100,349.57
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,50.909386
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,54.641102
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,71.485754
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,87.520555
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,111.358943
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,121.131951
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,150.595011
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,251.373736
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,425.44069
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,277.189482
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,270.132458
+below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2020,1.120001
+below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2025,5.910666
+below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2030,12.867915
+below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2035,26.339727
+below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2040,49.373533
+below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2045,85.298219
+below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2050,137.161214
+below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2055,159.265973
+below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2060,181.370733
+below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2070,225.580252
+below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2080,266.910234
+below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2090,308.240215
+below_2c,Below 2°C,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2100,349.570197
 current_policies,Current Policies,GCAM,India,GCAM 6.0 NGFS|India,2020,0.0
 current_policies,Current Policies,GCAM,India,GCAM 6.0 NGFS|India,2025,0.0
 current_policies,Current Policies,GCAM,India,GCAM 6.0 NGFS|India,2030,0.0
@@ -63,288 +63,288 @@ current_policies,Current Policies,GCAM,India,GCAM 6.0 NGFS|India,2095,0.0
 current_policies,Current Policies,GCAM,India,GCAM 6.0 NGFS|India,2100,0.0
 current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.0
 current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,0.0
-current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,3.113
-current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,3.43
-current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,3.747
-current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,4.064
-current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,4.382
-current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,4.699
-current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,5.016
-current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,5.65
-current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,6.284
-current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,6.919
-current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,7.553
-current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2020,1.12
-current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2025,1.225
-current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2030,1.54
-current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2035,2.065
-current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2040,2.8
-current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2045,3.745
-current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2050,4.9
-current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2055,6.265
-current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2060,7.84
-current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2070,11.62
-current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2080,16.24
-current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2090,21.7
-current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2100,28.0
+current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,3.113075
+current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,3.430196
+current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,3.747318
+current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,4.064439
+current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,4.38156
+current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,4.698681
+current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,5.015803
+current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,5.650045
+current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,6.284288
+current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,6.91853
+current_policies,Current Policies,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,7.552773
+current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2020,1.120001
+current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2025,1.225001
+current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2030,1.540001
+current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2035,2.065002
+current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2040,2.800003
+current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2045,3.745003
+current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2050,4.900004
+current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2055,6.265006
+current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2060,7.840007
+current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2070,11.620011
+current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2080,16.240015
+current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2090,21.70002
+current_policies,Current Policies,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2100,28.000025
 delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2020,0.0
 delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2025,0.0
 delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2030,0.0
-delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2035,90.531
-delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2040,136.11
-delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2045,191.163
-delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2050,301.391
-delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2055,465.167
-delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2060,731.161
-delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2065,1012.961
-delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2070,1092.103
-delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2075,1023.495
-delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2080,1041.909
-delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2085,947.921
-delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2090,894.651
-delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2095,864.305
-delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2100,849.616
+delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2035,90.531091
+delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2040,136.110122
+delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2045,191.16282
+delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2050,301.391193
+delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2055,465.166775
+delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2060,731.161222
+delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2065,1012.960962
+delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2070,1092.103188
+delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2075,1023.495068
+delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2080,1041.909082
+delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2085,947.920712
+delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2090,894.650713
+delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2095,864.305212
+delayed_transition,Delayed transition,GCAM,India,GCAM 6.0 NGFS|India,2100,849.61617
 delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.0
 delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,0.0
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,3.113
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,49.773
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,73.814
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,86.265
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,110.984
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,135.809
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,139.461
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,250.509
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,438.541
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,296.57
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,264.679
-delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2020,1.12
-delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2025,1.225
-delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2030,1.54
-delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2035,46.897
-delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2040,98.806
-delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2045,173.853
-delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2050,266.732
-delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2055,326.315
-delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2060,385.898
-delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2070,505.063
-delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2080,531.873
-delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2090,558.682
-delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2100,585.491
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,3.113075
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,49.772525
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,73.814073
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,86.265209
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,110.983976
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,135.808754
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,139.460742
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,250.509034
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,438.540966
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,296.570078
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,264.679465
+delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2020,1.120001
+delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2025,1.225001
+delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2030,1.540001
+delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2035,46.896555
+delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2040,98.806494
+delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2045,173.852554
+delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2050,266.732119
+delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2055,326.31495
+delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2060,385.89778
+delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2070,505.063442
+delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2080,531.872526
+delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2090,558.681611
+delayed_transition,Delayed transition,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2100,585.490696
 fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2020,0.0
-fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2025,0.049
-fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2030,0.155
-fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2035,57.757
-fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2040,99.23
-fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2045,127.964
-fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2050,161.658
-fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2055,211.997
-fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2060,288.905
-fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2065,316.111
-fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2070,325.915
-fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2075,342.757
-fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2080,309.988
-fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2085,300.378
-fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2090,296.287
-fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2095,289.578
-fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2100,273.612
+fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2025,0.048826
+fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2030,0.155076
+fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2035,57.756709
+fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2040,99.230415
+fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2045,127.963558
+fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2050,161.658012
+fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2055,211.996817
+fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2060,288.904887
+fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2065,316.110828
+fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2070,325.914823
+fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2075,342.75699
+fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2080,309.987569
+fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2085,300.377885
+fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2090,296.286616
+fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2095,289.577532
+fragmented_world,Fragmented World,GCAM,India,GCAM 6.0 NGFS|India,2100,273.612242
 fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.0
 fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,0.0
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,3.113
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,32.08
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,36.565
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,46.667
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,59.56
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,76.015
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,97.017
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,138.85
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,337.793
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,112.794
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,135.915
-fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2020,1.12
-fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2025,1.225
-fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2030,1.54
-fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2035,16.944
-fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2040,39.997
-fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2045,70.699
-fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2050,101.612
-fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2055,132.734
-fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2060,164.066
-fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2070,227.361
-fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2080,215.386
-fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2090,204.25
-fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2100,193.955
-low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2020,0.272
-low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2025,5.808
-low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2030,98.73
-low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2035,166.931
-low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2040,276.783
-low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2045,497.831
-low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2050,824.393
-low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2055,857.79
-low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2060,861.779
-low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2065,743.13
-low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2070,716.129
-low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2075,739.872
-low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2080,789.293
-low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2085,836.651
-low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2090,854.887
-low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2095,848.558
-low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2100,823.93
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,3.113075
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,32.0796
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,36.564705
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,46.666859
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,59.560051
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,76.015395
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,97.017048
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,138.849736
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,337.79318
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,112.79411
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,135.914613
+fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2020,1.120001
+fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2025,1.225001
+fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2030,1.540001
+fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2035,16.943701
+fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2040,39.996751
+fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2045,70.69915
+fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2050,101.61155
+fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2055,132.73395
+fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2060,164.06635
+fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2070,227.36115
+fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2080,215.385682
+fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2090,204.250215
+fragmented_world,Fragmented World,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2100,193.954748
+low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2020,0.272035
+low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2025,5.807773
+low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2030,98.730454
+low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2035,166.930647
+low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2040,276.783021
+low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2045,497.830988
+low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2050,824.393022
+low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2055,857.789611
+low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2060,861.779176
+low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2065,743.129918
+low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2070,716.129036
+low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2075,739.872117
+low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2080,789.293116
+low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2085,836.651116
+low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2090,854.887357
+low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2095,848.557798
+low_demand,Low demand,GCAM,India,GCAM 6.0 NGFS|India,2100,823.929984
 low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.0
 low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,0.0
-low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,84.282
-low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,140.948
-low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,166.275
-low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,191.839
-low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,255.222
-low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,284.367
-low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,306.873
-low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,372.125
-low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,617.357
-low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,176.508
-low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,187.795
-low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2020,1.12
-low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2025,19.125
-low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2030,44.484
-low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2035,91.421
-low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2040,172.449
-low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2045,300.081
-low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2050,486.828
-low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2055,492.428
-low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2060,498.028
-low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2070,509.228
-low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2080,520.428
-low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2090,531.628
-low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2100,542.828
+low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,84.282242
+low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,140.947596
+low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,166.27545
+low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,191.839039
+low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,255.22158
+low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,284.366609
+low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,306.873205
+low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,372.124525
+low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,617.357486
+low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,176.507807
+low_demand,Low demand,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,187.795107
+low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2020,1.120001
+low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2025,19.125164
+low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2030,44.483716
+low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2035,91.42112
+low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2040,172.449483
+low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2045,300.080914
+low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2050,486.82752
+low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2055,492.427525
+low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2060,498.02753
+low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2070,509.22754
+low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2080,520.42755
+low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2090,531.62756
+low_demand,Low demand,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2100,542.827571
 ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2020,0.0
-ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2025,6.44
-ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2030,12.039
-ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2035,26.727
-ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2040,28.67
-ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2045,30.24
-ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2050,31.159
-ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2055,25.946
-ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2060,29.729
-ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2065,35.7
-ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2070,38.77
-ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2075,42.979
-ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2080,29.79
-ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2085,43.811
-ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2090,59.289
-ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2095,70.125
-ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2100,74.672
+ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2025,6.439903
+ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2030,12.039061
+ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2035,26.72678
+ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2040,28.669558
+ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2045,30.23988
+ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2050,31.158546
+ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2055,25.946396
+ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2060,29.729207
+ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2065,35.700367
+ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2070,38.769686
+ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2075,42.978987
+ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2080,29.789609
+ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2085,43.811215
+ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2090,59.289074
+ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2095,70.124568
+ndcs,Nationally Determined Contributions (NDCs),GCAM,India,GCAM 6.0 NGFS|India,2100,74.672259
 ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.0
 ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,0.0
 ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,0.0
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,7.976
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,15.951
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,23.927
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,31.903
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,39.879
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,47.854
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,63.806
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,79.757
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,95.709
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,111.66
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2020,1.12
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2025,24.68
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2030,48.239
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2035,50.218
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2040,52.252
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2045,54.341
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2050,56.482
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2055,58.675
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2060,60.917
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2070,65.538
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2080,73.12
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2090,87.52
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2100,101.92
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,7.975728
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,15.951456
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,23.927184
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,31.902912
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,39.87864
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,47.854368
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,63.805824
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,79.75728
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,95.708736
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,111.660192
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2020,1.120001
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2025,24.67969
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2030,48.239378
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2035,50.217985
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2040,52.252083
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2045,54.340658
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2050,56.482339
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2055,58.675357
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2060,60.917495
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2070,65.537743
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2080,73.120066
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2090,87.52008
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2100,101.920093
 net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2020,0.0
-net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2025,6.305
-net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2030,101.543
-net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2035,175.784
-net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2040,299.162
-net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2045,511.284
-net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2050,805.239
-net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2055,968.1
-net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2060,1216.991
-net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2065,991.918
-net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2070,927.034
-net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2075,936.613
-net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2080,1001.964
-net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2085,1067.666
-net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2090,1124.02
-net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2095,1195.361
-net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2100,1222.051
+net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2025,6.304712
+net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2030,101.543408
+net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2035,175.783761
+net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2040,299.162208
+net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2045,511.283884
+net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2050,805.238974
+net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2055,968.100057
+net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2060,1216.991051
+net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2065,991.917555
+net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2070,927.034408
+net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2075,936.613499
+net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2080,1001.963818
+net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2085,1067.66555
+net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2090,1124.01971
+net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2095,1195.360579
+net_zero_2050,Net Zero 2050,GCAM,India,GCAM 6.0 NGFS|India,2100,1222.051391
 net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.0
 net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,0.0
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,257.036
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,299.145
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,298.667
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,361.93
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,451.423
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,528.023
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,730.454
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,966.547
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,922.396
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,401.074
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,426.924
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2020,1.12
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2025,31.652
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2030,73.621
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2035,151.302
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2040,285.404
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2045,496.634
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2050,708.799
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2055,742.399
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2060,775.999
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2070,843.199
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2080,910.4
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2090,977.6
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2100,1044.8
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,257.036458
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,299.145045
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,298.667438
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,361.930496
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,451.422695
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,528.023348
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,730.45415
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,966.547003
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,922.39587
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,401.07445
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,426.923931
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2020,1.120001
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2025,31.652166
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2030,73.620594
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2035,151.302043
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2040,285.404064
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2045,496.634208
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2050,708.799347
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2055,742.399377
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2060,775.999408
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2070,843.199469
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2080,910.39953
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2090,977.599591
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,India,REMIND-MAgPIE 3.3-4.8|India,2100,1044.799652
 below_2c,Below 2°C,GCAM,World,World,2020,0.0
-below_2c,Below 2°C,GCAM,World,World,2025,5.587
-below_2c,Below 2°C,GCAM,World,World,2030,76.676
-below_2c,Below 2°C,GCAM,World,World,2035,128.239
-below_2c,Below 2°C,GCAM,World,World,2040,184.564
-below_2c,Below 2°C,GCAM,World,World,2045,251.455
-below_2c,Below 2°C,GCAM,World,World,2050,344.266
-below_2c,Below 2°C,GCAM,World,World,2055,455.916
-below_2c,Below 2°C,GCAM,World,World,2060,626.409
-below_2c,Below 2°C,GCAM,World,World,2065,826.138
-below_2c,Below 2°C,GCAM,World,World,2070,987.155
-below_2c,Below 2°C,GCAM,World,World,2075,1292.86
-below_2c,Below 2°C,GCAM,World,World,2080,1078.441
-below_2c,Below 2°C,GCAM,World,World,2085,937.539
-below_2c,Below 2°C,GCAM,World,World,2090,852.041
-below_2c,Below 2°C,GCAM,World,World,2095,804.899
-below_2c,Below 2°C,GCAM,World,World,2100,768.684
+below_2c,Below 2°C,GCAM,World,World,2025,5.587361
+below_2c,Below 2°C,GCAM,World,World,2030,76.676325
+below_2c,Below 2°C,GCAM,World,World,2035,128.23941
+below_2c,Below 2°C,GCAM,World,World,2040,184.564186
+below_2c,Below 2°C,GCAM,World,World,2045,251.455476
+below_2c,Below 2°C,GCAM,World,World,2050,344.266451
+below_2c,Below 2°C,GCAM,World,World,2055,455.916031
+below_2c,Below 2°C,GCAM,World,World,2060,626.409212
+below_2c,Below 2°C,GCAM,World,World,2065,826.138427
+below_2c,Below 2°C,GCAM,World,World,2070,987.155014
+below_2c,Below 2°C,GCAM,World,World,2075,1292.859862
+below_2c,Below 2°C,GCAM,World,World,2080,1078.44118
+below_2c,Below 2°C,GCAM,World,World,2085,937.53885
+below_2c,Below 2°C,GCAM,World,World,2090,852.04063
+below_2c,Below 2°C,GCAM,World,World,2095,804.899303
+below_2c,Below 2°C,GCAM,World,World,2100,768.683736
 below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2020,0.0
 below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2025,0.0
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2030,49.929
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2035,54.827
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2040,66.422
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2045,88.036
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2050,112.025
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2055,128.597
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2060,156.286
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2070,251.752
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2080,386.511
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2090,279.81
-below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2100,259.788
-below_2c,Below 2°C,REMIND-MAgPIE,World,World,2020,11.171
-below_2c,Below 2°C,REMIND-MAgPIE,World,World,2025,18.414
-below_2c,Below 2°C,REMIND-MAgPIE,World,World,2030,32.113
-below_2c,Below 2°C,REMIND-MAgPIE,World,World,2035,48.735
-below_2c,Below 2°C,REMIND-MAgPIE,World,World,2040,70.016
-below_2c,Below 2°C,REMIND-MAgPIE,World,World,2045,98.09
-below_2c,Below 2°C,REMIND-MAgPIE,World,World,2050,135.003
-below_2c,Below 2°C,REMIND-MAgPIE,World,World,2055,156.031
-below_2c,Below 2°C,REMIND-MAgPIE,World,World,2060,177.04
-below_2c,Below 2°C,REMIND-MAgPIE,World,World,2070,219.163
-below_2c,Below 2°C,REMIND-MAgPIE,World,World,2080,260.946
-below_2c,Below 2°C,REMIND-MAgPIE,World,World,2090,302.731
-below_2c,Below 2°C,REMIND-MAgPIE,World,World,2100,344.54
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2030,49.92895
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2035,54.827402
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2040,66.422312
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2045,88.036035
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2050,112.024743
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2055,128.597254
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2060,156.286315
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2070,251.752202
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2080,386.510777
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2090,279.810091
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,World,World,2100,259.787695
+below_2c,Below 2°C,REMIND-MAgPIE,World,World,2020,11.170512
+below_2c,Below 2°C,REMIND-MAgPIE,World,World,2025,18.414182
+below_2c,Below 2°C,REMIND-MAgPIE,World,World,2030,32.113373
+below_2c,Below 2°C,REMIND-MAgPIE,World,World,2035,48.734673
+below_2c,Below 2°C,REMIND-MAgPIE,World,World,2040,70.016336
+below_2c,Below 2°C,REMIND-MAgPIE,World,World,2045,98.089856
+below_2c,Below 2°C,REMIND-MAgPIE,World,World,2050,135.003447
+below_2c,Below 2°C,REMIND-MAgPIE,World,World,2055,156.030734
+below_2c,Below 2°C,REMIND-MAgPIE,World,World,2060,177.039858
+below_2c,Below 2°C,REMIND-MAgPIE,World,World,2070,219.163271
+below_2c,Below 2°C,REMIND-MAgPIE,World,World,2080,260.945616
+below_2c,Below 2°C,REMIND-MAgPIE,World,World,2090,302.730778
+below_2c,Below 2°C,REMIND-MAgPIE,World,World,2100,344.539787
 current_policies,Current Policies,GCAM,World,World,2020,0.0
 current_policies,Current Policies,GCAM,World,World,2025,0.0
 current_policies,Current Policies,GCAM,World,World,2030,0.0
@@ -364,242 +364,242 @@ current_policies,Current Policies,GCAM,World,World,2095,0.0
 current_policies,Current Policies,GCAM,World,World,2100,0.0
 current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2020,0.0
 current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2025,0.0
-current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2030,2.411
-current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2035,2.794
-current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2040,3.185
-current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2045,3.597
-current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2050,4.002
-current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2055,4.405
-current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2060,4.79
-current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2070,5.56
-current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2080,6.259
-current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2090,6.911
-current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2100,7.553
-current_policies,Current Policies,REMIND-MAgPIE,World,World,2020,11.171
-current_policies,Current Policies,REMIND-MAgPIE,World,World,2025,10.693
-current_policies,Current Policies,REMIND-MAgPIE,World,World,2030,10.296
-current_policies,Current Policies,REMIND-MAgPIE,World,World,2035,10.156
-current_policies,Current Policies,REMIND-MAgPIE,World,World,2040,10.251
-current_policies,Current Policies,REMIND-MAgPIE,World,World,2045,10.59
-current_policies,Current Policies,REMIND-MAgPIE,World,World,2050,11.127
-current_policies,Current Policies,REMIND-MAgPIE,World,World,2055,11.921
-current_policies,Current Policies,REMIND-MAgPIE,World,World,2060,12.848
-current_policies,Current Policies,REMIND-MAgPIE,World,World,2070,15.459
-current_policies,Current Policies,REMIND-MAgPIE,World,World,2080,18.83
-current_policies,Current Policies,REMIND-MAgPIE,World,World,2090,23.018
-current_policies,Current Policies,REMIND-MAgPIE,World,World,2100,28.0
+current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2030,2.411233
+current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2035,2.793729
+current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2040,3.185134
+current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2045,3.597031
+current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2050,4.001786
+current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2055,4.405297
+current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2060,4.789937
+current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2070,5.560162
+current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2080,6.258722
+current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2090,6.911211
+current_policies,Current Policies,MESSAGEix-GLOBIOM,World,World,2100,7.552773
+current_policies,Current Policies,REMIND-MAgPIE,World,World,2020,11.170512
+current_policies,Current Policies,REMIND-MAgPIE,World,World,2025,10.693263
+current_policies,Current Policies,REMIND-MAgPIE,World,World,2030,10.295613
+current_policies,Current Policies,REMIND-MAgPIE,World,World,2035,10.155811
+current_policies,Current Policies,REMIND-MAgPIE,World,World,2040,10.251047
+current_policies,Current Policies,REMIND-MAgPIE,World,World,2045,10.589696
+current_policies,Current Policies,REMIND-MAgPIE,World,World,2050,11.127344
+current_policies,Current Policies,REMIND-MAgPIE,World,World,2055,11.920535
+current_policies,Current Policies,REMIND-MAgPIE,World,World,2060,12.847875
+current_policies,Current Policies,REMIND-MAgPIE,World,World,2070,15.459263
+current_policies,Current Policies,REMIND-MAgPIE,World,World,2080,18.829933
+current_policies,Current Policies,REMIND-MAgPIE,World,World,2090,23.018209
+current_policies,Current Policies,REMIND-MAgPIE,World,World,2100,28.000025
 delayed_transition,Delayed transition,GCAM,World,World,2020,0.0
 delayed_transition,Delayed transition,GCAM,World,World,2025,0.0
 delayed_transition,Delayed transition,GCAM,World,World,2030,0.0
-delayed_transition,Delayed transition,GCAM,World,World,2035,76.193
-delayed_transition,Delayed transition,GCAM,World,World,2040,153.978
-delayed_transition,Delayed transition,GCAM,World,World,2045,265.394
-delayed_transition,Delayed transition,GCAM,World,World,2050,529.226
-delayed_transition,Delayed transition,GCAM,World,World,2055,629.869
-delayed_transition,Delayed transition,GCAM,World,World,2060,944.57
-delayed_transition,Delayed transition,GCAM,World,World,2065,892.285
-delayed_transition,Delayed transition,GCAM,World,World,2070,952.246
-delayed_transition,Delayed transition,GCAM,World,World,2075,997.466
-delayed_transition,Delayed transition,GCAM,World,World,2080,1101.727
-delayed_transition,Delayed transition,GCAM,World,World,2085,965.761
-delayed_transition,Delayed transition,GCAM,World,World,2090,876.574
-delayed_transition,Delayed transition,GCAM,World,World,2095,813.989
-delayed_transition,Delayed transition,GCAM,World,World,2100,768.902
+delayed_transition,Delayed transition,GCAM,World,World,2035,76.192701
+delayed_transition,Delayed transition,GCAM,World,World,2040,153.977774
+delayed_transition,Delayed transition,GCAM,World,World,2045,265.394342
+delayed_transition,Delayed transition,GCAM,World,World,2050,529.225799
+delayed_transition,Delayed transition,GCAM,World,World,2055,629.868691
+delayed_transition,Delayed transition,GCAM,World,World,2060,944.569698
+delayed_transition,Delayed transition,GCAM,World,World,2065,892.284792
+delayed_transition,Delayed transition,GCAM,World,World,2070,952.245543
+delayed_transition,Delayed transition,GCAM,World,World,2075,997.466195
+delayed_transition,Delayed transition,GCAM,World,World,2080,1101.727005
+delayed_transition,Delayed transition,GCAM,World,World,2085,965.760718
+delayed_transition,Delayed transition,GCAM,World,World,2090,876.573851
+delayed_transition,Delayed transition,GCAM,World,World,2095,813.989002
+delayed_transition,Delayed transition,GCAM,World,World,2100,768.902018
 delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2020,0.0
 delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2025,0.0
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2030,2.411
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2035,50.878
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2040,75.883
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2045,85.512
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2050,111.096
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2055,137.45
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2060,164.556
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2070,248.102
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2080,386.382
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2090,296.489
-delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2100,252.336
-delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2020,11.171
-delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2025,10.693
-delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2030,10.296
-delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2035,98.899
-delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2040,160.2
-delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2045,234.973
-delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2050,320.453
-delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2055,351.253
-delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2060,382.979
-delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2070,412.705
-delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2080,435.825
-delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2090,464.145
-delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2100,495.516
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2030,2.411233
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2035,50.878139
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2040,75.883488
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2045,85.511668
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2050,111.095912
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2055,137.449848
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2060,164.556414
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2070,248.102179
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2080,386.38198
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2090,296.488723
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,World,World,2100,252.335675
+delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2020,11.170512
+delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2025,10.693263
+delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2030,10.295613
+delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2035,98.898683
+delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2040,160.199773
+delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2045,234.973192
+delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2050,320.453271
+delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2055,351.252863
+delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2060,382.978515
+delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2070,412.705239
+delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2080,435.824858
+delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2090,464.145422
+delayed_transition,Delayed transition,REMIND-MAgPIE,World,World,2100,495.516129
 fragmented_world,Fragmented World,GCAM,World,World,2020,0.0
-fragmented_world,Fragmented World,GCAM,World,World,2025,0.252
-fragmented_world,Fragmented World,GCAM,World,World,2030,1.0
-fragmented_world,Fragmented World,GCAM,World,World,2035,37.172
-fragmented_world,Fragmented World,GCAM,World,World,2040,70.297
-fragmented_world,Fragmented World,GCAM,World,World,2045,98.435
-fragmented_world,Fragmented World,GCAM,World,World,2050,133.219
-fragmented_world,Fragmented World,GCAM,World,World,2055,150.618
-fragmented_world,Fragmented World,GCAM,World,World,2060,183.111
-fragmented_world,Fragmented World,GCAM,World,World,2065,160.697
-fragmented_world,Fragmented World,GCAM,World,World,2070,148.782
-fragmented_world,Fragmented World,GCAM,World,World,2075,144.495
-fragmented_world,Fragmented World,GCAM,World,World,2080,133.424
-fragmented_world,Fragmented World,GCAM,World,World,2085,126.935
-fragmented_world,Fragmented World,GCAM,World,World,2090,120.165
-fragmented_world,Fragmented World,GCAM,World,World,2095,113.103
-fragmented_world,Fragmented World,GCAM,World,World,2100,107.718
+fragmented_world,Fragmented World,GCAM,World,World,2025,0.251811
+fragmented_world,Fragmented World,GCAM,World,World,2030,0.999573
+fragmented_world,Fragmented World,GCAM,World,World,2035,37.171601
+fragmented_world,Fragmented World,GCAM,World,World,2040,70.297397
+fragmented_world,Fragmented World,GCAM,World,World,2045,98.435445
+fragmented_world,Fragmented World,GCAM,World,World,2050,133.219137
+fragmented_world,Fragmented World,GCAM,World,World,2055,150.617891
+fragmented_world,Fragmented World,GCAM,World,World,2060,183.110582
+fragmented_world,Fragmented World,GCAM,World,World,2065,160.697475
+fragmented_world,Fragmented World,GCAM,World,World,2070,148.781861
+fragmented_world,Fragmented World,GCAM,World,World,2075,144.494506
+fragmented_world,Fragmented World,GCAM,World,World,2080,133.42393
+fragmented_world,Fragmented World,GCAM,World,World,2085,126.934557
+fragmented_world,Fragmented World,GCAM,World,World,2090,120.164667
+fragmented_world,Fragmented World,GCAM,World,World,2095,113.103121
+fragmented_world,Fragmented World,GCAM,World,World,2100,107.717661
 fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2020,0.0
 fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2025,0.0
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2030,2.411
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2035,13.96
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2040,14.602
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2045,19.367
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2050,66.261
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2055,41.915
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2060,141.501
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2070,83.061
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2080,170.281
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2090,76.589
-fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2100,86.255
-fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2020,11.171
-fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2025,10.693
-fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2030,10.296
-fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2035,22.132
-fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2040,33.802
-fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2045,45.644
-fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2050,57.094
-fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2055,60.833
-fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2060,65.31
-fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2070,70.115
-fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2080,68.262
-fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2090,67.237
-fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2100,67.587
-low_demand,Low demand,GCAM,World,World,2020,1.286
-low_demand,Low demand,GCAM,World,World,2025,12.328
-low_demand,Low demand,GCAM,World,World,2030,94.957
-low_demand,Low demand,GCAM,World,World,2035,183.592
-low_demand,Low demand,GCAM,World,World,2040,303.618
-low_demand,Low demand,GCAM,World,World,2045,598.541
-low_demand,Low demand,GCAM,World,World,2050,1076.161
-low_demand,Low demand,GCAM,World,World,2055,873.527
-low_demand,Low demand,GCAM,World,World,2060,832.031
-low_demand,Low demand,GCAM,World,World,2065,760.077
-low_demand,Low demand,GCAM,World,World,2070,748.766
-low_demand,Low demand,GCAM,World,World,2075,778.41
-low_demand,Low demand,GCAM,World,World,2080,824.59
-low_demand,Low demand,GCAM,World,World,2085,838.999
-low_demand,Low demand,GCAM,World,World,2090,836.33
-low_demand,Low demand,GCAM,World,World,2095,819.78
-low_demand,Low demand,GCAM,World,World,2100,795.422
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2030,2.411233
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2035,13.960092
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2040,14.601867
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2045,19.366535
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2050,66.2609
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2055,41.914616
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2060,141.500667
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2070,83.060949
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2080,170.281047
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2090,76.589144
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,World,World,2100,86.254902
+fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2020,11.170512
+fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2025,10.693263
+fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2030,10.295613
+fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2035,22.131613
+fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2040,33.802137
+fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2045,45.644306
+fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2050,57.094104
+fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2055,60.832611
+fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2060,65.310357
+fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2070,70.115222
+fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2080,68.261895
+fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2090,67.236667
+fragmented_world,Fragmented World,REMIND-MAgPIE,World,World,2100,67.586792
+low_demand,Low demand,GCAM,World,World,2020,1.285641
+low_demand,Low demand,GCAM,World,World,2025,12.328044
+low_demand,Low demand,GCAM,World,World,2030,94.956635
+low_demand,Low demand,GCAM,World,World,2035,183.59223
+low_demand,Low demand,GCAM,World,World,2040,303.617997
+low_demand,Low demand,GCAM,World,World,2045,598.540924
+low_demand,Low demand,GCAM,World,World,2050,1076.160819
+low_demand,Low demand,GCAM,World,World,2055,873.527138
+low_demand,Low demand,GCAM,World,World,2060,832.030699
+low_demand,Low demand,GCAM,World,World,2065,760.076877
+low_demand,Low demand,GCAM,World,World,2070,748.766233
+low_demand,Low demand,GCAM,World,World,2075,778.40996
+low_demand,Low demand,GCAM,World,World,2080,824.590443
+low_demand,Low demand,GCAM,World,World,2085,838.999334
+low_demand,Low demand,GCAM,World,World,2090,836.329737
+low_demand,Low demand,GCAM,World,World,2095,819.780223
+low_demand,Low demand,GCAM,World,World,2100,795.422481
 low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2020,0.0
 low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2025,0.0
-low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2030,98.188
-low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2035,127.398
-low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2040,170.144
-low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2045,198.474
-low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2050,242.866
-low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2055,287.542
-low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2060,358.555
-low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2070,386.64
-low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2080,402.488
-low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2090,127.735
-low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2100,139.362
-low_demand,Low demand,REMIND-MAgPIE,World,World,2020,11.171
-low_demand,Low demand,REMIND-MAgPIE,World,World,2025,59.347
-low_demand,Low demand,REMIND-MAgPIE,World,World,2030,110.898
-low_demand,Low demand,REMIND-MAgPIE,World,World,2035,171.419
-low_demand,Low demand,REMIND-MAgPIE,World,World,2040,248.315
-low_demand,Low demand,REMIND-MAgPIE,World,World,2045,351.769
-low_demand,Low demand,REMIND-MAgPIE,World,World,2050,486.828
-low_demand,Low demand,REMIND-MAgPIE,World,World,2055,492.428
-low_demand,Low demand,REMIND-MAgPIE,World,World,2060,498.028
-low_demand,Low demand,REMIND-MAgPIE,World,World,2070,509.228
-low_demand,Low demand,REMIND-MAgPIE,World,World,2080,520.428
-low_demand,Low demand,REMIND-MAgPIE,World,World,2090,531.628
-low_demand,Low demand,REMIND-MAgPIE,World,World,2100,542.828
+low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2030,98.1884
+low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2035,127.398348
+low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2040,170.144243
+low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2045,198.47391
+low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2050,242.866387
+low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2055,287.542486
+low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2060,358.5554
+low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2070,386.640165
+low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2080,402.4879
+low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2090,127.734951
+low_demand,Low demand,MESSAGEix-GLOBIOM,World,World,2100,139.361774
+low_demand,Low demand,REMIND-MAgPIE,World,World,2020,11.170512
+low_demand,Low demand,REMIND-MAgPIE,World,World,2025,59.34716
+low_demand,Low demand,REMIND-MAgPIE,World,World,2030,110.897956
+low_demand,Low demand,REMIND-MAgPIE,World,World,2035,171.419417
+low_demand,Low demand,REMIND-MAgPIE,World,World,2040,248.315203
+low_demand,Low demand,REMIND-MAgPIE,World,World,2045,351.769452
+low_demand,Low demand,REMIND-MAgPIE,World,World,2050,486.82752
+low_demand,Low demand,REMIND-MAgPIE,World,World,2055,492.427525
+low_demand,Low demand,REMIND-MAgPIE,World,World,2060,498.02753
+low_demand,Low demand,REMIND-MAgPIE,World,World,2070,509.22754
+low_demand,Low demand,REMIND-MAgPIE,World,World,2080,520.42755
+low_demand,Low demand,REMIND-MAgPIE,World,World,2090,531.62756
+low_demand,Low demand,REMIND-MAgPIE,World,World,2100,542.827571
 ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2020,0.0
-ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2025,5.02
-ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2030,33.369
-ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2035,38.278
-ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2040,48.914
-ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2045,54.178
-ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2050,60.433
-ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2055,66.671
-ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2060,74.237
-ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2065,81.123
-ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2070,86.926
-ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2075,91.757
-ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2080,89.968
-ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2085,99.152
-ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2090,107.654
-ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2095,112.879
-ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2100,116.84
+ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2025,5.020261
+ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2030,33.36937
+ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2035,38.27762
+ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2040,48.914225
+ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2045,54.178478
+ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2050,60.433292
+ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2055,66.670602
+ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2060,74.237158
+ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2065,81.122672
+ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2070,86.926254
+ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2075,91.757434
+ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2080,89.968142
+ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2085,99.151846
+ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2090,107.654017
+ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2095,112.879198
+ndcs,Nationally Determined Contributions (NDCs),GCAM,World,World,2100,116.839655
 ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2020,0.0
 ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2025,0.0
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2030,38.791
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2035,43.411
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2040,48.154
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2045,53.467
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2050,58.866
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2055,64.589
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2060,70.508
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2070,81.921
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2080,92.616
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2090,102.563
-ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2100,111.66
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2020,11.171
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2025,51.331
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2030,84.459
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2035,82.704
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2040,82.699
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2045,84.059
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2050,85.548
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2055,86.872
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2060,87.725
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2070,89.312
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2080,90.372
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2090,94.399
-ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2100,101.92
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2030,38.790683
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2035,43.411409
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2040,48.153601
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2045,53.466821
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2050,58.865903
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2055,64.589408
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2060,70.5084
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2070,81.921199
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2080,92.61551
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2090,102.56291
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,World,World,2100,111.660192
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2020,11.170512
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2025,51.330665
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2030,84.459368
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2035,82.703619
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2040,82.699013
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2045,84.059066
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2050,85.547601
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2055,86.872408
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2060,87.725436
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2070,89.311896
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2080,90.371805
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2090,94.399325
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,World,World,2100,101.920093
 net_zero_2050,Net Zero 2050,GCAM,World,World,2020,0.0
-net_zero_2050,Net Zero 2050,GCAM,World,World,2025,12.454
-net_zero_2050,Net Zero 2050,GCAM,World,World,2030,102.019
-net_zero_2050,Net Zero 2050,GCAM,World,World,2035,198.309
-net_zero_2050,Net Zero 2050,GCAM,World,World,2040,336.746
-net_zero_2050,Net Zero 2050,GCAM,World,World,2045,658.869
-net_zero_2050,Net Zero 2050,GCAM,World,World,2050,1260.065
-net_zero_2050,Net Zero 2050,GCAM,World,World,2055,1167.458
-net_zero_2050,Net Zero 2050,GCAM,World,World,2060,1164.486
-net_zero_2050,Net Zero 2050,GCAM,World,World,2065,1061.789
-net_zero_2050,Net Zero 2050,GCAM,World,World,2070,1037.888
-net_zero_2050,Net Zero 2050,GCAM,World,World,2075,1075.116
-net_zero_2050,Net Zero 2050,GCAM,World,World,2080,1147.295
-net_zero_2050,Net Zero 2050,GCAM,World,World,2085,1168.526
-net_zero_2050,Net Zero 2050,GCAM,World,World,2090,1158.795
-net_zero_2050,Net Zero 2050,GCAM,World,World,2095,1179.946
-net_zero_2050,Net Zero 2050,GCAM,World,World,2100,1194.77
+net_zero_2050,Net Zero 2050,GCAM,World,World,2025,12.454283
+net_zero_2050,Net Zero 2050,GCAM,World,World,2030,102.01905
+net_zero_2050,Net Zero 2050,GCAM,World,World,2035,198.309477
+net_zero_2050,Net Zero 2050,GCAM,World,World,2040,336.746266
+net_zero_2050,Net Zero 2050,GCAM,World,World,2045,658.868774
+net_zero_2050,Net Zero 2050,GCAM,World,World,2050,1260.065082
+net_zero_2050,Net Zero 2050,GCAM,World,World,2055,1167.458218
+net_zero_2050,Net Zero 2050,GCAM,World,World,2060,1164.486112
+net_zero_2050,Net Zero 2050,GCAM,World,World,2065,1061.788687
+net_zero_2050,Net Zero 2050,GCAM,World,World,2070,1037.888251
+net_zero_2050,Net Zero 2050,GCAM,World,World,2075,1075.115831
+net_zero_2050,Net Zero 2050,GCAM,World,World,2080,1147.295228
+net_zero_2050,Net Zero 2050,GCAM,World,World,2085,1168.52618
+net_zero_2050,Net Zero 2050,GCAM,World,World,2090,1158.794724
+net_zero_2050,Net Zero 2050,GCAM,World,World,2095,1179.946396
+net_zero_2050,Net Zero 2050,GCAM,World,World,2100,1194.769983
 net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2020,0.0
 net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2025,0.0
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2030,256.672
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2035,278.483
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2040,318.99
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2045,372.549
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2050,460.599
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2055,538.208
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2060,822.498
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2070,982.129
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2080,598.024
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2090,322.683
-net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2100,379.853
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2020,11.171
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2025,98.378
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2030,183.302
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2035,294.946
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2040,433.766
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2045,614.371
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2050,748.803
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2055,779.772
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2060,811.054
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2070,872.408
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2080,935.09
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2090,999.038
-net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2100,1063.776
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2030,256.671521
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2035,278.483004
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2040,318.989635
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2045,372.549173
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2050,460.599352
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2055,538.208055
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2060,822.497502
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2070,982.129101
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2080,598.023724
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2090,322.682798
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,World,World,2100,379.85322
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2020,11.170512
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2025,98.377705
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2030,183.301552
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2035,294.946447
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2040,433.765962
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2045,614.370844
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2050,748.803236
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2055,779.77213
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2060,811.054212
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2070,872.407629
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2080,935.090475
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2090,999.037741
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,World,World,2100,1063.775865

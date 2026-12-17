@@ -1,0 +1,1809 @@
+# NGFS Climate Scenarios Phase 5 (Nov 2024), NGFS Scenario Explorer (IIASA): Secondary Energy|Electricity|Coal|w/o CCS, Secondary Energy|Electricity|Gas|w/o CCS, Secondary Energy|Electricity|Oil|w/o CCS.
+# Regenerate with scripts/fetch_ngfs.py
+scenario,ngfs_scenario,model,fuel,region,source_region,year,generation_ej
+below_2c,Below 2°C,GCAM,Coal,India,GCAM 6.0 NGFS|India,2020,4.55005
+below_2c,Below 2°C,GCAM,Coal,India,GCAM 6.0 NGFS|India,2025,4.30716
+below_2c,Below 2°C,GCAM,Coal,India,GCAM 6.0 NGFS|India,2030,2.23304
+below_2c,Below 2°C,GCAM,Coal,India,GCAM 6.0 NGFS|India,2035,1.06474
+below_2c,Below 2°C,GCAM,Coal,India,GCAM 6.0 NGFS|India,2040,0.282985
+below_2c,Below 2°C,GCAM,Coal,India,GCAM 6.0 NGFS|India,2045,0.028783
+below_2c,Below 2°C,GCAM,Coal,India,GCAM 6.0 NGFS|India,2050,0.003265
+below_2c,Below 2°C,GCAM,Coal,India,GCAM 6.0 NGFS|India,2055,0.000637
+below_2c,Below 2°C,GCAM,Coal,India,GCAM 6.0 NGFS|India,2060,8.8e-05
+below_2c,Below 2°C,GCAM,Coal,India,GCAM 6.0 NGFS|India,2065,1.5e-05
+below_2c,Below 2°C,GCAM,Coal,India,GCAM 6.0 NGFS|India,2070,4e-06
+below_2c,Below 2°C,GCAM,Coal,India,GCAM 6.0 NGFS|India,2075,1e-06
+below_2c,Below 2°C,GCAM,Coal,India,GCAM 6.0 NGFS|India,2080,0.0
+below_2c,Below 2°C,GCAM,Coal,India,GCAM 6.0 NGFS|India,2085,0.0
+below_2c,Below 2°C,GCAM,Coal,India,GCAM 6.0 NGFS|India,2090,0.0
+below_2c,Below 2°C,GCAM,Coal,India,GCAM 6.0 NGFS|India,2095,0.0
+below_2c,Below 2°C,GCAM,Coal,India,GCAM 6.0 NGFS|India,2100,0.0
+below_2c,Below 2°C,GCAM,Gas,India,GCAM 6.0 NGFS|India,2020,0.31587
+below_2c,Below 2°C,GCAM,Gas,India,GCAM 6.0 NGFS|India,2025,0.585318
+below_2c,Below 2°C,GCAM,Gas,India,GCAM 6.0 NGFS|India,2030,0.64212
+below_2c,Below 2°C,GCAM,Gas,India,GCAM 6.0 NGFS|India,2035,0.609766
+below_2c,Below 2°C,GCAM,Gas,India,GCAM 6.0 NGFS|India,2040,0.522964
+below_2c,Below 2°C,GCAM,Gas,India,GCAM 6.0 NGFS|India,2045,0.30478
+below_2c,Below 2°C,GCAM,Gas,India,GCAM 6.0 NGFS|India,2050,0.11327
+below_2c,Below 2°C,GCAM,Gas,India,GCAM 6.0 NGFS|India,2055,0.049436
+below_2c,Below 2°C,GCAM,Gas,India,GCAM 6.0 NGFS|India,2060,0.020386
+below_2c,Below 2°C,GCAM,Gas,India,GCAM 6.0 NGFS|India,2065,0.008884
+below_2c,Below 2°C,GCAM,Gas,India,GCAM 6.0 NGFS|India,2070,0.00456
+below_2c,Below 2°C,GCAM,Gas,India,GCAM 6.0 NGFS|India,2075,0.001845
+below_2c,Below 2°C,GCAM,Gas,India,GCAM 6.0 NGFS|India,2080,0.003383
+below_2c,Below 2°C,GCAM,Gas,India,GCAM 6.0 NGFS|India,2085,0.00637
+below_2c,Below 2°C,GCAM,Gas,India,GCAM 6.0 NGFS|India,2090,0.010078
+below_2c,Below 2°C,GCAM,Gas,India,GCAM 6.0 NGFS|India,2095,0.011628
+below_2c,Below 2°C,GCAM,Gas,India,GCAM 6.0 NGFS|India,2100,0.013845
+below_2c,Below 2°C,GCAM,Oil,India,GCAM 6.0 NGFS|India,2020,0.143302
+below_2c,Below 2°C,GCAM,Oil,India,GCAM 6.0 NGFS|India,2025,0.362313
+below_2c,Below 2°C,GCAM,Oil,India,GCAM 6.0 NGFS|India,2030,0.348939
+below_2c,Below 2°C,GCAM,Oil,India,GCAM 6.0 NGFS|India,2035,0.354264
+below_2c,Below 2°C,GCAM,Oil,India,GCAM 6.0 NGFS|India,2040,0.303229
+below_2c,Below 2°C,GCAM,Oil,India,GCAM 6.0 NGFS|India,2045,0.202598
+below_2c,Below 2°C,GCAM,Oil,India,GCAM 6.0 NGFS|India,2050,0.120875
+below_2c,Below 2°C,GCAM,Oil,India,GCAM 6.0 NGFS|India,2055,0.083366
+below_2c,Below 2°C,GCAM,Oil,India,GCAM 6.0 NGFS|India,2060,0.048934
+below_2c,Below 2°C,GCAM,Oil,India,GCAM 6.0 NGFS|India,2065,0.022667
+below_2c,Below 2°C,GCAM,Oil,India,GCAM 6.0 NGFS|India,2070,0.011648
+below_2c,Below 2°C,GCAM,Oil,India,GCAM 6.0 NGFS|India,2075,0.005898
+below_2c,Below 2°C,GCAM,Oil,India,GCAM 6.0 NGFS|India,2080,0.006532
+below_2c,Below 2°C,GCAM,Oil,India,GCAM 6.0 NGFS|India,2085,0.009857
+below_2c,Below 2°C,GCAM,Oil,India,GCAM 6.0 NGFS|India,2090,0.012822
+below_2c,Below 2°C,GCAM,Oil,India,GCAM 6.0 NGFS|India,2095,0.011863
+below_2c,Below 2°C,GCAM,Oil,India,GCAM 6.0 NGFS|India,2100,0.000114
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,4.079697
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,4.917616
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,3.669385
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,2.670383
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,1.764064
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,0.587424
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.655391
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,1.592369
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,2.915504
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,3.599788
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,3.350537
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,2.237757
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,0.992818
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,0.068085
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,0.060056
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.119407
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,0.048507
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,0.0
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2020,4.45241
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2025,5.08242
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2030,4.807496
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2035,2.393276
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2040,0.413982
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2045,0.002915
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2050,5.7e-05
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2055,4.2e-05
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2060,2.8e-05
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2070,6e-06
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2080,0.0
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2090,0.0
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.0
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2020,0.185062
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2025,0.259959
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2030,0.323575
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2035,0.259257
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2040,0.211114
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2045,0.262501
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2050,0.305636
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2055,0.292718
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2060,0.25759
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2070,0.14704
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2080,0.040531
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2090,0.000857
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.0
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2020,0.037011
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2025,0.024312
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2030,0.009037
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2035,1e-06
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2040,1e-06
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2045,2e-06
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2050,2e-06
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2055,2e-06
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2060,2e-06
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2070,2e-06
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2080,1e-06
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2090,1e-06
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.0
+current_policies,Current Policies,GCAM,Coal,India,GCAM 6.0 NGFS|India,2020,4.55005
+current_policies,Current Policies,GCAM,Coal,India,GCAM 6.0 NGFS|India,2025,4.70049
+current_policies,Current Policies,GCAM,Coal,India,GCAM 6.0 NGFS|India,2030,4.85092
+current_policies,Current Policies,GCAM,Coal,India,GCAM 6.0 NGFS|India,2035,5.19635
+current_policies,Current Policies,GCAM,Coal,India,GCAM 6.0 NGFS|India,2040,5.54178
+current_policies,Current Policies,GCAM,Coal,India,GCAM 6.0 NGFS|India,2045,5.88721
+current_policies,Current Policies,GCAM,Coal,India,GCAM 6.0 NGFS|India,2050,6.23264
+current_policies,Current Policies,GCAM,Coal,India,GCAM 6.0 NGFS|India,2055,6.33264
+current_policies,Current Policies,GCAM,Coal,India,GCAM 6.0 NGFS|India,2060,6.43264
+current_policies,Current Policies,GCAM,Coal,India,GCAM 6.0 NGFS|India,2065,6.53264
+current_policies,Current Policies,GCAM,Coal,India,GCAM 6.0 NGFS|India,2070,6.63336
+current_policies,Current Policies,GCAM,Coal,India,GCAM 6.0 NGFS|India,2075,6.73264
+current_policies,Current Policies,GCAM,Coal,India,GCAM 6.0 NGFS|India,2080,6.83264
+current_policies,Current Policies,GCAM,Coal,India,GCAM 6.0 NGFS|India,2085,6.93264
+current_policies,Current Policies,GCAM,Coal,India,GCAM 6.0 NGFS|India,2090,7.03264
+current_policies,Current Policies,GCAM,Coal,India,GCAM 6.0 NGFS|India,2095,7.13264
+current_policies,Current Policies,GCAM,Coal,India,GCAM 6.0 NGFS|India,2100,7.23265
+current_policies,Current Policies,GCAM,Gas,India,GCAM 6.0 NGFS|India,2020,0.31587
+current_policies,Current Policies,GCAM,Gas,India,GCAM 6.0 NGFS|India,2025,0.550418
+current_policies,Current Policies,GCAM,Gas,India,GCAM 6.0 NGFS|India,2030,0.760854
+current_policies,Current Policies,GCAM,Gas,India,GCAM 6.0 NGFS|India,2035,0.873938
+current_policies,Current Policies,GCAM,Gas,India,GCAM 6.0 NGFS|India,2040,1.033057
+current_policies,Current Policies,GCAM,Gas,India,GCAM 6.0 NGFS|India,2045,1.23809
+current_policies,Current Policies,GCAM,Gas,India,GCAM 6.0 NGFS|India,2050,1.473313
+current_policies,Current Policies,GCAM,Gas,India,GCAM 6.0 NGFS|India,2055,1.815571
+current_policies,Current Policies,GCAM,Gas,India,GCAM 6.0 NGFS|India,2060,2.141779
+current_policies,Current Policies,GCAM,Gas,India,GCAM 6.0 NGFS|India,2065,2.308548
+current_policies,Current Policies,GCAM,Gas,India,GCAM 6.0 NGFS|India,2070,2.388418
+current_policies,Current Policies,GCAM,Gas,India,GCAM 6.0 NGFS|India,2075,2.505241
+current_policies,Current Policies,GCAM,Gas,India,GCAM 6.0 NGFS|India,2080,2.798646
+current_policies,Current Policies,GCAM,Gas,India,GCAM 6.0 NGFS|India,2085,3.084398
+current_policies,Current Policies,GCAM,Gas,India,GCAM 6.0 NGFS|India,2090,3.34844
+current_policies,Current Policies,GCAM,Gas,India,GCAM 6.0 NGFS|India,2095,3.531781
+current_policies,Current Policies,GCAM,Gas,India,GCAM 6.0 NGFS|India,2100,3.748956
+current_policies,Current Policies,GCAM,Oil,India,GCAM 6.0 NGFS|India,2020,0.143302
+current_policies,Current Policies,GCAM,Oil,India,GCAM 6.0 NGFS|India,2025,0.315712
+current_policies,Current Policies,GCAM,Oil,India,GCAM 6.0 NGFS|India,2030,0.395412
+current_policies,Current Policies,GCAM,Oil,India,GCAM 6.0 NGFS|India,2035,0.524244
+current_policies,Current Policies,GCAM,Oil,India,GCAM 6.0 NGFS|India,2040,0.669093
+current_policies,Current Policies,GCAM,Oil,India,GCAM 6.0 NGFS|India,2045,0.822421
+current_policies,Current Policies,GCAM,Oil,India,GCAM 6.0 NGFS|India,2050,0.996047
+current_policies,Current Policies,GCAM,Oil,India,GCAM 6.0 NGFS|India,2055,1.329253
+current_policies,Current Policies,GCAM,Oil,India,GCAM 6.0 NGFS|India,2060,1.560981
+current_policies,Current Policies,GCAM,Oil,India,GCAM 6.0 NGFS|India,2065,1.666923
+current_policies,Current Policies,GCAM,Oil,India,GCAM 6.0 NGFS|India,2070,1.678598
+current_policies,Current Policies,GCAM,Oil,India,GCAM 6.0 NGFS|India,2075,1.666413
+current_policies,Current Policies,GCAM,Oil,India,GCAM 6.0 NGFS|India,2080,1.633027
+current_policies,Current Policies,GCAM,Oil,India,GCAM 6.0 NGFS|India,2085,1.696678
+current_policies,Current Policies,GCAM,Oil,India,GCAM 6.0 NGFS|India,2090,1.754783
+current_policies,Current Policies,GCAM,Oil,India,GCAM 6.0 NGFS|India,2095,1.729625
+current_policies,Current Policies,GCAM,Oil,India,GCAM 6.0 NGFS|India,2100,1.430665
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,4.079697
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,4.917613
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,6.190896
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,7.525548
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,8.69074
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,9.023527
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,8.8528
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,9.991256
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,12.402147
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,10.832183
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,8.612714
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,4.457937
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,3.623287
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.655391
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,1.591433
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,2.39696
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,3.50005
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,4.70148
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,5.664611
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,6.092455
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,7.215506
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,9.11042
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,14.929092
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,17.60409
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,24.983102
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,27.329548
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.119407
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,0.048884
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,0.0
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,0.0
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,0.0
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,0.0
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,0.0
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,0.0
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,0.0
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,0.0
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,0.0
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,0.0
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,0.0
+current_policies,Current Policies,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2020,4.45241
+current_policies,Current Policies,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2025,5.138789
+current_policies,Current Policies,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2030,5.063803
+current_policies,Current Policies,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2035,4.32622
+current_policies,Current Policies,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2040,2.862354
+current_policies,Current Policies,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2045,1.282996
+current_policies,Current Policies,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2050,0.192668
+current_policies,Current Policies,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2055,0.161873
+current_policies,Current Policies,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2060,0.049794
+current_policies,Current Policies,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2070,0.007095
+current_policies,Current Policies,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2080,2e-06
+current_policies,Current Policies,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2090,0.0
+current_policies,Current Policies,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.0
+current_policies,Current Policies,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2020,0.185062
+current_policies,Current Policies,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2025,0.257074
+current_policies,Current Policies,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2030,0.331412
+current_policies,Current Policies,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2035,0.26103
+current_policies,Current Policies,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2040,0.195246
+current_policies,Current Policies,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2045,0.21586
+current_policies,Current Policies,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2050,0.246392
+current_policies,Current Policies,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2055,0.277942
+current_policies,Current Policies,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2060,0.319412
+current_policies,Current Policies,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2070,0.403585
+current_policies,Current Policies,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2080,0.429321
+current_policies,Current Policies,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2090,0.338101
+current_policies,Current Policies,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.213545
+current_policies,Current Policies,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2020,0.037011
+current_policies,Current Policies,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2025,0.024312
+current_policies,Current Policies,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2030,0.009037
+current_policies,Current Policies,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2035,1e-06
+current_policies,Current Policies,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2040,1e-06
+current_policies,Current Policies,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2045,2e-06
+current_policies,Current Policies,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2050,2e-06
+current_policies,Current Policies,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2055,2e-06
+current_policies,Current Policies,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2060,2e-06
+current_policies,Current Policies,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2070,2e-06
+current_policies,Current Policies,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2080,1e-06
+current_policies,Current Policies,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2090,1e-06
+current_policies,Current Policies,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.0
+delayed_transition,Delayed transition,GCAM,Coal,India,GCAM 6.0 NGFS|India,2020,4.55005
+delayed_transition,Delayed transition,GCAM,Coal,India,GCAM 6.0 NGFS|India,2025,4.70049
+delayed_transition,Delayed transition,GCAM,Coal,India,GCAM 6.0 NGFS|India,2030,4.85092
+delayed_transition,Delayed transition,GCAM,Coal,India,GCAM 6.0 NGFS|India,2035,3.15639
+delayed_transition,Delayed transition,GCAM,Coal,India,GCAM 6.0 NGFS|India,2040,1.52046
+delayed_transition,Delayed transition,GCAM,Coal,India,GCAM 6.0 NGFS|India,2045,0.313632
+delayed_transition,Delayed transition,GCAM,Coal,India,GCAM 6.0 NGFS|India,2050,0.017252
+delayed_transition,Delayed transition,GCAM,Coal,India,GCAM 6.0 NGFS|India,2055,0.001053
+delayed_transition,Delayed transition,GCAM,Coal,India,GCAM 6.0 NGFS|India,2060,5.8e-05
+delayed_transition,Delayed transition,GCAM,Coal,India,GCAM 6.0 NGFS|India,2065,8e-06
+delayed_transition,Delayed transition,GCAM,Coal,India,GCAM 6.0 NGFS|India,2070,5e-06
+delayed_transition,Delayed transition,GCAM,Coal,India,GCAM 6.0 NGFS|India,2075,6e-06
+delayed_transition,Delayed transition,GCAM,Coal,India,GCAM 6.0 NGFS|India,2080,2e-06
+delayed_transition,Delayed transition,GCAM,Coal,India,GCAM 6.0 NGFS|India,2085,2e-06
+delayed_transition,Delayed transition,GCAM,Coal,India,GCAM 6.0 NGFS|India,2090,0.0
+delayed_transition,Delayed transition,GCAM,Coal,India,GCAM 6.0 NGFS|India,2095,0.0
+delayed_transition,Delayed transition,GCAM,Coal,India,GCAM 6.0 NGFS|India,2100,0.0
+delayed_transition,Delayed transition,GCAM,Gas,India,GCAM 6.0 NGFS|India,2020,0.315871
+delayed_transition,Delayed transition,GCAM,Gas,India,GCAM 6.0 NGFS|India,2025,0.550419
+delayed_transition,Delayed transition,GCAM,Gas,India,GCAM 6.0 NGFS|India,2030,0.760855
+delayed_transition,Delayed transition,GCAM,Gas,India,GCAM 6.0 NGFS|India,2035,0.740408
+delayed_transition,Delayed transition,GCAM,Gas,India,GCAM 6.0 NGFS|India,2040,0.728716
+delayed_transition,Delayed transition,GCAM,Gas,India,GCAM 6.0 NGFS|India,2045,0.60886
+delayed_transition,Delayed transition,GCAM,Gas,India,GCAM 6.0 NGFS|India,2050,0.25293
+delayed_transition,Delayed transition,GCAM,Gas,India,GCAM 6.0 NGFS|India,2055,0.056996
+delayed_transition,Delayed transition,GCAM,Gas,India,GCAM 6.0 NGFS|India,2060,0.012722
+delayed_transition,Delayed transition,GCAM,Gas,India,GCAM 6.0 NGFS|India,2065,0.004323
+delayed_transition,Delayed transition,GCAM,Gas,India,GCAM 6.0 NGFS|India,2070,0.003195
+delayed_transition,Delayed transition,GCAM,Gas,India,GCAM 6.0 NGFS|India,2075,0.004487
+delayed_transition,Delayed transition,GCAM,Gas,India,GCAM 6.0 NGFS|India,2080,0.005298
+delayed_transition,Delayed transition,GCAM,Gas,India,GCAM 6.0 NGFS|India,2085,0.007776
+delayed_transition,Delayed transition,GCAM,Gas,India,GCAM 6.0 NGFS|India,2090,0.010612
+delayed_transition,Delayed transition,GCAM,Gas,India,GCAM 6.0 NGFS|India,2095,0.011684
+delayed_transition,Delayed transition,GCAM,Gas,India,GCAM 6.0 NGFS|India,2100,0.011639
+delayed_transition,Delayed transition,GCAM,Oil,India,GCAM 6.0 NGFS|India,2020,0.143303
+delayed_transition,Delayed transition,GCAM,Oil,India,GCAM 6.0 NGFS|India,2025,0.315713
+delayed_transition,Delayed transition,GCAM,Oil,India,GCAM 6.0 NGFS|India,2030,0.395399
+delayed_transition,Delayed transition,GCAM,Oil,India,GCAM 6.0 NGFS|India,2035,0.413062
+delayed_transition,Delayed transition,GCAM,Oil,India,GCAM 6.0 NGFS|India,2040,0.448403
+delayed_transition,Delayed transition,GCAM,Oil,India,GCAM 6.0 NGFS|India,2045,0.374343
+delayed_transition,Delayed transition,GCAM,Oil,India,GCAM 6.0 NGFS|India,2050,0.205446
+delayed_transition,Delayed transition,GCAM,Oil,India,GCAM 6.0 NGFS|India,2055,0.095409
+delayed_transition,Delayed transition,GCAM,Oil,India,GCAM 6.0 NGFS|India,2060,0.036085
+delayed_transition,Delayed transition,GCAM,Oil,India,GCAM 6.0 NGFS|India,2065,0.013865
+delayed_transition,Delayed transition,GCAM,Oil,India,GCAM 6.0 NGFS|India,2070,0.009433
+delayed_transition,Delayed transition,GCAM,Oil,India,GCAM 6.0 NGFS|India,2075,0.009638
+delayed_transition,Delayed transition,GCAM,Oil,India,GCAM 6.0 NGFS|India,2080,0.009827
+delayed_transition,Delayed transition,GCAM,Oil,India,GCAM 6.0 NGFS|India,2085,0.012069
+delayed_transition,Delayed transition,GCAM,Oil,India,GCAM 6.0 NGFS|India,2090,0.013606
+delayed_transition,Delayed transition,GCAM,Oil,India,GCAM 6.0 NGFS|India,2095,0.011981
+delayed_transition,Delayed transition,GCAM,Oil,India,GCAM 6.0 NGFS|India,2100,9.9e-05
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,4.079697
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,4.917613
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,6.190896
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,4.23193
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,2.442774
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,0.745542
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,0.017065
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.655391
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,1.591433
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,2.39696
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,3.87754
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,3.541892
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,2.542533
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,1.208196
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,0.01751
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,0.001822
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.119407
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,0.048884
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,0.0
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2020,4.45241
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2025,5.138789
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2030,5.063803
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2035,4.158869
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2040,1.94442
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2045,0.003778
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2050,0.00018
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2055,2.4e-05
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2060,1.8e-05
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2070,6e-06
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2080,0.0
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2090,0.0
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.0
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2020,0.185062
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2025,0.257074
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2030,0.331412
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2035,0.266159
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2040,0.213029
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2045,0.228382
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2050,0.21642
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2055,0.170059
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2060,0.12011
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2070,0.031801
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2080,0.001611
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2090,0.0
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.0
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2020,0.037011
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2025,0.024312
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2030,0.009037
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2035,1e-06
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2040,1e-06
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2045,2e-06
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2050,2e-06
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2055,2e-06
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2060,2e-06
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2070,2e-06
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2080,1e-06
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2090,1e-06
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.0
+fragmented_world,Fragmented World,GCAM,Coal,India,GCAM 6.0 NGFS|India,2020,4.54998
+fragmented_world,Fragmented World,GCAM,Coal,India,GCAM 6.0 NGFS|India,2025,4.70049
+fragmented_world,Fragmented World,GCAM,Coal,India,GCAM 6.0 NGFS|India,2030,4.85092
+fragmented_world,Fragmented World,GCAM,Coal,India,GCAM 6.0 NGFS|India,2035,4.18155
+fragmented_world,Fragmented World,GCAM,Coal,India,GCAM 6.0 NGFS|India,2040,2.79906
+fragmented_world,Fragmented World,GCAM,Coal,India,GCAM 6.0 NGFS|India,2045,1.44582
+fragmented_world,Fragmented World,GCAM,Coal,India,GCAM 6.0 NGFS|India,2050,0.465791
+fragmented_world,Fragmented World,GCAM,Coal,India,GCAM 6.0 NGFS|India,2055,0.089424
+fragmented_world,Fragmented World,GCAM,Coal,India,GCAM 6.0 NGFS|India,2060,0.013195
+fragmented_world,Fragmented World,GCAM,Coal,India,GCAM 6.0 NGFS|India,2065,0.007422
+fragmented_world,Fragmented World,GCAM,Coal,India,GCAM 6.0 NGFS|India,2070,0.005561
+fragmented_world,Fragmented World,GCAM,Coal,India,GCAM 6.0 NGFS|India,2075,0.003764
+fragmented_world,Fragmented World,GCAM,Coal,India,GCAM 6.0 NGFS|India,2080,0.003137
+fragmented_world,Fragmented World,GCAM,Coal,India,GCAM 6.0 NGFS|India,2085,0.001597
+fragmented_world,Fragmented World,GCAM,Coal,India,GCAM 6.0 NGFS|India,2090,0.0
+fragmented_world,Fragmented World,GCAM,Coal,India,GCAM 6.0 NGFS|India,2095,0.0
+fragmented_world,Fragmented World,GCAM,Coal,India,GCAM 6.0 NGFS|India,2100,0.0
+fragmented_world,Fragmented World,GCAM,Gas,India,GCAM 6.0 NGFS|India,2020,0.31534
+fragmented_world,Fragmented World,GCAM,Gas,India,GCAM 6.0 NGFS|India,2025,0.549519
+fragmented_world,Fragmented World,GCAM,Gas,India,GCAM 6.0 NGFS|India,2030,0.760152
+fragmented_world,Fragmented World,GCAM,Gas,India,GCAM 6.0 NGFS|India,2035,0.795145
+fragmented_world,Fragmented World,GCAM,Gas,India,GCAM 6.0 NGFS|India,2040,0.833861
+fragmented_world,Fragmented World,GCAM,Gas,India,GCAM 6.0 NGFS|India,2045,0.863787
+fragmented_world,Fragmented World,GCAM,Gas,India,GCAM 6.0 NGFS|India,2050,0.822196
+fragmented_world,Fragmented World,GCAM,Gas,India,GCAM 6.0 NGFS|India,2055,0.65955
+fragmented_world,Fragmented World,GCAM,Gas,India,GCAM 6.0 NGFS|India,2060,0.350504
+fragmented_world,Fragmented World,GCAM,Gas,India,GCAM 6.0 NGFS|India,2065,0.253558
+fragmented_world,Fragmented World,GCAM,Gas,India,GCAM 6.0 NGFS|India,2070,0.206898
+fragmented_world,Fragmented World,GCAM,Gas,India,GCAM 6.0 NGFS|India,2075,0.162879
+fragmented_world,Fragmented World,GCAM,Gas,India,GCAM 6.0 NGFS|India,2080,0.218018
+fragmented_world,Fragmented World,GCAM,Gas,India,GCAM 6.0 NGFS|India,2085,0.250748
+fragmented_world,Fragmented World,GCAM,Gas,India,GCAM 6.0 NGFS|India,2090,0.258404
+fragmented_world,Fragmented World,GCAM,Gas,India,GCAM 6.0 NGFS|India,2095,0.254561
+fragmented_world,Fragmented World,GCAM,Gas,India,GCAM 6.0 NGFS|India,2100,0.305505
+fragmented_world,Fragmented World,GCAM,Oil,India,GCAM 6.0 NGFS|India,2020,0.14273
+fragmented_world,Fragmented World,GCAM,Oil,India,GCAM 6.0 NGFS|India,2025,0.3153
+fragmented_world,Fragmented World,GCAM,Oil,India,GCAM 6.0 NGFS|India,2030,0.395681
+fragmented_world,Fragmented World,GCAM,Oil,India,GCAM 6.0 NGFS|India,2035,0.432689
+fragmented_world,Fragmented World,GCAM,Oil,India,GCAM 6.0 NGFS|India,2040,0.49728
+fragmented_world,Fragmented World,GCAM,Oil,India,GCAM 6.0 NGFS|India,2045,0.512621
+fragmented_world,Fragmented World,GCAM,Oil,India,GCAM 6.0 NGFS|India,2050,0.441382
+fragmented_world,Fragmented World,GCAM,Oil,India,GCAM 6.0 NGFS|India,2055,0.324936
+fragmented_world,Fragmented World,GCAM,Oil,India,GCAM 6.0 NGFS|India,2060,0.176106
+fragmented_world,Fragmented World,GCAM,Oil,India,GCAM 6.0 NGFS|India,2065,0.106661
+fragmented_world,Fragmented World,GCAM,Oil,India,GCAM 6.0 NGFS|India,2070,0.098352
+fragmented_world,Fragmented World,GCAM,Oil,India,GCAM 6.0 NGFS|India,2075,0.087694
+fragmented_world,Fragmented World,GCAM,Oil,India,GCAM 6.0 NGFS|India,2080,0.105341
+fragmented_world,Fragmented World,GCAM,Oil,India,GCAM 6.0 NGFS|India,2085,0.121572
+fragmented_world,Fragmented World,GCAM,Oil,India,GCAM 6.0 NGFS|India,2090,0.104719
+fragmented_world,Fragmented World,GCAM,Oil,India,GCAM 6.0 NGFS|India,2095,0.07289
+fragmented_world,Fragmented World,GCAM,Oil,India,GCAM 6.0 NGFS|India,2100,0.017746
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,4.079697
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,4.917613
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,6.190896
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,4.467198
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,3.038768
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,1.426415
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,0.237027
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.655391
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,1.591433
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,2.39696
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,3.516185
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,4.417842
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,5.427372
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,4.4466
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,2.928239
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,1.995746
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,0.138331
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,0.021422
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.119407
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,0.048884
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,0.0
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2020,4.45241
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2025,5.138789
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2030,5.063803
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2035,4.24515
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2040,2.044172
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2045,0.080592
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2050,0.013325
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2055,2.4e-05
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2060,1.8e-05
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2070,6e-06
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2080,0.0
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2090,0.0
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.0
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2020,0.185062
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2025,0.257074
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2030,0.331412
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2035,0.26416
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2040,0.203165
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2045,0.235315
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2050,0.283399
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2055,0.280386
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2060,0.247557
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2070,0.146354
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2080,0.047378
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2090,0.001644
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.0
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2020,0.037011
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2025,0.024312
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2030,0.009037
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2035,1e-06
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2040,1e-06
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2045,2e-06
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2050,2e-06
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2055,2e-06
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2060,2e-06
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2070,2e-06
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2080,1e-06
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2090,1e-06
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.0
+low_demand,Low demand,GCAM,Coal,India,GCAM 6.0 NGFS|India,2020,4.55005
+low_demand,Low demand,GCAM,Coal,India,GCAM 6.0 NGFS|India,2025,4.25335
+low_demand,Low demand,GCAM,Coal,India,GCAM 6.0 NGFS|India,2030,1.9987
+low_demand,Low demand,GCAM,Coal,India,GCAM 6.0 NGFS|India,2035,0.63354
+low_demand,Low demand,GCAM,Coal,India,GCAM 6.0 NGFS|India,2040,0.048774
+low_demand,Low demand,GCAM,Coal,India,GCAM 6.0 NGFS|India,2045,0.001033
+low_demand,Low demand,GCAM,Coal,India,GCAM 6.0 NGFS|India,2050,2.9e-05
+low_demand,Low demand,GCAM,Coal,India,GCAM 6.0 NGFS|India,2055,1.8e-05
+low_demand,Low demand,GCAM,Coal,India,GCAM 6.0 NGFS|India,2060,1.3e-05
+low_demand,Low demand,GCAM,Coal,India,GCAM 6.0 NGFS|India,2065,2.3e-05
+low_demand,Low demand,GCAM,Coal,India,GCAM 6.0 NGFS|India,2070,2.4e-05
+low_demand,Low demand,GCAM,Coal,India,GCAM 6.0 NGFS|India,2075,1.7e-05
+low_demand,Low demand,GCAM,Coal,India,GCAM 6.0 NGFS|India,2080,0.0
+low_demand,Low demand,GCAM,Coal,India,GCAM 6.0 NGFS|India,2085,0.0
+low_demand,Low demand,GCAM,Coal,India,GCAM 6.0 NGFS|India,2090,0.0
+low_demand,Low demand,GCAM,Coal,India,GCAM 6.0 NGFS|India,2095,0.0
+low_demand,Low demand,GCAM,Coal,India,GCAM 6.0 NGFS|India,2100,0.0
+low_demand,Low demand,GCAM,Gas,India,GCAM 6.0 NGFS|India,2020,0.316459
+low_demand,Low demand,GCAM,Gas,India,GCAM 6.0 NGFS|India,2025,0.572584
+low_demand,Low demand,GCAM,Gas,India,GCAM 6.0 NGFS|India,2030,0.608007
+low_demand,Low demand,GCAM,Gas,India,GCAM 6.0 NGFS|India,2035,0.528617
+low_demand,Low demand,GCAM,Gas,India,GCAM 6.0 NGFS|India,2040,0.306942
+low_demand,Low demand,GCAM,Gas,India,GCAM 6.0 NGFS|India,2045,0.048008
+low_demand,Low demand,GCAM,Gas,India,GCAM 6.0 NGFS|India,2050,0.008408
+low_demand,Low demand,GCAM,Gas,India,GCAM 6.0 NGFS|India,2055,0.005208
+low_demand,Low demand,GCAM,Gas,India,GCAM 6.0 NGFS|India,2060,0.005212
+low_demand,Low demand,GCAM,Gas,India,GCAM 6.0 NGFS|India,2065,0.007076
+low_demand,Low demand,GCAM,Gas,India,GCAM 6.0 NGFS|India,2070,0.008216
+low_demand,Low demand,GCAM,Gas,India,GCAM 6.0 NGFS|India,2075,0.009927
+low_demand,Low demand,GCAM,Gas,India,GCAM 6.0 NGFS|India,2080,0.01064
+low_demand,Low demand,GCAM,Gas,India,GCAM 6.0 NGFS|India,2085,0.006403
+low_demand,Low demand,GCAM,Gas,India,GCAM 6.0 NGFS|India,2090,0.006655
+low_demand,Low demand,GCAM,Gas,India,GCAM 6.0 NGFS|India,2095,0.006219
+low_demand,Low demand,GCAM,Gas,India,GCAM 6.0 NGFS|India,2100,0.008823
+low_demand,Low demand,GCAM,Oil,India,GCAM 6.0 NGFS|India,2020,0.144314
+low_demand,Low demand,GCAM,Oil,India,GCAM 6.0 NGFS|India,2025,0.357713
+low_demand,Low demand,GCAM,Oil,India,GCAM 6.0 NGFS|India,2030,0.33522
+low_demand,Low demand,GCAM,Oil,India,GCAM 6.0 NGFS|India,2035,0.315271
+low_demand,Low demand,GCAM,Oil,India,GCAM 6.0 NGFS|India,2040,0.192945
+low_demand,Low demand,GCAM,Oil,India,GCAM 6.0 NGFS|India,2045,0.087985
+low_demand,Low demand,GCAM,Oil,India,GCAM 6.0 NGFS|India,2050,0.03068
+low_demand,Low demand,GCAM,Oil,India,GCAM 6.0 NGFS|India,2055,0.017249
+low_demand,Low demand,GCAM,Oil,India,GCAM 6.0 NGFS|India,2060,0.017206
+low_demand,Low demand,GCAM,Oil,India,GCAM 6.0 NGFS|India,2065,0.017341
+low_demand,Low demand,GCAM,Oil,India,GCAM 6.0 NGFS|India,2070,0.019582
+low_demand,Low demand,GCAM,Oil,India,GCAM 6.0 NGFS|India,2075,0.021987
+low_demand,Low demand,GCAM,Oil,India,GCAM 6.0 NGFS|India,2080,0.020165
+low_demand,Low demand,GCAM,Oil,India,GCAM 6.0 NGFS|India,2085,0.009891
+low_demand,Low demand,GCAM,Oil,India,GCAM 6.0 NGFS|India,2090,0.008297
+low_demand,Low demand,GCAM,Oil,India,GCAM 6.0 NGFS|India,2095,0.006083
+low_demand,Low demand,GCAM,Oil,India,GCAM 6.0 NGFS|India,2100,9.7e-05
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,4.079697
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,4.917616
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,3.618808
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,1.887025
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,0.123494
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.655391
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,1.592369
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,1.435141
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,0.765232
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,0.076851
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.119407
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,0.048507
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,0.0
+low_demand,Low demand,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2020,4.45241
+low_demand,Low demand,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2025,4.934379
+low_demand,Low demand,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2030,2.516982
+low_demand,Low demand,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2035,0.417072
+low_demand,Low demand,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2040,0.000816
+low_demand,Low demand,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2045,6.3e-05
+low_demand,Low demand,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2050,5.5e-05
+low_demand,Low demand,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2055,4.4e-05
+low_demand,Low demand,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2060,3e-05
+low_demand,Low demand,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2070,6e-06
+low_demand,Low demand,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2080,0.0
+low_demand,Low demand,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2090,0.0
+low_demand,Low demand,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.0
+low_demand,Low demand,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2020,0.185062
+low_demand,Low demand,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2025,0.22891
+low_demand,Low demand,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2030,0.289911
+low_demand,Low demand,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2035,0.193508
+low_demand,Low demand,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2040,0.078981
+low_demand,Low demand,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2045,0.064244
+low_demand,Low demand,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2050,0.04881
+low_demand,Low demand,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2055,0.032136
+low_demand,Low demand,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2060,0.01635
+low_demand,Low demand,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2070,0.001208
+low_demand,Low demand,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2080,0.0
+low_demand,Low demand,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2090,0.0
+low_demand,Low demand,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.0
+low_demand,Low demand,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2020,0.037011
+low_demand,Low demand,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2025,0.024312
+low_demand,Low demand,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2030,0.009037
+low_demand,Low demand,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2035,1e-06
+low_demand,Low demand,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2040,1e-06
+low_demand,Low demand,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2045,2e-06
+low_demand,Low demand,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2050,2e-06
+low_demand,Low demand,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2055,2e-06
+low_demand,Low demand,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2060,2e-06
+low_demand,Low demand,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2070,2e-06
+low_demand,Low demand,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2080,1e-06
+low_demand,Low demand,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2090,1e-06
+low_demand,Low demand,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.0
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,India,GCAM 6.0 NGFS|India,2020,4.55005
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,India,GCAM 6.0 NGFS|India,2025,4.70049
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,India,GCAM 6.0 NGFS|India,2030,4.85092
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,India,GCAM 6.0 NGFS|India,2035,5.16902
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,India,GCAM 6.0 NGFS|India,2040,5.3512
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,India,GCAM 6.0 NGFS|India,2045,5.50383
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,India,GCAM 6.0 NGFS|India,2050,5.69893
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,India,GCAM 6.0 NGFS|India,2055,5.34441
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,India,GCAM 6.0 NGFS|India,2060,5.05306
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,India,GCAM 6.0 NGFS|India,2065,4.83633
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,India,GCAM 6.0 NGFS|India,2070,4.69197
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,India,GCAM 6.0 NGFS|India,2075,4.45187
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,India,GCAM 6.0 NGFS|India,2080,3.38551
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,India,GCAM 6.0 NGFS|India,2085,2.79527
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,India,GCAM 6.0 NGFS|India,2090,2.31944
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,India,GCAM 6.0 NGFS|India,2095,1.77507
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,India,GCAM 6.0 NGFS|India,2100,1.20621
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,India,GCAM 6.0 NGFS|India,2020,0.316151
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,India,GCAM 6.0 NGFS|India,2025,0.535769
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,India,GCAM 6.0 NGFS|India,2030,0.741588
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,India,GCAM 6.0 NGFS|India,2035,0.82666
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,India,GCAM 6.0 NGFS|India,2040,0.948347
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,India,GCAM 6.0 NGFS|India,2045,1.11157
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,India,GCAM 6.0 NGFS|India,2050,1.303119
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,India,GCAM 6.0 NGFS|India,2055,1.646935
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,India,GCAM 6.0 NGFS|India,2060,1.958245
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,India,GCAM 6.0 NGFS|India,2065,2.104712
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,India,GCAM 6.0 NGFS|India,2070,2.164843
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,India,GCAM 6.0 NGFS|India,2075,2.254179
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,India,GCAM 6.0 NGFS|India,2080,2.555583
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,India,GCAM 6.0 NGFS|India,2085,2.89294
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,India,GCAM 6.0 NGFS|India,2090,3.140376
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,India,GCAM 6.0 NGFS|India,2095,3.30584
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,India,GCAM 6.0 NGFS|India,2100,3.42534
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,India,GCAM 6.0 NGFS|India,2020,0.143325
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,India,GCAM 6.0 NGFS|India,2025,0.30747
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,India,GCAM 6.0 NGFS|India,2030,0.398666
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,India,GCAM 6.0 NGFS|India,2035,0.486001
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,India,GCAM 6.0 NGFS|India,2040,0.607659
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,India,GCAM 6.0 NGFS|India,2045,0.736394
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,India,GCAM 6.0 NGFS|India,2050,0.860242
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,India,GCAM 6.0 NGFS|India,2055,1.177936
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,India,GCAM 6.0 NGFS|India,2060,1.265368
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,India,GCAM 6.0 NGFS|India,2065,1.230542
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,India,GCAM 6.0 NGFS|India,2070,1.138888
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,India,GCAM 6.0 NGFS|India,2075,1.024136
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,India,GCAM 6.0 NGFS|India,2080,1.144209
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,India,GCAM 6.0 NGFS|India,2085,1.013794
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,India,GCAM 6.0 NGFS|India,2090,0.852861
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,India,GCAM 6.0 NGFS|India,2095,0.734442
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,India,GCAM 6.0 NGFS|India,2100,0.498128
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,4.079697
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,4.917616
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,6.301676
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,6.914729
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,5.497678
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,3.520453
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,1.725831
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,0.547947
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,0.122854
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.655391
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,1.592369
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,2.787873
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,3.833229
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,5.251311
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,7.151731
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,8.171493
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,10.112205
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,11.057113
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,12.471819
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,7.830931
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,1.001336
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,0.371618
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.119407
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,0.048507
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,0.409703
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,0.220049
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,0.374349
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,0.0
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2020,4.45241
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2025,5.019176
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2030,4.042453
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2035,1.76541
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2040,0.011872
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2045,0.005912
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2050,0.004481
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2055,5.1e-05
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2060,3.3e-05
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2070,6e-06
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2080,0.0
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2090,0.0
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.0
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2020,0.185062
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2025,0.253168
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2030,0.256454
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2035,0.199495
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2040,0.201752
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2045,0.247557
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2050,0.282597
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2055,0.319986
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2060,0.37724
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2070,0.46067
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2080,0.534434
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2090,0.465163
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.319004
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2020,0.037011
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2025,0.024312
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2030,0.009037
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2035,1e-06
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2040,1e-06
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2045,2e-06
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2050,2e-06
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2055,2e-06
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2060,2e-06
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2070,2e-06
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2080,1e-06
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2090,1e-06
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.0
+net_zero_2050,Net Zero 2050,GCAM,Coal,India,GCAM 6.0 NGFS|India,2020,4.5501
+net_zero_2050,Net Zero 2050,GCAM,Coal,India,GCAM 6.0 NGFS|India,2025,4.24883
+net_zero_2050,Net Zero 2050,GCAM,Coal,India,GCAM 6.0 NGFS|India,2030,1.91849
+net_zero_2050,Net Zero 2050,GCAM,Coal,India,GCAM 6.0 NGFS|India,2035,0.519355
+net_zero_2050,Net Zero 2050,GCAM,Coal,India,GCAM 6.0 NGFS|India,2040,0.032238
+net_zero_2050,Net Zero 2050,GCAM,Coal,India,GCAM 6.0 NGFS|India,2045,0.000916
+net_zero_2050,Net Zero 2050,GCAM,Coal,India,GCAM 6.0 NGFS|India,2050,3.7e-05
+net_zero_2050,Net Zero 2050,GCAM,Coal,India,GCAM 6.0 NGFS|India,2055,9e-06
+net_zero_2050,Net Zero 2050,GCAM,Coal,India,GCAM 6.0 NGFS|India,2060,2e-06
+net_zero_2050,Net Zero 2050,GCAM,Coal,India,GCAM 6.0 NGFS|India,2065,4e-06
+net_zero_2050,Net Zero 2050,GCAM,Coal,India,GCAM 6.0 NGFS|India,2070,5e-06
+net_zero_2050,Net Zero 2050,GCAM,Coal,India,GCAM 6.0 NGFS|India,2075,4e-06
+net_zero_2050,Net Zero 2050,GCAM,Coal,India,GCAM 6.0 NGFS|India,2080,0.0
+net_zero_2050,Net Zero 2050,GCAM,Coal,India,GCAM 6.0 NGFS|India,2085,0.0
+net_zero_2050,Net Zero 2050,GCAM,Coal,India,GCAM 6.0 NGFS|India,2090,0.0
+net_zero_2050,Net Zero 2050,GCAM,Coal,India,GCAM 6.0 NGFS|India,2095,0.0
+net_zero_2050,Net Zero 2050,GCAM,Coal,India,GCAM 6.0 NGFS|India,2100,0.0
+net_zero_2050,Net Zero 2050,GCAM,Gas,India,GCAM 6.0 NGFS|India,2020,0.315868
+net_zero_2050,Net Zero 2050,GCAM,Gas,India,GCAM 6.0 NGFS|India,2025,0.572216
+net_zero_2050,Net Zero 2050,GCAM,Gas,India,GCAM 6.0 NGFS|India,2030,0.613477
+net_zero_2050,Net Zero 2050,GCAM,Gas,India,GCAM 6.0 NGFS|India,2035,0.521867
+net_zero_2050,Net Zero 2050,GCAM,Gas,India,GCAM 6.0 NGFS|India,2040,0.269136
+net_zero_2050,Net Zero 2050,GCAM,Gas,India,GCAM 6.0 NGFS|India,2045,0.045207
+net_zero_2050,Net Zero 2050,GCAM,Gas,India,GCAM 6.0 NGFS|India,2050,0.009043
+net_zero_2050,Net Zero 2050,GCAM,Gas,India,GCAM 6.0 NGFS|India,2055,0.004173
+net_zero_2050,Net Zero 2050,GCAM,Gas,India,GCAM 6.0 NGFS|India,2060,0.001832
+net_zero_2050,Net Zero 2050,GCAM,Gas,India,GCAM 6.0 NGFS|India,2065,0.003547
+net_zero_2050,Net Zero 2050,GCAM,Gas,India,GCAM 6.0 NGFS|India,2070,0.005103
+net_zero_2050,Net Zero 2050,GCAM,Gas,India,GCAM 6.0 NGFS|India,2075,0.006708
+net_zero_2050,Net Zero 2050,GCAM,Gas,India,GCAM 6.0 NGFS|India,2080,0.006829
+net_zero_2050,Net Zero 2050,GCAM,Gas,India,GCAM 6.0 NGFS|India,2085,0.005815
+net_zero_2050,Net Zero 2050,GCAM,Gas,India,GCAM 6.0 NGFS|India,2090,0.005556
+net_zero_2050,Net Zero 2050,GCAM,Gas,India,GCAM 6.0 NGFS|India,2095,0.003989
+net_zero_2050,Net Zero 2050,GCAM,Gas,India,GCAM 6.0 NGFS|India,2100,0.004688
+net_zero_2050,Net Zero 2050,GCAM,Oil,India,GCAM 6.0 NGFS|India,2020,0.1433
+net_zero_2050,Net Zero 2050,GCAM,Oil,India,GCAM 6.0 NGFS|India,2025,0.358194
+net_zero_2050,Net Zero 2050,GCAM,Oil,India,GCAM 6.0 NGFS|India,2030,0.345197
+net_zero_2050,Net Zero 2050,GCAM,Oil,India,GCAM 6.0 NGFS|India,2035,0.323753
+net_zero_2050,Net Zero 2050,GCAM,Oil,India,GCAM 6.0 NGFS|India,2040,0.182579
+net_zero_2050,Net Zero 2050,GCAM,Oil,India,GCAM 6.0 NGFS|India,2045,0.085654
+net_zero_2050,Net Zero 2050,GCAM,Oil,India,GCAM 6.0 NGFS|India,2050,0.032052
+net_zero_2050,Net Zero 2050,GCAM,Oil,India,GCAM 6.0 NGFS|India,2055,0.017321
+net_zero_2050,Net Zero 2050,GCAM,Oil,India,GCAM 6.0 NGFS|India,2060,0.009852
+net_zero_2050,Net Zero 2050,GCAM,Oil,India,GCAM 6.0 NGFS|India,2065,0.010245
+net_zero_2050,Net Zero 2050,GCAM,Oil,India,GCAM 6.0 NGFS|India,2070,0.01286
+net_zero_2050,Net Zero 2050,GCAM,Oil,India,GCAM 6.0 NGFS|India,2075,0.014882
+net_zero_2050,Net Zero 2050,GCAM,Oil,India,GCAM 6.0 NGFS|India,2080,0.01299
+net_zero_2050,Net Zero 2050,GCAM,Oil,India,GCAM 6.0 NGFS|India,2085,0.00933
+net_zero_2050,Net Zero 2050,GCAM,Oil,India,GCAM 6.0 NGFS|India,2090,0.007188
+net_zero_2050,Net Zero 2050,GCAM,Oil,India,GCAM 6.0 NGFS|India,2095,0.004174
+net_zero_2050,Net Zero 2050,GCAM,Oil,India,GCAM 6.0 NGFS|India,2100,2.9e-05
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,4.079697
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,4.917616
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,3.619396
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,1.714262
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.655391
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,1.592369
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,0.866497
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,0.047008
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2020,0.119407
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2025,0.048507
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2030,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2035,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2040,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2045,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2050,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2055,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2060,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2070,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2080,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2090,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,India,MESSAGEix-GLOBIOM 2.0-R12|South Asia,2100,0.0
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2020,4.45241
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2025,4.991726
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2030,2.539829
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2035,0.420367
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2040,0.000112
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2045,5.8e-05
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2050,5.1e-05
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2055,4.1e-05
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2060,2.8e-05
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2070,6e-06
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2080,0.0
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2090,0.0
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.0
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2020,0.185062
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2025,0.252353
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2030,0.330752
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2035,0.212552
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2040,0.081079
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2045,0.0613
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2050,0.043301
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2055,0.026637
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2060,0.011677
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2070,8.7e-05
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2080,0.0
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2090,0.0
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.0
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2020,0.037011
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2025,0.024312
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2030,0.009037
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2035,1e-06
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2040,1e-06
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2045,2e-06
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2050,2e-06
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2055,2e-06
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2060,2e-06
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2070,2e-06
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2080,1e-06
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2090,1e-06
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,India,REMIND-MAgPIE 3.3-4.8|India,2100,0.0
+below_2c,Below 2°C,GCAM,Coal,World,World,2020,36.218986
+below_2c,Below 2°C,GCAM,Coal,World,World,2025,33.583792
+below_2c,Below 2°C,GCAM,Coal,World,World,2030,19.744788
+below_2c,Below 2°C,GCAM,Coal,World,World,2035,13.776866
+below_2c,Below 2°C,GCAM,Coal,World,World,2040,8.286395
+below_2c,Below 2°C,GCAM,Coal,World,World,2045,3.435755
+below_2c,Below 2°C,GCAM,Coal,World,World,2050,0.370204
+below_2c,Below 2°C,GCAM,Coal,World,World,2055,0.008245
+below_2c,Below 2°C,GCAM,Coal,World,World,2060,0.000767
+below_2c,Below 2°C,GCAM,Coal,World,World,2065,0.00012
+below_2c,Below 2°C,GCAM,Coal,World,World,2070,3.4e-05
+below_2c,Below 2°C,GCAM,Coal,World,World,2075,6e-06
+below_2c,Below 2°C,GCAM,Coal,World,World,2080,0.0
+below_2c,Below 2°C,GCAM,Coal,World,World,2085,0.0
+below_2c,Below 2°C,GCAM,Coal,World,World,2090,0.0
+below_2c,Below 2°C,GCAM,Coal,World,World,2095,0.0
+below_2c,Below 2°C,GCAM,Coal,World,World,2100,0.0
+below_2c,Below 2°C,GCAM,Gas,World,World,2020,22.239729
+below_2c,Below 2°C,GCAM,Gas,World,World,2025,22.181366
+below_2c,Below 2°C,GCAM,Gas,World,World,2030,18.719435
+below_2c,Below 2°C,GCAM,Gas,World,World,2035,16.078549
+below_2c,Below 2°C,GCAM,Gas,World,World,2040,12.981573
+below_2c,Below 2°C,GCAM,Gas,World,World,2045,8.502616
+below_2c,Below 2°C,GCAM,Gas,World,World,2050,4.034318
+below_2c,Below 2°C,GCAM,Gas,World,World,2055,1.915429
+below_2c,Below 2°C,GCAM,Gas,World,World,2060,0.860282
+below_2c,Below 2°C,GCAM,Gas,World,World,2065,0.359265
+below_2c,Below 2°C,GCAM,Gas,World,World,2070,0.196079
+below_2c,Below 2°C,GCAM,Gas,World,World,2075,0.079451
+below_2c,Below 2°C,GCAM,Gas,World,World,2080,0.124995
+below_2c,Below 2°C,GCAM,Gas,World,World,2085,0.207583
+below_2c,Below 2°C,GCAM,Gas,World,World,2090,0.328263
+below_2c,Below 2°C,GCAM,Gas,World,World,2095,0.380362
+below_2c,Below 2°C,GCAM,Gas,World,World,2100,0.448708
+below_2c,Below 2°C,GCAM,Oil,World,World,2020,2.92446
+below_2c,Below 2°C,GCAM,Oil,World,World,2025,2.893232
+below_2c,Below 2°C,GCAM,Oil,World,World,2030,2.800661
+below_2c,Below 2°C,GCAM,Oil,World,World,2035,2.981959
+below_2c,Below 2°C,GCAM,Oil,World,World,2040,3.154139
+below_2c,Below 2°C,GCAM,Oil,World,World,2045,2.725475
+below_2c,Below 2°C,GCAM,Oil,World,World,2050,1.966571
+below_2c,Below 2°C,GCAM,Oil,World,World,2055,1.442225
+below_2c,Below 2°C,GCAM,Oil,World,World,2060,1.036957
+below_2c,Below 2°C,GCAM,Oil,World,World,2065,0.57706
+below_2c,Below 2°C,GCAM,Oil,World,World,2070,0.326459
+below_2c,Below 2°C,GCAM,Oil,World,World,2075,0.168329
+below_2c,Below 2°C,GCAM,Oil,World,World,2080,0.176229
+below_2c,Below 2°C,GCAM,Oil,World,World,2085,0.227996
+below_2c,Below 2°C,GCAM,Oil,World,World,2090,0.276667
+below_2c,Below 2°C,GCAM,Oil,World,World,2095,0.255317
+below_2c,Below 2°C,GCAM,Oil,World,World,2100,0.060559
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,World,World,2020,34.246325
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,World,World,2025,32.552541
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,World,World,2030,21.044626
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,World,World,2035,11.866257
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,World,World,2040,6.295111
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,World,World,2045,1.62716
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,World,World,2050,0.321083
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,World,World,2055,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,World,World,2060,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,World,World,2070,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,World,World,2080,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,World,World,2090,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Coal,World,World,2100,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,World,World,2020,22.436028
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,World,World,2025,27.575813
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,World,World,2030,33.204465
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,World,World,2035,38.167001
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,World,World,2040,36.245549
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,World,World,2045,26.172704
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,World,World,2050,13.187504
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,World,World,2055,2.615276
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,World,World,2060,0.829755
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,World,World,2070,0.029612
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,World,World,2080,0.117616
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,World,World,2090,0.070188
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Gas,World,World,2100,0.041906
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,World,World,2020,2.95493
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,World,World,2025,0.168071
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,World,World,2030,0.031675
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,World,World,2035,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,World,World,2040,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,World,World,2045,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,World,World,2050,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,World,World,2055,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,World,World,2060,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,World,World,2070,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,World,World,2080,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,World,World,2090,0.0
+below_2c,Below 2°C,MESSAGEix-GLOBIOM,Oil,World,World,2100,0.0
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,World,World,2020,35.366596
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,World,World,2025,33.302664
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,World,World,2030,22.808294
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,World,World,2035,9.395307
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,World,World,2040,1.473279
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,World,World,2045,0.140582
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,World,World,2050,0.015
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,World,World,2055,0.004092
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,World,World,2060,0.000512
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,World,World,2070,0.000109
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,World,World,2080,3.8e-05
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,World,World,2090,2.5e-05
+below_2c,Below 2°C,REMIND-MAgPIE,Coal,World,World,2100,1.4e-05
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,World,World,2020,24.844293
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,World,World,2025,26.705026
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,World,World,2030,25.223461
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,World,World,2035,18.558118
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,World,World,2040,10.707694
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,World,World,2045,4.842724
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,World,World,2050,2.647431
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,World,World,2055,2.401213
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,World,World,2060,2.342295
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,World,World,2070,1.785524
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,World,World,2080,1.279568
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,World,World,2090,1.072855
+below_2c,Below 2°C,REMIND-MAgPIE,Gas,World,World,2100,0.866512
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,World,World,2020,1.799624
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,World,World,2025,1.147496
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,World,World,2030,0.3924
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,World,World,2035,9e-06
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,World,World,2040,1.4e-05
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,World,World,2045,1.9e-05
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,World,World,2050,2.2e-05
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,World,World,2055,2.4e-05
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,World,World,2060,2.7e-05
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,World,World,2070,2.7e-05
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,World,World,2080,1.7e-05
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,World,World,2090,7e-06
+below_2c,Below 2°C,REMIND-MAgPIE,Oil,World,World,2100,0.0
+current_policies,Current Policies,GCAM,Coal,World,World,2020,36.218986
+current_policies,Current Policies,GCAM,Coal,World,World,2025,35.450929
+current_policies,Current Policies,GCAM,Coal,World,World,2030,32.90332
+current_policies,Current Policies,GCAM,Coal,World,World,2035,33.406334
+current_policies,Current Policies,GCAM,Coal,World,World,2040,32.18759
+current_policies,Current Policies,GCAM,Coal,World,World,2045,30.855967
+current_policies,Current Policies,GCAM,Coal,World,World,2050,29.605579
+current_policies,Current Policies,GCAM,Coal,World,World,2055,29.280151
+current_policies,Current Policies,GCAM,Coal,World,World,2060,28.826559
+current_policies,Current Policies,GCAM,Coal,World,World,2065,28.174473
+current_policies,Current Policies,GCAM,Coal,World,World,2070,27.781948
+current_policies,Current Policies,GCAM,Coal,World,World,2075,27.260425
+current_policies,Current Policies,GCAM,Coal,World,World,2080,24.059992
+current_policies,Current Policies,GCAM,Coal,World,World,2085,24.607262
+current_policies,Current Policies,GCAM,Coal,World,World,2090,24.66871
+current_policies,Current Policies,GCAM,Coal,World,World,2095,24.473969
+current_policies,Current Policies,GCAM,Coal,World,World,2100,24.265964
+current_policies,Current Policies,GCAM,Gas,World,World,2020,22.239718
+current_policies,Current Policies,GCAM,Gas,World,World,2025,22.641269
+current_policies,Current Policies,GCAM,Gas,World,World,2030,23.562043
+current_policies,Current Policies,GCAM,Gas,World,World,2035,25.096507
+current_policies,Current Policies,GCAM,Gas,World,World,2040,27.294032
+current_policies,Current Policies,GCAM,Gas,World,World,2045,29.642588
+current_policies,Current Policies,GCAM,Gas,World,World,2050,32.138809
+current_policies,Current Policies,GCAM,Gas,World,World,2055,36.055555
+current_policies,Current Policies,GCAM,Gas,World,World,2060,39.991814
+current_policies,Current Policies,GCAM,Gas,World,World,2065,39.892289
+current_policies,Current Policies,GCAM,Gas,World,World,2070,41.51544
+current_policies,Current Policies,GCAM,Gas,World,World,2075,43.929327
+current_policies,Current Policies,GCAM,Gas,World,World,2080,48.426201
+current_policies,Current Policies,GCAM,Gas,World,World,2085,52.276019
+current_policies,Current Policies,GCAM,Gas,World,World,2090,55.877805
+current_policies,Current Policies,GCAM,Gas,World,World,2095,58.617829
+current_policies,Current Policies,GCAM,Gas,World,World,2100,62.30989
+current_policies,Current Policies,GCAM,Oil,World,World,2020,2.92446
+current_policies,Current Policies,GCAM,Oil,World,World,2025,2.864112
+current_policies,Current Policies,GCAM,Oil,World,World,2030,2.98046
+current_policies,Current Policies,GCAM,Oil,World,World,2035,3.864038
+current_policies,Current Policies,GCAM,Oil,World,World,2040,5.215105
+current_policies,Current Policies,GCAM,Oil,World,World,2045,6.283588
+current_policies,Current Policies,GCAM,Oil,World,World,2050,7.345246
+current_policies,Current Policies,GCAM,Oil,World,World,2055,8.994612
+current_policies,Current Policies,GCAM,Oil,World,World,2060,10.446196
+current_policies,Current Policies,GCAM,Oil,World,World,2065,11.24644
+current_policies,Current Policies,GCAM,Oil,World,World,2070,11.99121
+current_policies,Current Policies,GCAM,Oil,World,World,2075,12.547164
+current_policies,Current Policies,GCAM,Oil,World,World,2080,12.864577
+current_policies,Current Policies,GCAM,Oil,World,World,2085,13.344922
+current_policies,Current Policies,GCAM,Oil,World,World,2090,13.604718
+current_policies,Current Policies,GCAM,Oil,World,World,2095,13.320147
+current_policies,Current Policies,GCAM,Oil,World,World,2100,9.906036
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,World,World,2020,34.246325
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,World,World,2025,32.559872
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,World,World,2030,34.975847
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,World,World,2035,35.312106
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,World,World,2040,35.26478
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,World,World,2045,32.01704
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,World,World,2050,24.325506
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,World,World,2055,20.063862
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,World,World,2060,20.587227
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,World,World,2070,14.416534
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,World,World,2080,11.72594
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,World,World,2090,11.468941
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Coal,World,World,2100,15.337772
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,World,World,2020,22.436028
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,World,World,2025,27.599812
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,World,World,2030,33.443294
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,World,World,2035,42.269076
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,World,World,2040,50.477682
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,World,World,2045,60.494754
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,World,World,2050,69.548446
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,World,World,2055,80.300686
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,World,World,2060,88.118211
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,World,World,2070,94.778366
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,World,World,2080,99.777566
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,World,World,2090,106.653193
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Gas,World,World,2100,105.5439
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,World,World,2020,2.95493
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,World,World,2025,0.170426
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,World,World,2030,0.082
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,World,World,2035,0.005474
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,World,World,2040,0.0
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,World,World,2045,0.005974
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,World,World,2050,0.0
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,World,World,2055,0.0
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,World,World,2060,0.0
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,World,World,2070,0.0
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,World,World,2080,0.0
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,World,World,2090,0.0
+current_policies,Current Policies,MESSAGEix-GLOBIOM,Oil,World,World,2100,0.0
+current_policies,Current Policies,REMIND-MAgPIE,Coal,World,World,2020,35.366596
+current_policies,Current Policies,REMIND-MAgPIE,Coal,World,World,2025,34.104908
+current_policies,Current Policies,REMIND-MAgPIE,Coal,World,World,2030,29.924339
+current_policies,Current Policies,REMIND-MAgPIE,Coal,World,World,2035,25.024433
+current_policies,Current Policies,REMIND-MAgPIE,Coal,World,World,2040,18.962938
+current_policies,Current Policies,REMIND-MAgPIE,Coal,World,World,2045,12.793864
+current_policies,Current Policies,REMIND-MAgPIE,Coal,World,World,2050,6.945743
+current_policies,Current Policies,REMIND-MAgPIE,Coal,World,World,2055,4.341917
+current_policies,Current Policies,REMIND-MAgPIE,Coal,World,World,2060,0.901536
+current_policies,Current Policies,REMIND-MAgPIE,Coal,World,World,2070,0.12769
+current_policies,Current Policies,REMIND-MAgPIE,Coal,World,World,2080,0.039664
+current_policies,Current Policies,REMIND-MAgPIE,Coal,World,World,2090,0.004912
+current_policies,Current Policies,REMIND-MAgPIE,Coal,World,World,2100,0.000419
+current_policies,Current Policies,REMIND-MAgPIE,Gas,World,World,2020,24.844293
+current_policies,Current Policies,REMIND-MAgPIE,Gas,World,World,2025,26.851094
+current_policies,Current Policies,REMIND-MAgPIE,Gas,World,World,2030,26.67458
+current_policies,Current Policies,REMIND-MAgPIE,Gas,World,World,2035,24.016074
+current_policies,Current Policies,REMIND-MAgPIE,Gas,World,World,2040,19.546282
+current_policies,Current Policies,REMIND-MAgPIE,Gas,World,World,2045,15.238396
+current_policies,Current Policies,REMIND-MAgPIE,Gas,World,World,2050,12.994679
+current_policies,Current Policies,REMIND-MAgPIE,Gas,World,World,2055,11.040097
+current_policies,Current Policies,REMIND-MAgPIE,Gas,World,World,2060,7.49068
+current_policies,Current Policies,REMIND-MAgPIE,Gas,World,World,2070,4.456422
+current_policies,Current Policies,REMIND-MAgPIE,Gas,World,World,2080,3.49394
+current_policies,Current Policies,REMIND-MAgPIE,Gas,World,World,2090,2.824163
+current_policies,Current Policies,REMIND-MAgPIE,Gas,World,World,2100,2.326304
+current_policies,Current Policies,REMIND-MAgPIE,Oil,World,World,2020,1.799624
+current_policies,Current Policies,REMIND-MAgPIE,Oil,World,World,2025,1.147496
+current_policies,Current Policies,REMIND-MAgPIE,Oil,World,World,2030,0.3924
+current_policies,Current Policies,REMIND-MAgPIE,Oil,World,World,2035,9e-06
+current_policies,Current Policies,REMIND-MAgPIE,Oil,World,World,2040,1.4e-05
+current_policies,Current Policies,REMIND-MAgPIE,Oil,World,World,2045,1.9e-05
+current_policies,Current Policies,REMIND-MAgPIE,Oil,World,World,2050,2.2e-05
+current_policies,Current Policies,REMIND-MAgPIE,Oil,World,World,2055,2.4e-05
+current_policies,Current Policies,REMIND-MAgPIE,Oil,World,World,2060,2.7e-05
+current_policies,Current Policies,REMIND-MAgPIE,Oil,World,World,2070,2.7e-05
+current_policies,Current Policies,REMIND-MAgPIE,Oil,World,World,2080,1.7e-05
+current_policies,Current Policies,REMIND-MAgPIE,Oil,World,World,2090,7e-06
+current_policies,Current Policies,REMIND-MAgPIE,Oil,World,World,2100,0.0
+delayed_transition,Delayed transition,GCAM,Coal,World,World,2020,36.218986
+delayed_transition,Delayed transition,GCAM,Coal,World,World,2025,35.450887
+delayed_transition,Delayed transition,GCAM,Coal,World,World,2030,32.903448
+delayed_transition,Delayed transition,GCAM,Coal,World,World,2035,23.35412
+delayed_transition,Delayed transition,GCAM,Coal,World,World,2040,12.54228
+delayed_transition,Delayed transition,GCAM,Coal,World,World,2045,3.538681
+delayed_transition,Delayed transition,GCAM,Coal,World,World,2050,0.049398
+delayed_transition,Delayed transition,GCAM,Coal,World,World,2055,0.00558
+delayed_transition,Delayed transition,GCAM,Coal,World,World,2060,0.000774
+delayed_transition,Delayed transition,GCAM,Coal,World,World,2065,0.000191
+delayed_transition,Delayed transition,GCAM,Coal,World,World,2070,6.4e-05
+delayed_transition,Delayed transition,GCAM,Coal,World,World,2075,3.8e-05
+delayed_transition,Delayed transition,GCAM,Coal,World,World,2080,9e-06
+delayed_transition,Delayed transition,GCAM,Coal,World,World,2085,9e-06
+delayed_transition,Delayed transition,GCAM,Coal,World,World,2090,0.0
+delayed_transition,Delayed transition,GCAM,Coal,World,World,2095,0.0
+delayed_transition,Delayed transition,GCAM,Coal,World,World,2100,0.0
+delayed_transition,Delayed transition,GCAM,Gas,World,World,2020,22.239718
+delayed_transition,Delayed transition,GCAM,Gas,World,World,2025,22.641267
+delayed_transition,Delayed transition,GCAM,Gas,World,World,2030,23.562065
+delayed_transition,Delayed transition,GCAM,Gas,World,World,2035,20.060806
+delayed_transition,Delayed transition,GCAM,Gas,World,World,2040,15.771039
+delayed_transition,Delayed transition,GCAM,Gas,World,World,2045,8.966623
+delayed_transition,Delayed transition,GCAM,Gas,World,World,2050,3.911151
+delayed_transition,Delayed transition,GCAM,Gas,World,World,2055,1.800116
+delayed_transition,Delayed transition,GCAM,Gas,World,World,2060,0.758145
+delayed_transition,Delayed transition,GCAM,Gas,World,World,2065,0.400495
+delayed_transition,Delayed transition,GCAM,Gas,World,World,2070,0.23961
+delayed_transition,Delayed transition,GCAM,Gas,World,World,2075,0.185081
+delayed_transition,Delayed transition,GCAM,Gas,World,World,2080,0.132909
+delayed_transition,Delayed transition,GCAM,Gas,World,World,2085,0.182819
+delayed_transition,Delayed transition,GCAM,Gas,World,World,2090,0.293871
+delayed_transition,Delayed transition,GCAM,Gas,World,World,2095,0.346102
+delayed_transition,Delayed transition,GCAM,Gas,World,World,2100,0.445013
+delayed_transition,Delayed transition,GCAM,Oil,World,World,2020,2.92446
+delayed_transition,Delayed transition,GCAM,Oil,World,World,2025,2.864116
+delayed_transition,Delayed transition,GCAM,Oil,World,World,2030,2.980398
+delayed_transition,Delayed transition,GCAM,Oil,World,World,2035,3.474767
+delayed_transition,Delayed transition,GCAM,Oil,World,World,2040,3.854513
+delayed_transition,Delayed transition,GCAM,Oil,World,World,2045,3.314528
+delayed_transition,Delayed transition,GCAM,Oil,World,World,2050,2.324979
+delayed_transition,Delayed transition,GCAM,Oil,World,World,2055,1.580638
+delayed_transition,Delayed transition,GCAM,Oil,World,World,2060,1.034488
+delayed_transition,Delayed transition,GCAM,Oil,World,World,2065,0.63466
+delayed_transition,Delayed transition,GCAM,Oil,World,World,2070,0.391319
+delayed_transition,Delayed transition,GCAM,Oil,World,World,2075,0.276314
+delayed_transition,Delayed transition,GCAM,Oil,World,World,2080,0.199324
+delayed_transition,Delayed transition,GCAM,Oil,World,World,2085,0.210418
+delayed_transition,Delayed transition,GCAM,Oil,World,World,2090,0.263018
+delayed_transition,Delayed transition,GCAM,Oil,World,World,2095,0.242397
+delayed_transition,Delayed transition,GCAM,Oil,World,World,2100,0.062615
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,World,World,2020,34.246325
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,World,World,2025,32.559872
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,World,World,2030,34.975847
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,World,World,2035,21.301172
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,World,World,2040,11.383655
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,World,World,2045,4.250725
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,World,World,2050,0.954001
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,World,World,2055,0.058266
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,World,World,2060,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,World,World,2070,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,World,World,2080,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,World,World,2090,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Coal,World,World,2100,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,World,World,2020,22.436028
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,World,World,2025,27.599812
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,World,World,2030,33.443294
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,World,World,2035,37.937985
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,World,World,2040,37.532722
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,World,World,2045,28.230178
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,World,World,2050,16.147709
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,World,World,2055,4.258292
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,World,World,2060,0.70861
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,World,World,2070,0.036881
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,World,World,2080,0.133312
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,World,World,2090,0.085696
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Gas,World,World,2100,0.052773
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,World,World,2020,2.95493
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,World,World,2025,0.170426
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,World,World,2030,0.082
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,World,World,2035,0.030012
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,World,World,2040,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,World,World,2045,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,World,World,2050,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,World,World,2055,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,World,World,2060,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,World,World,2070,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,World,World,2080,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,World,World,2090,0.0
+delayed_transition,Delayed transition,MESSAGEix-GLOBIOM,Oil,World,World,2100,0.0
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,World,World,2020,35.366596
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,World,World,2025,34.104908
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,World,World,2030,29.924339
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,World,World,2035,23.469239
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,World,World,2040,10.581448
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,World,World,2045,0.489713
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,World,World,2050,0.087471
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,World,World,2055,0.000696
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,World,World,2060,0.000306
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,World,World,2070,7.6e-05
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,World,World,2080,7e-06
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,World,World,2090,5e-06
+delayed_transition,Delayed transition,REMIND-MAgPIE,Coal,World,World,2100,3e-06
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,World,World,2020,24.844293
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,World,World,2025,26.851094
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,World,World,2030,26.67458
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,World,World,2035,23.052224
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,World,World,2040,11.932792
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,World,World,2045,3.978457
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,World,World,2050,1.965112
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,World,World,2055,1.694191
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,World,World,2060,1.687943
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,World,World,2070,1.661338
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,World,World,2080,1.340878
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,World,World,2090,0.96531
+delayed_transition,Delayed transition,REMIND-MAgPIE,Gas,World,World,2100,0.584809
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,World,World,2020,1.799624
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,World,World,2025,1.147496
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,World,World,2030,0.3924
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,World,World,2035,9e-06
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,World,World,2040,1.4e-05
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,World,World,2045,1.9e-05
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,World,World,2050,2.2e-05
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,World,World,2055,2.4e-05
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,World,World,2060,2.7e-05
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,World,World,2070,2.7e-05
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,World,World,2080,1.7e-05
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,World,World,2090,7e-06
+delayed_transition,Delayed transition,REMIND-MAgPIE,Oil,World,World,2100,0.0
+fragmented_world,Fragmented World,GCAM,Coal,World,World,2020,36.218928
+fragmented_world,Fragmented World,GCAM,Coal,World,World,2025,35.444731
+fragmented_world,Fragmented World,GCAM,Coal,World,World,2030,32.821394
+fragmented_world,Fragmented World,GCAM,Coal,World,World,2035,28.039505
+fragmented_world,Fragmented World,GCAM,Coal,World,World,2040,20.35672
+fragmented_world,Fragmented World,GCAM,Coal,World,World,2045,12.177484
+fragmented_world,Fragmented World,GCAM,Coal,World,World,2050,5.406831
+fragmented_world,Fragmented World,GCAM,Coal,World,World,2055,2.782547
+fragmented_world,Fragmented World,GCAM,Coal,World,World,2060,2.314916
+fragmented_world,Fragmented World,GCAM,Coal,World,World,2065,2.102804
+fragmented_world,Fragmented World,GCAM,Coal,World,World,2070,1.959853
+fragmented_world,Fragmented World,GCAM,Coal,World,World,2075,1.703001
+fragmented_world,Fragmented World,GCAM,Coal,World,World,2080,0.546661
+fragmented_world,Fragmented World,GCAM,Coal,World,World,2085,0.237716
+fragmented_world,Fragmented World,GCAM,Coal,World,World,2090,0.0
+fragmented_world,Fragmented World,GCAM,Coal,World,World,2095,0.0
+fragmented_world,Fragmented World,GCAM,Coal,World,World,2100,0.0
+fragmented_world,Fragmented World,GCAM,Gas,World,World,2020,22.247498
+fragmented_world,Fragmented World,GCAM,Gas,World,World,2025,22.621441
+fragmented_world,Fragmented World,GCAM,Gas,World,World,2030,23.47898
+fragmented_world,Fragmented World,GCAM,Gas,World,World,2035,23.334024
+fragmented_world,Fragmented World,GCAM,Gas,World,World,2040,23.35975
+fragmented_world,Fragmented World,GCAM,Gas,World,World,2045,23.095223
+fragmented_world,Fragmented World,GCAM,Gas,World,World,2050,22.366511
+fragmented_world,Fragmented World,GCAM,Gas,World,World,2055,25.192425
+fragmented_world,Fragmented World,GCAM,Gas,World,World,2060,27.288056
+fragmented_world,Fragmented World,GCAM,Gas,World,World,2065,28.794796
+fragmented_world,Fragmented World,GCAM,Gas,World,World,2070,30.817249
+fragmented_world,Fragmented World,GCAM,Gas,World,World,2075,33.037574
+fragmented_world,Fragmented World,GCAM,Gas,World,World,2080,36.597457
+fragmented_world,Fragmented World,GCAM,Gas,World,World,2085,39.884396
+fragmented_world,Fragmented World,GCAM,Gas,World,World,2090,43.456033
+fragmented_world,Fragmented World,GCAM,Gas,World,World,2095,46.598552
+fragmented_world,Fragmented World,GCAM,Gas,World,World,2100,50.115028
+fragmented_world,Fragmented World,GCAM,Oil,World,World,2020,2.925143
+fragmented_world,Fragmented World,GCAM,Oil,World,World,2025,2.859504
+fragmented_world,Fragmented World,GCAM,Oil,World,World,2030,2.965437
+fragmented_world,Fragmented World,GCAM,Oil,World,World,2035,3.906077
+fragmented_world,Fragmented World,GCAM,Oil,World,World,2040,5.276327
+fragmented_world,Fragmented World,GCAM,Oil,World,World,2045,6.14158
+fragmented_world,Fragmented World,GCAM,Oil,World,World,2050,7.033236
+fragmented_world,Fragmented World,GCAM,Oil,World,World,2055,7.966013
+fragmented_world,Fragmented World,GCAM,Oil,World,World,2060,8.726804
+fragmented_world,Fragmented World,GCAM,Oil,World,World,2065,9.014198
+fragmented_world,Fragmented World,GCAM,Oil,World,World,2070,9.390376
+fragmented_world,Fragmented World,GCAM,Oil,World,World,2075,9.624749
+fragmented_world,Fragmented World,GCAM,Oil,World,World,2080,9.679676
+fragmented_world,Fragmented World,GCAM,Oil,World,World,2085,9.495062
+fragmented_world,Fragmented World,GCAM,Oil,World,World,2090,9.177211
+fragmented_world,Fragmented World,GCAM,Oil,World,World,2095,8.353606
+fragmented_world,Fragmented World,GCAM,Oil,World,World,2100,4.807509
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,World,World,2020,34.246325
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,World,World,2025,32.559872
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,World,World,2030,34.975847
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,World,World,2035,29.89465
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,World,World,2040,23.420099
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,World,World,2045,15.806557
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,World,World,2050,9.246245
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,World,World,2055,4.795119
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,World,World,2060,1.642383
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,World,World,2070,0.051876
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,World,World,2080,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,World,World,2090,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Coal,World,World,2100,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,World,World,2020,22.436028
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,World,World,2025,27.599812
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,World,World,2030,33.443294
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,World,World,2035,41.618286
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,World,World,2040,51.451304
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,World,World,2045,58.833281
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,World,World,2050,49.464919
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,World,World,2055,48.617352
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,World,World,2060,37.634918
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,World,World,2070,27.231415
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,World,World,2080,22.984362
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,World,World,2090,20.879654
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Gas,World,World,2100,17.269442
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,World,World,2020,2.95493
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,World,World,2025,0.170426
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,World,World,2030,0.082
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,World,World,2035,0.067725
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,World,World,2040,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,World,World,2045,0.247611
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,World,World,2050,0.068291
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,World,World,2055,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,World,World,2060,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,World,World,2070,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,World,World,2080,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,World,World,2090,0.0
+fragmented_world,Fragmented World,MESSAGEix-GLOBIOM,Oil,World,World,2100,0.0
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,World,World,2020,35.366596
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,World,World,2025,34.104908
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,World,World,2030,29.924339
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,World,World,2035,24.897035
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,World,World,2040,15.71193
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,World,World,2045,8.239903
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,World,World,2050,3.49984
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,World,World,2055,1.26056
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,World,World,2060,0.2925
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,World,World,2070,0.004808
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,World,World,2080,6.8e-05
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,World,World,2090,4.3e-05
+fragmented_world,Fragmented World,REMIND-MAgPIE,Coal,World,World,2100,1.8e-05
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,World,World,2020,24.844293
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,World,World,2025,26.851094
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,World,World,2030,26.67458
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,World,World,2035,24.26116
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,World,World,2040,19.447369
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,World,World,2045,14.865158
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,World,World,2050,11.54246
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,World,World,2055,9.00105
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,World,World,2060,4.607805
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,World,World,2070,2.421557
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,World,World,2080,2.376184
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,World,World,2090,2.4647
+fragmented_world,Fragmented World,REMIND-MAgPIE,Gas,World,World,2100,2.243321
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,World,World,2020,1.799624
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,World,World,2025,1.147496
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,World,World,2030,0.3924
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,World,World,2035,9e-06
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,World,World,2040,1.4e-05
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,World,World,2045,1.9e-05
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,World,World,2050,2.2e-05
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,World,World,2055,2.4e-05
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,World,World,2060,2.7e-05
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,World,World,2070,2.7e-05
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,World,World,2080,1.7e-05
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,World,World,2090,7e-06
+fragmented_world,Fragmented World,REMIND-MAgPIE,Oil,World,World,2100,0.0
+low_demand,Low demand,GCAM,Coal,World,World,2020,36.218992
+low_demand,Low demand,GCAM,Coal,World,World,2025,32.989683
+low_demand,Low demand,GCAM,Coal,World,World,2030,16.539304
+low_demand,Low demand,GCAM,Coal,World,World,2035,7.685124
+low_demand,Low demand,GCAM,Coal,World,World,2040,1.132911
+low_demand,Low demand,GCAM,Coal,World,World,2045,0.004063
+low_demand,Low demand,GCAM,Coal,World,World,2050,8.7e-05
+low_demand,Low demand,GCAM,Coal,World,World,2055,0.000184
+low_demand,Low demand,GCAM,Coal,World,World,2060,0.000152
+low_demand,Low demand,GCAM,Coal,World,World,2065,0.000163
+low_demand,Low demand,GCAM,Coal,World,World,2070,0.000141
+low_demand,Low demand,GCAM,Coal,World,World,2075,9.9e-05
+low_demand,Low demand,GCAM,Coal,World,World,2080,0.0
+low_demand,Low demand,GCAM,Coal,World,World,2085,0.0
+low_demand,Low demand,GCAM,Coal,World,World,2090,0.0
+low_demand,Low demand,GCAM,Coal,World,World,2095,0.0
+low_demand,Low demand,GCAM,Coal,World,World,2100,0.0
+low_demand,Low demand,GCAM,Gas,World,World,2020,22.240804
+low_demand,Low demand,GCAM,Gas,World,World,2025,21.71378
+low_demand,Low demand,GCAM,Gas,World,World,2030,17.020897
+low_demand,Low demand,GCAM,Gas,World,World,2035,11.740969
+low_demand,Low demand,GCAM,Gas,World,World,2040,5.933783
+low_demand,Low demand,GCAM,Gas,World,World,2045,1.004682
+low_demand,Low demand,GCAM,Gas,World,World,2050,0.16378
+low_demand,Low demand,GCAM,Gas,World,World,2055,0.159495
+low_demand,Low demand,GCAM,Gas,World,World,2060,0.249795
+low_demand,Low demand,GCAM,Gas,World,World,2065,0.241156
+low_demand,Low demand,GCAM,Gas,World,World,2070,0.247406
+low_demand,Low demand,GCAM,Gas,World,World,2075,0.263229
+low_demand,Low demand,GCAM,Gas,World,World,2080,0.274045
+low_demand,Low demand,GCAM,Gas,World,World,2085,0.147731
+low_demand,Low demand,GCAM,Gas,World,World,2090,0.206698
+low_demand,Low demand,GCAM,Gas,World,World,2095,0.186821
+low_demand,Low demand,GCAM,Gas,World,World,2100,0.23526
+low_demand,Low demand,GCAM,Oil,World,World,2020,2.930884
+low_demand,Low demand,GCAM,Oil,World,World,2025,2.846293
+low_demand,Low demand,GCAM,Oil,World,World,2030,2.614452
+low_demand,Low demand,GCAM,Oil,World,World,2035,2.582121
+low_demand,Low demand,GCAM,Oil,World,World,2040,2.202927
+low_demand,Low demand,GCAM,Oil,World,World,2045,1.251487
+low_demand,Low demand,GCAM,Oil,World,World,2050,0.466105
+low_demand,Low demand,GCAM,Oil,World,World,2055,0.288031
+low_demand,Low demand,GCAM,Oil,World,World,2060,0.411924
+low_demand,Low demand,GCAM,Oil,World,World,2065,0.398556
+low_demand,Low demand,GCAM,Oil,World,World,2070,0.427222
+low_demand,Low demand,GCAM,Oil,World,World,2075,0.453108
+low_demand,Low demand,GCAM,Oil,World,World,2080,0.430887
+low_demand,Low demand,GCAM,Oil,World,World,2085,0.222542
+low_demand,Low demand,GCAM,Oil,World,World,2090,0.228177
+low_demand,Low demand,GCAM,Oil,World,World,2095,0.166212
+low_demand,Low demand,GCAM,Oil,World,World,2100,0.049107
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,World,World,2020,34.246325
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,World,World,2025,32.552541
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,World,World,2030,18.684462
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,World,World,2035,8.829197
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,World,World,2040,3.607512
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,World,World,2045,0.297857
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,World,World,2050,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,World,World,2055,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,World,World,2060,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,World,World,2070,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,World,World,2080,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,World,World,2090,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Coal,World,World,2100,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,World,World,2020,22.436028
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,World,World,2025,27.575813
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,World,World,2030,21.604807
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,World,World,2035,13.491019
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,World,World,2040,6.157744
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,World,World,2045,1.339198
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,World,World,2050,0.341246
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,World,World,2055,0.074831
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,World,World,2060,0.036948
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,World,World,2070,0.118629
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,World,World,2080,2.841051
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,World,World,2090,3.0276
+low_demand,Low demand,MESSAGEix-GLOBIOM,Gas,World,World,2100,2.382316
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,World,World,2020,2.95493
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,World,World,2025,0.168071
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,World,World,2030,0.001334
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,World,World,2035,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,World,World,2040,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,World,World,2045,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,World,World,2050,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,World,World,2055,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,World,World,2060,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,World,World,2070,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,World,World,2080,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,World,World,2090,0.0
+low_demand,Low demand,MESSAGEix-GLOBIOM,Oil,World,World,2100,0.0
+low_demand,Low demand,REMIND-MAgPIE,Coal,World,World,2020,35.366596
+low_demand,Low demand,REMIND-MAgPIE,Coal,World,World,2025,31.791212
+low_demand,Low demand,REMIND-MAgPIE,Coal,World,World,2030,12.526824
+low_demand,Low demand,REMIND-MAgPIE,Coal,World,World,2035,1.840646
+low_demand,Low demand,REMIND-MAgPIE,Coal,World,World,2040,0.462653
+low_demand,Low demand,REMIND-MAgPIE,Coal,World,World,2045,0.002313
+low_demand,Low demand,REMIND-MAgPIE,Coal,World,World,2050,0.001296
+low_demand,Low demand,REMIND-MAgPIE,Coal,World,World,2055,0.000661
+low_demand,Low demand,REMIND-MAgPIE,Coal,World,World,2060,0.000348
+low_demand,Low demand,REMIND-MAgPIE,Coal,World,World,2070,9.7e-05
+low_demand,Low demand,REMIND-MAgPIE,Coal,World,World,2080,2.4e-05
+low_demand,Low demand,REMIND-MAgPIE,Coal,World,World,2090,1.5e-05
+low_demand,Low demand,REMIND-MAgPIE,Coal,World,World,2100,8e-06
+low_demand,Low demand,REMIND-MAgPIE,Gas,World,World,2020,24.844293
+low_demand,Low demand,REMIND-MAgPIE,Gas,World,World,2025,25.247219
+low_demand,Low demand,REMIND-MAgPIE,Gas,World,World,2030,15.300551
+low_demand,Low demand,REMIND-MAgPIE,Gas,World,World,2035,6.631454
+low_demand,Low demand,REMIND-MAgPIE,Gas,World,World,2040,1.800075
+low_demand,Low demand,REMIND-MAgPIE,Gas,World,World,2045,0.638724
+low_demand,Low demand,REMIND-MAgPIE,Gas,World,World,2050,0.367565
+low_demand,Low demand,REMIND-MAgPIE,Gas,World,World,2055,0.285988
+low_demand,Low demand,REMIND-MAgPIE,Gas,World,World,2060,0.177652
+low_demand,Low demand,REMIND-MAgPIE,Gas,World,World,2070,0.117844
+low_demand,Low demand,REMIND-MAgPIE,Gas,World,World,2080,0.392669
+low_demand,Low demand,REMIND-MAgPIE,Gas,World,World,2090,0.552283
+low_demand,Low demand,REMIND-MAgPIE,Gas,World,World,2100,0.484908
+low_demand,Low demand,REMIND-MAgPIE,Oil,World,World,2020,1.799624
+low_demand,Low demand,REMIND-MAgPIE,Oil,World,World,2025,1.147496
+low_demand,Low demand,REMIND-MAgPIE,Oil,World,World,2030,0.3924
+low_demand,Low demand,REMIND-MAgPIE,Oil,World,World,2035,9e-06
+low_demand,Low demand,REMIND-MAgPIE,Oil,World,World,2040,1.4e-05
+low_demand,Low demand,REMIND-MAgPIE,Oil,World,World,2045,1.9e-05
+low_demand,Low demand,REMIND-MAgPIE,Oil,World,World,2050,2.2e-05
+low_demand,Low demand,REMIND-MAgPIE,Oil,World,World,2055,2.4e-05
+low_demand,Low demand,REMIND-MAgPIE,Oil,World,World,2060,2.7e-05
+low_demand,Low demand,REMIND-MAgPIE,Oil,World,World,2070,2.7e-05
+low_demand,Low demand,REMIND-MAgPIE,Oil,World,World,2080,1.7e-05
+low_demand,Low demand,REMIND-MAgPIE,Oil,World,World,2090,7e-06
+low_demand,Low demand,REMIND-MAgPIE,Oil,World,World,2100,0.0
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,World,World,2020,36.218992
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,World,World,2025,35.18601
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,World,World,2030,28.906053
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,World,World,2035,29.485508
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,World,World,2040,28.772181
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,World,World,2045,27.404684
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,World,World,2050,25.741054
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,World,World,2055,22.601502
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,World,World,2060,20.006009
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,World,World,2065,17.922082
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,World,World,2070,16.077369
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,World,World,2075,13.756196
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,World,World,2080,8.572436
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,World,World,2085,6.411745
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,World,World,2090,4.565899
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,World,World,2095,3.033092
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Coal,World,World,2100,1.857388
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,World,World,2020,22.241812
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,World,World,2025,22.382504
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,World,World,2030,21.534678
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,World,World,2035,22.358718
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,World,World,2040,23.098893
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,World,World,2045,23.990371
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,World,World,2050,24.777099
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,World,World,2055,26.662243
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,World,World,2060,28.597167
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,World,World,2065,27.382336
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,World,World,2070,27.220366
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,World,World,2075,27.373311
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,World,World,2080,29.335077
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,World,World,2085,31.350263
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,World,World,2090,33.178494
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,World,World,2095,34.070451
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Gas,World,World,2100,34.32061
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,World,World,2020,2.92446
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,World,World,2025,2.831496
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,World,World,2030,3.082886
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,World,World,2035,3.60272
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,World,World,2040,4.552391
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,World,World,2045,5.18962
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,World,World,2050,5.684951
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,World,World,2055,6.568755
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,World,World,2060,6.904168
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,World,World,2065,6.50157
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,World,World,2070,6.230258
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,World,World,2075,5.836315
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,World,World,2080,5.584794
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,World,World,2085,5.16415
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,World,World,2090,4.56039
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,World,World,2095,3.713621
+ndcs,Nationally Determined Contributions (NDCs),GCAM,Oil,World,World,2100,1.814357
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,World,World,2020,34.246325
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,World,World,2025,32.552541
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,World,World,2030,32.556457
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,World,World,2035,26.173276
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,World,World,2040,17.544712
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,World,World,2045,10.233881
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,World,World,2050,5.482948
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,World,World,2055,2.090169
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,World,World,2060,0.445568
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,World,World,2070,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,World,World,2080,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,World,World,2090,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Coal,World,World,2100,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,World,World,2020,22.436028
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,World,World,2025,27.575813
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,World,World,2030,31.468766
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,World,World,2035,37.139624
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,World,World,2040,42.5987
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,World,World,2045,45.158713
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,World,World,2050,41.450836
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,World,World,2055,38.389369
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,World,World,2060,37.295854
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,World,World,2070,25.388121
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,World,World,2080,10.064717
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,World,World,2090,1.536936
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Gas,World,World,2100,0.673269
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,World,World,2020,2.95493
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,World,World,2025,0.168071
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,World,World,2030,0.409942
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,World,World,2035,0.220049
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,World,World,2040,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,World,World,2045,0.374349
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,World,World,2050,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,World,World,2055,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,World,World,2060,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,World,World,2070,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,World,World,2080,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,World,World,2090,0.0
+ndcs,Nationally Determined Contributions (NDCs),MESSAGEix-GLOBIOM,Oil,World,World,2100,0.0
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,World,World,2020,35.366596
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,World,World,2025,33.038056
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,World,World,2030,25.399143
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,World,World,2035,16.133089
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,World,World,2040,8.325701
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,World,World,2045,3.535507
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,World,World,2050,0.740321
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,World,World,2055,0.357275
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,World,World,2060,0.073721
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,World,World,2070,0.000118
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,World,World,2080,4.6e-05
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,World,World,2090,2.9e-05
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Coal,World,World,2100,1.4e-05
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,World,World,2020,24.844293
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,World,World,2025,26.222428
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,World,World,2030,21.65912
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,World,World,2035,16.876137
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,World,World,2040,12.407637
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,World,World,2045,8.783879
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,World,World,2050,6.907144
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,World,World,2055,5.806571
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,World,World,2060,3.551774
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,World,World,2070,2.530844
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,World,World,2080,2.980704
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,World,World,2090,3.229582
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Gas,World,World,2100,2.721158
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,World,World,2020,1.799624
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,World,World,2025,1.147496
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,World,World,2030,0.3924
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,World,World,2035,9e-06
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,World,World,2040,1.4e-05
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,World,World,2045,1.9e-05
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,World,World,2050,2.2e-05
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,World,World,2055,2.4e-05
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,World,World,2060,2.7e-05
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,World,World,2070,2.7e-05
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,World,World,2080,1.7e-05
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,World,World,2090,7e-06
+ndcs,Nationally Determined Contributions (NDCs),REMIND-MAgPIE,Oil,World,World,2100,0.0
+net_zero_2050,Net Zero 2050,GCAM,Coal,World,World,2020,36.21903
+net_zero_2050,Net Zero 2050,GCAM,Coal,World,World,2025,32.991786
+net_zero_2050,Net Zero 2050,GCAM,Coal,World,World,2030,16.079341
+net_zero_2050,Net Zero 2050,GCAM,Coal,World,World,2035,6.926358
+net_zero_2050,Net Zero 2050,GCAM,Coal,World,World,2040,0.769063
+net_zero_2050,Net Zero 2050,GCAM,Coal,World,World,2045,0.002748
+net_zero_2050,Net Zero 2050,GCAM,Coal,World,World,2050,6.6e-05
+net_zero_2050,Net Zero 2050,GCAM,Coal,World,World,2055,5.7e-05
+net_zero_2050,Net Zero 2050,GCAM,Coal,World,World,2060,4.3e-05
+net_zero_2050,Net Zero 2050,GCAM,Coal,World,World,2065,3.8e-05
+net_zero_2050,Net Zero 2050,GCAM,Coal,World,World,2070,2.8e-05
+net_zero_2050,Net Zero 2050,GCAM,Coal,World,World,2075,1.9e-05
+net_zero_2050,Net Zero 2050,GCAM,Coal,World,World,2080,0.0
+net_zero_2050,Net Zero 2050,GCAM,Coal,World,World,2085,0.0
+net_zero_2050,Net Zero 2050,GCAM,Coal,World,World,2090,0.0
+net_zero_2050,Net Zero 2050,GCAM,Coal,World,World,2095,0.0
+net_zero_2050,Net Zero 2050,GCAM,Coal,World,World,2100,0.0
+net_zero_2050,Net Zero 2050,GCAM,Gas,World,World,2020,22.23974
+net_zero_2050,Net Zero 2050,GCAM,Gas,World,World,2025,21.781366
+net_zero_2050,Net Zero 2050,GCAM,Gas,World,World,2030,16.920556
+net_zero_2050,Net Zero 2050,GCAM,Gas,World,World,2035,11.180071
+net_zero_2050,Net Zero 2050,GCAM,Gas,World,World,2040,4.960813
+net_zero_2050,Net Zero 2050,GCAM,Gas,World,World,2045,0.812616
+net_zero_2050,Net Zero 2050,GCAM,Gas,World,World,2050,0.12615
+net_zero_2050,Net Zero 2050,GCAM,Gas,World,World,2055,0.074965
+net_zero_2050,Net Zero 2050,GCAM,Gas,World,World,2060,0.123786
+net_zero_2050,Net Zero 2050,GCAM,Gas,World,World,2065,0.136839
+net_zero_2050,Net Zero 2050,GCAM,Gas,World,World,2070,0.146552
+net_zero_2050,Net Zero 2050,GCAM,Gas,World,World,2075,0.154575
+net_zero_2050,Net Zero 2050,GCAM,Gas,World,World,2080,0.150052
+net_zero_2050,Net Zero 2050,GCAM,Gas,World,World,2085,0.102763
+net_zero_2050,Net Zero 2050,GCAM,Gas,World,World,2090,0.128301
+net_zero_2050,Net Zero 2050,GCAM,Gas,World,World,2095,0.121713
+net_zero_2050,Net Zero 2050,GCAM,Gas,World,World,2100,0.126535
+net_zero_2050,Net Zero 2050,GCAM,Oil,World,World,2020,2.924461
+net_zero_2050,Net Zero 2050,GCAM,Oil,World,World,2025,2.856671
+net_zero_2050,Net Zero 2050,GCAM,Oil,World,World,2030,2.722751
+net_zero_2050,Net Zero 2050,GCAM,Oil,World,World,2035,2.660147
+net_zero_2050,Net Zero 2050,GCAM,Oil,World,World,2040,2.14243
+net_zero_2050,Net Zero 2050,GCAM,Oil,World,World,2045,1.097601
+net_zero_2050,Net Zero 2050,GCAM,Oil,World,World,2050,0.363668
+net_zero_2050,Net Zero 2050,GCAM,Oil,World,World,2055,0.196049
+net_zero_2050,Net Zero 2050,GCAM,Oil,World,World,2060,0.229293
+net_zero_2050,Net Zero 2050,GCAM,Oil,World,World,2065,0.236415
+net_zero_2050,Net Zero 2050,GCAM,Oil,World,World,2070,0.250237
+net_zero_2050,Net Zero 2050,GCAM,Oil,World,World,2075,0.253216
+net_zero_2050,Net Zero 2050,GCAM,Oil,World,World,2080,0.229396
+net_zero_2050,Net Zero 2050,GCAM,Oil,World,World,2085,0.147198
+net_zero_2050,Net Zero 2050,GCAM,Oil,World,World,2090,0.137288
+net_zero_2050,Net Zero 2050,GCAM,Oil,World,World,2095,0.105059
+net_zero_2050,Net Zero 2050,GCAM,Oil,World,World,2100,0.028006
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,World,World,2020,34.246325
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,World,World,2025,32.552541
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,World,World,2030,15.758221
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,World,World,2035,6.490466
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,World,World,2040,0.520557
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,World,World,2045,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,World,World,2050,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,World,World,2055,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,World,World,2060,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,World,World,2070,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,World,World,2080,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,World,World,2090,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Coal,World,World,2100,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,World,World,2020,22.436028
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,World,World,2025,27.575813
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,World,World,2030,15.130033
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,World,World,2035,3.895539
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,World,World,2040,0.273076
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,World,World,2045,0.056949
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,World,World,2050,0.047404
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,World,World,2055,0.03911
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,World,World,2060,0.206968
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,World,World,2070,0.122254
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,World,World,2080,0.087625
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,World,World,2090,0.052464
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Gas,World,World,2100,0.031162
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,World,World,2020,2.95493
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,World,World,2025,0.168071
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,World,World,2030,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,World,World,2035,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,World,World,2040,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,World,World,2045,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,World,World,2050,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,World,World,2055,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,World,World,2060,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,World,World,2070,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,World,World,2080,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,World,World,2090,0.0
+net_zero_2050,Net Zero 2050,MESSAGEix-GLOBIOM,Oil,World,World,2100,0.0
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,World,World,2020,35.366596
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,World,World,2025,31.603925
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,World,World,2030,11.592186
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,World,World,2035,1.694737
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,World,World,2040,0.338978
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,World,World,2045,0.001719
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,World,World,2050,0.000961
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,World,World,2055,0.000495
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,World,World,2060,0.000276
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,World,World,2070,9.7e-05
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,World,World,2080,2.4e-05
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,World,World,2090,1.5e-05
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Coal,World,World,2100,8e-06
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,World,World,2020,24.844293
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,World,World,2025,25.528318
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,World,World,2030,14.892845
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,World,World,2035,5.10828
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,World,World,2040,1.145242
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,World,World,2045,0.391596
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,World,World,2050,0.236256
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,World,World,2055,0.145593
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,World,World,2060,0.068013
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,World,World,2070,0.002275
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,World,World,2080,3e-06
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,World,World,2090,1e-06
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Gas,World,World,2100,0.0
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,World,World,2020,1.799624
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,World,World,2025,1.147496
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,World,World,2030,0.3924
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,World,World,2035,9e-06
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,World,World,2040,1.4e-05
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,World,World,2045,1.9e-05
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,World,World,2050,2.2e-05
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,World,World,2055,2.4e-05
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,World,World,2060,2.7e-05
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,World,World,2070,2.7e-05
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,World,World,2080,1.7e-05
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,World,World,2090,7e-06
+net_zero_2050,Net Zero 2050,REMIND-MAgPIE,Oil,World,World,2100,0.0

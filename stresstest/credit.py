@@ -15,6 +15,21 @@ For each asset, treated as the collateral and cash-flow source of one loan:
 6. **Expected loss.** PD x LGD x exposure, with LGD rising as the collateral
    value falls: ``LGD = 1 - recovery x adjusted value / exposure`` (bounded).
 
+**Transition cost** (with an NGFS scenario) joins the physical cost in every step. For a fossil
+plant it is the fall in EBITDA from three effects, each from the same NGFS model run:
+
+* utilisation ``u`` (``transition.utilisation``): the plant sells ``u`` times today's output,
+  losing contribution margin while fixed costs stay;
+* carbon cost on the tonnes still emitted: ``emissions x u x price x (1 - pass-through)``;
+* retirement: a plant whose EBITDA would turn negative is mothballed (EBITDA floored at zero)
+  rather than run at a loss.
+
+``transition EBITDA = max(contribution x u - carbon - fixed costs, 0)`` and
+``transition cost = EBITDA today - transition EBITDA``, where contribution is revenue x the
+contribution margin and fixed costs = contribution - EBITDA today. The central case is the median
+outcome across the three NGFS models. With ``volume_response`` off, plants keep today's output and
+the transition cost is the carbon cost alone. Other assets pay carbon on ``annual_emissions_t``.
+
 Where the portfolio gives no ``loan_amount``, debt is sized as a project-finance
 lender would: the lower of an LTV cap and the amount a minimum DSCR supports.
 
@@ -33,7 +48,7 @@ import numpy as np
 import pandas as pd
 
 from .engine import TOTAL, StressTestResult
-from .transition import MEDIAN, NONE, annual_emissions, carbon_price, price_region
+from .transition import MEDIAN, MODELS, NONE, annual_emissions, carbon_price, price_region, utilisation
 
 HOURS_PER_YEAR = 8760.0
 
@@ -66,6 +81,8 @@ class CreditAssumptions:
     # Share of carbon cost recovered through tariffs (e.g. "change in law" clauses in regulated PPAs).
     # Results are highly sensitive to it.
     carbon_pass_through: float = 0.75
+    # Fossil plants run less (and retire) as their fuel's generation falls in the NGFS scenario.
+    volume_response: bool = True
     # Share of the climate-adjusted collateral value realised in a distressed sale. With the floor, typical
     # LGD lands near 20-25%, in line with published project-finance recovery studies.
     recovery_rate: float = 0.45
@@ -136,11 +153,61 @@ def loan_book(portfolio: pd.DataFrame, a: CreditAssumptions) -> pd.DataFrame:
     supportable = book["ebitda"].clip(lower=0) * annuity_factor(book["rate"], book["tenor"]) / a.sizing_dscr
     book["ead"] = _column(pf, "loan_amount", np.minimum(pf["value"] * a.ltv, supportable))
     book["debt_service"] = book["ead"] / annuity_factor(book["rate"], book["tenor"])
-    book["lost_per_day"] = np.where(is_plant, revenue * by_fuel(a.contribution_margin) / 365.0, 0.0)
+    book["contribution"] = np.where(is_plant, revenue * by_fuel(a.contribution_margin), 0.0)
+    book["lost_per_day"] = book["contribution"] / 365.0
+    book["fuel"] = fuel.where(is_plant, None)
     book["insured_share"] = _column(pf, "insured_share", a.insured_share).clip(0, 1)
     book["is_plant"] = is_plant
     book["emissions_t"] = annual_emissions(portfolio, cf)
     return book
+
+
+def _transition_one(m: pd.DataFrame, a: CreditAssumptions, transition: str, model: str) -> dict[str, np.ndarray]:
+    """Carbon price, utilisation, carbon cost and transition cost per row, for one NGFS model."""
+    keys = list(zip(m["horizon"], m["carbon_region"], m["fuel"]))
+    price = np.array([carbon_price(transition, h, r, model) for h, r, _ in keys])
+    if a.volume_response:
+        util = np.array([utilisation(transition, h, r, f, model) for h, r, f in keys])
+    else:
+        util = np.ones(len(m))
+    carbon = m["emissions_t"].to_numpy() * util * price * (1 - a.carbon_pass_through)
+    if a.volume_response:
+        contribution = m["contribution"].to_numpy()
+        ebitda = m["ebitda"].to_numpy()
+        fixed = np.clip(contribution - ebitda, 0, None)
+        running = contribution * util - carbon - fixed
+        # A plant that cannot cover its fixed costs is mothballed: it runs at zero, emits nothing and loses
+        # today's whole EBITDA.
+        retired = m["is_plant"].to_numpy(dtype=bool) & (running < 0)
+        util = np.where(retired, 0.0, util)
+        carbon = np.where(retired, 0.0, carbon)
+        plant_cost = ebitda - np.maximum(running, 0.0)
+        cost = np.where(m["is_plant"].to_numpy(dtype=bool), plant_cost, carbon)
+    else:
+        retired = np.zeros(len(m), dtype=bool)
+        cost = carbon
+    return {
+        "carbon_price": price,
+        "utilisation": util,
+        "carbon_cost": carbon,
+        "transition_cost": cost,
+        "retired": retired,
+    }
+
+
+def _add_transition(m: pd.DataFrame, a: CreditAssumptions, transition: str, carbon_model: str) -> None:
+    """Transition columns; for the median case, each row takes the model with the median transition cost."""
+    if carbon_model != MEDIAN:
+        parts = _transition_one(m, a, transition, carbon_model)
+    else:
+        runs = [_transition_one(m, a, transition, model) for model in MODELS]
+        costs = np.vstack([r["transition_cost"] for r in runs])
+        pick = np.argsort(costs, axis=0, kind="stable")[len(MODELS) // 2]
+        rows = np.arange(len(m))
+        parts = {k: np.vstack([r[k] for r in runs])[pick, rows] for k in runs[0]}
+    for key, values in parts.items():
+        m[key] = values
+    m["output_loss"] = m["transition_cost"] - m["carbon_cost"]
 
 
 def credit_metrics(
@@ -153,8 +220,9 @@ def credit_metrics(
     """Credit metrics per asset, scenario and horizon (including today's baseline).
 
     ``band`` picks which climate estimate to use: "central", "low" or "high".
-    ``transition`` adds the carbon cost of an NGFS scenario (see ``transition``), priced for
-    each asset's country with ``carbon_model`` (the median of the NGFS models by default).
+    ``transition`` adds the transition cost of an NGFS scenario (carbon and lost output, see the
+    module docstring), for each asset's country with ``carbon_model`` (by default the median
+    outcome of the three NGFS models).
     Also returns no-climate reference columns (``ltv_pre``, ``dscr_pre``, ``grade_pre``) and
     the physical / transition split of the annual cost.
     """
@@ -177,6 +245,14 @@ def credit_metrics(
     m["downtime_days"] = (m["flood_downtime_days"] + m["chronic_days"]).clip(upper=365)
     m["downtime_rp100"] = (m["downtime_rp100"] + m["chronic_days"]).clip(upper=365)
 
+    pf = result.portfolio.set_index("asset_id")
+    country = pf["country"] if "country" in pf.columns else pd.Series(None, index=pf.index, dtype=object)
+    regions = {asset: price_region(c) for asset, c in country.items()}
+    m["carbon_region"] = m["asset_id"].map(regions)
+    _add_transition(m, a, transition, carbon_model)
+    # A plant running less also loses less per day offline.
+    m["lost_per_day"] = m["lost_per_day"] * m["utilisation"]
+
     damage_net = 1 - m["insured_share"]
     m["bi_loss"] = m["downtime_days"] * m["lost_per_day"]
     m["climate_cost"] = m["eal"] * damage_net + m["bi_loss"]
@@ -186,12 +262,6 @@ def credit_metrics(
         m["loss_rp100"] * damage_net + m["downtime_rp100"] * m["lost_per_day"], m["climate_cost"]
     )
 
-    pf = result.portfolio.set_index("asset_id")
-    country = pf["country"] if "country" in pf.columns else pd.Series(None, index=pf.index, dtype=object)
-    regions = {asset: price_region(c) for asset, c in country.items()}
-    m["carbon_region"] = m["asset_id"].map(regions)
-    m["carbon_price"] = [carbon_price(transition, h, r, carbon_model) for h, r in zip(m["horizon"], m["carbon_region"])]
-    m["transition_cost"] = m["emissions_t"] * m["carbon_price"] * (1 - a.carbon_pass_through)
     m["total_cost"] = m["climate_cost"] + m["transition_cost"]
 
     af = float(annuity_factor(a.discount_rate, a.asset_life_years))
@@ -238,13 +308,24 @@ def credit_metrics(
         "flood_downtime_days",
         "chronic_days",
         "emissions_t",
+        "fuel",
+        "contribution",
         "carbon_region",
         "carbon_price",
+        "utilisation",
+        "retired",
+        "carbon_cost",
+        "output_loss",
         "transition_cost",
         "total_cost",
         "physical_haircut",
     ]
     return m[keep]
+
+
+def _weighted(values: pd.Series, weights: pd.Series) -> float:
+    total = float(weights.sum())
+    return float((values * weights).sum() / total) if total > 0 else 1.0
 
 
 def portfolio_credit(credit: pd.DataFrame, exclude: set[str] | None = None) -> pd.DataFrame:
@@ -265,6 +346,11 @@ def portfolio_credit(credit: pd.DataFrame, exclude: set[str] | None = None) -> p
                 "bi_loss": g["bi_loss"].sum(),
                 "physical_cost": g["climate_cost"].sum(),
                 "transition_cost": g["transition_cost"].sum(),
+                "carbon_cost": g["carbon_cost"].sum(),
+                "output_loss": g["output_loss"].sum(),
+                # Output of fossil plants relative to today, weighted by their contribution margin.
+                "retired": int(g["retired"].sum()),
+                "fossil_utilisation": _weighted(g["utilisation"], g["contribution"].where(g["fuel"].notna(), 0)),
                 "event_breaches": int((g["dscr_event"] < 1.0).sum()),
                 "dscr_below_1": int((g["dscr"] < 1.0).sum()),
                 "ltv_above_80": int((g["ltv"] > 0.80).sum()),

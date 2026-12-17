@@ -174,7 +174,7 @@ def main(argv: list[str] | None = None) -> int:
             "horizon": hz,
             "expected credit loss": f"{r.el_bps:.1f} bps",
             "physical cost / yr": f"{r.physical_cost:,.0f}",
-            "carbon cost / yr": f"{r.transition_cost:,.0f}",
+            "transition cost / yr": f"{r.transition_cost:,.0f}",
             "1-in-100 DSCR < 1.0x": int(r.event_breaches),
             "LTV > 80%": int(r.ltv_above_80),
         }

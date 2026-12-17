@@ -254,10 +254,11 @@ with st.sidebar:
         "where NGFS reports it (India), the world path otherwise.",
     )
     carbon_model = st.selectbox(
-        "Carbon Price Model",
+        "NGFS Model",
         list(CARBON_MODELS),
         format_func=CARBON_MODELS.get,
-        help="The three NGFS models give different prices for the same scenario. The median is the central case.",
+        help="The three NGFS models give different carbon prices and fossil generation for the same scenario. "
+        "Prices and generation always come from the same model; the median outcome is the central case.",
     )
     ca_pass = st.slider(
         "Carbon Cost Passed Through to Tariffs (%)",
@@ -266,6 +267,12 @@ with st.sidebar:
         75,
         5,
         help="Share recovered from buyers, e.g. under change-in-law clauses. Results are highly sensitive to it.",
+    )
+    volume_response = st.toggle(
+        "Plants Run Less as Carbon Prices Rise",
+        value=True,
+        help="Fossil plants follow their fuel's generation in the NGFS scenario (capped at today's output) and "
+        "retire when they stop covering fixed costs. Off: plants keep today's output and pay carbon on it.",
     )
     include_flagged = st.toggle(
         "Include Flagged Assets in Credit Totals",
@@ -358,6 +365,7 @@ credit_assumptions = CreditAssumptions(
     asset_life_years=ca_life,
     discount_rate=ca_disc / 100,
     carbon_pass_through=ca_pass / 100,
+    volume_response=volume_response,
 )
 credit = credit_metrics(result, credit_assumptions, transition=transition, carbon_model=carbon_model)
 credit_excluded = set() if include_flagged else flagged_ids
@@ -601,9 +609,16 @@ with tab_credit:
                 False,
             ),
             (
-                "Carbon Cost",
+                "Transition Cost",
                 fmt_money(c_fut["transition_cost"], unit),
-                f"A year, after {ca_pass}% pass-through",
+                f"A year · carbon {fmt_money(c_fut['carbon_cost'], unit)}"
+                + (
+                    f" · lost output {fmt_money(c_fut['output_loss'], unit)} · fossil plants at "
+                    f"{c_fut['fossil_utilisation']:.0%} of today's output"
+                    + (f", {int(c_fut['retired'])} retired" if c_fut["retired"] else "")
+                    if volume_response
+                    else f", after {ca_pass}% pass-through"
+                ),
                 c_fut["transition_cost"] > c_fut["physical_cost"],
             ),
             (
@@ -686,9 +701,14 @@ with tab_credit:
             scale="table",
         )
         st.markdown(
-            '<div class="note" style="margin-top:8px">Rows: carbon price path. Columns: share of carbon cost '
-            "recovered through tariffs. Darker is worse. For fossil plants, contract terms matter as much as the "
-            "scenario. Volume risk (plants dispatched less as renewables grow) is not modelled.</div>",
+            '<div class="note" style="margin-top:8px">Rows: NGFS scenario. Columns: share of carbon cost '
+            "recovered through tariffs. Darker is worse. "
+            + (
+                "Plants run less as their fuel's generation falls in the scenario, so pass-through cannot "
+                "protect them from lost output or retirement.</div>"
+                if volume_response
+                else "Plants keep today's output (volume response off), so only the carbon cost counts.</div>"
+            ),
             unsafe_allow_html=True,
         )
 
@@ -748,11 +768,17 @@ with tab_credit:
             "Physical hazards in the numbers: riverine and coastal flood, tropical cyclone wind (damage), and flood, "
             "heat and drought downtime for power plants. Wildfire and hail are screening levels only.",
             f"Transition: {TRANSITION_NAMES[transition]}, NGFS Climate Scenarios Phase 5 (Nov 2024), "
-            + (CARBON_MODELS[carbon_model].lower() if carbon_model == MEDIAN else f"{carbon_model} model")
+            + ("median outcome of the three NGFS models" if carbon_model == MEDIAN else f"{carbon_model} model")
             + "."
             + (f" Carbon price in {horizon}: {price_note}." if price_note else ""),
             "Annual cost = expected damage (net of insurance) + downtime × earnings lost per day offline "
-            "+ carbon cost after pass-through.",
+            "+ transition cost: carbon after pass-through"
+            + (
+                ", plus margin lost as fossil plants follow their fuel's NGFS generation (capped at today's "
+                "output, retired when they stop covering fixed costs)."
+                if volume_response
+                else " (plants keep today's output)."
+            ),
             f"Collateral haircut = annual cost capitalised over {ca_life} years at {ca_disc:.1f}%.",
             f"Loans without a loan_amount are sized to the lower of {ca_ltv:.0%} LTV and a {ca_sizing:.2f}× DSCR "
             f"({ca_tenor}-year tenor, {ca_rate:.1f}% interest).",
@@ -1021,9 +1047,15 @@ with tab_detail:
                         False,
                     ),
                     (
-                        "Carbon Cost",
+                        "Transition Cost",
                         fmt_money(fut_a["transition_cost"], unit),
-                        f"A year · {fut_a['emissions_t'] / 1e6:.2f} MtCO2",
+                        f"A year · carbon {fmt_money(fut_a['carbon_cost'], unit)} on "
+                        f"{fut_a['emissions_t'] * fut_a['utilisation'] / 1e6:.2f} MtCO2"
+                        + (
+                            (" · retired" if fut_a["retired"] else f" · output {fut_a['utilisation']:.0%} of today")
+                            if volume_response and pd.notna(fut_a["fuel"])
+                            else ""
+                        ),
                         False,
                     ),
                 ]

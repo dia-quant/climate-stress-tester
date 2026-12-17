@@ -127,7 +127,7 @@ plants are excluded from totals.
 | Physical climate cost a year (damage + downtime) | USD 556M | USD 757M | USD 1,016M |
 | Expected credit loss, physical only | 39 bps | 52 bps | 72 bps |
 | Loans with DSCR < 1.0× in a 1-in-100 year event year (of 164) | 38 | 51 | 52 |
-| Expected credit loss, with NGFS Current Policies carbon cost | 39 bps | 83 bps | 188 bps |
+| Expected credit loss, with NGFS Current Policies transition | 39 bps | 83 bps | 188 bps |
 
 - **Wind is the largest single hazard for this fleet today**, driven by east-coast plants. It is
   larger than river and coastal flooding combined (0.10% against 0.08% of value).
@@ -137,16 +137,20 @@ plants are excluded from totals.
 - **Event-year coverage is the binding constraint.** About a quarter of loans would breach 1.0× DSCR
   in a 1-in-100 year event year even today, because the plants are assumed to sit at ground level
   behind the same default 50-year defences.
-- **Transition risk dwarfs physical risk for coal**, even at a low carbon price. Carbon prices are
-  the NGFS Phase 5 paths for India (median of the three NGFS models, in 2024 dollars). Under
-  Current Policies (about USD 6/t in 2050 and USD 9/t in 2080), with 75% of the cost passed through
-  to tariffs, carbon adds USD 1.6bn a year by 2050 and lifts expected loss to 83 bps. Under NDCs
-  (USD 46/t in 2050) it adds USD 11.7bn a year, and most loans fall to the bottom grade.
-- **Every scenario more ambitious than NDCs is terminal for unhedged coal in this model.** Fragmented
-  World and Delayed Transition reach USD 150–380/t by 2050, Below 2 °C, Low Demand and Net Zero
-  2050 already USD 70–150/t by 2030. At 100% pass-through transition adds nothing; below that, the
-  result hinges on contracts. The model keeps plants running and paying for every tonne: in reality
-  they would retire or run less, which is the utilisation risk not yet modelled.
+- **Under Current Policies, transition is a slow squeeze.** NGFS keeps India's coal generation
+  growing, so existing plants keep running and only pay a small carbon price (about USD 6/t in 2050,
+  USD 9/t in 2080, 2024 dollars, median of the three NGFS models). With 75% passed through to
+  tariffs, that costs USD 1.6bn a year by 2050 and lifts expected loss to 83 bps.
+- **Under NDCs and anything stronger, the fleet is stranded.** In NGFS, India's unabated coal
+  generation falls to about a third of today's by 2050 under NDCs (median model) and to zero under
+  Fragmented World, Delayed Transition, Below 2 °C, Low Demand and Net Zero 2050. Running a third as
+  much while paying USD 46/t leaves most plants unable to cover their fixed costs: 144 of 164 retire
+  by 2050 under NDCs, and the same number by 2030 under Net Zero 2050. The transition cost then equals
+  the fleet's whole EBITDA (about USD 21bn of USD 24bn a year) and nearly every loan reaches the bottom
+  grade. Pass-through no longer helps: it recovers carbon cost, not lost output.
+- **Read the stranded results as direction, not precision.** Every plant follows the fleet-average
+  path, whereas in reality the oldest plants would close first and newer ones keep running, and loans
+  are held at today's terms although a 20-year loan made today matures before 2050.
 
 These figures use illustrative loan terms, tariffs, margins and master scale (see the
 README). They show how the pieces connect, not a credit opinion on any plant.
@@ -174,10 +178,10 @@ README). They show how the pieces connect, not a credit opinion on any plant.
   and capacity factor) in place of the defaults, and swap in the institution's master scale.
 - Collect defence standards, plinth heights and cooling technology for the exposed plants. Most of
   the physical uncertainty sits there.
-- Set carbon pass-through per PPA: it decides whether transition risk is negligible or dominant.
-  Check the result against each NGFS model as well as the median (Carbon Price Model selector).
-- Model utilisation decline under transition and add rainfall-driven flooding, the two largest gaps
-  left for this fleet.
+- Set carbon pass-through per PPA, and check each NGFS model as well as the median (NGFS Model
+  selector): under Current Policies they disagree on whether Indian coal keeps running.
+- Retire plants in age order rather than at the fleet average, amortise loans over their tenor, and
+  add rainfall-driven flooding: the largest gaps left for this fleet.
 
 ## Data credits
 

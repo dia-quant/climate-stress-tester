@@ -57,9 +57,9 @@ baseline baseline 0.20% 0.20% - 0.20%    0.12% - 0.22%          7.63%           
   ssp585     2080 0.41% 0.30% - 0.71%    0.18% - 0.72%         10.56%            0.12%
   ...
 Credit (illustrative loan terms; transition: NGFS Current Policies; flagged assets excluded)
-scenario  horizon expected credit loss physical cost / yr carbon cost / yr  1-in-100 DSCR < 1.0x  LTV > 80%
-baseline baseline             38.8 bps        556,304,917                0                    38          1
-  ssp585     2080            188.4 bps      1,015,978,929    2,298,001,487                    54         10
+scenario  horizon expected credit loss physical cost / yr transition cost / yr  1-in-100 DSCR < 1.0x  LTV > 80%
+baseline baseline             38.8 bps        556,304,917                    0                    38          1
+  ssp585     2080            188.4 bps      1,015,978,929        2,298,106,806                    54         10
 ```
 
 ## Quick start
@@ -206,16 +206,26 @@ asset (lat, lon) ──► hazard: flood depth at 9 return periods (2 to 1000 y)
       = PD × LGD × exposure, with LGD rising as the haircut cuts recoverable value.
     - Loans without terms are sized as a project-finance lender would: the lower of an LTV cap and
       the debt a minimum DSCR supports.
-11. **Transition risk** ([`transition.py`](stresstest/transition.py)). Carbon cost = emissions ×
-    carbon price × (1 − pass-through to tariffs). Carbon prices are the **NGFS Climate Scenarios Phase 5**
-    (November 2024) paths for all seven scenarios, from the NGFS Scenario Explorer
-    ([`ngfs_phase5_carbon_price.csv`](data/reference/ngfs_phase5_carbon_price.csv), rebuilt by
-    [`fetch_ngfs_carbon_prices.py`](scripts/fetch_ngfs_carbon_prices.py)). Assets in India take
-    India's price, others the world price. The central path is the median of the three NGFS models
-    (GCAM, MESSAGEix-GLOBIOM, REMIND-MAgPIE), and each can be chosen on its own; MESSAGEix-GLOBIOM
-    reports South Asia, used as India's proxy. Prices are converted from 2010 to 2024 US dollars
-    with the US consumer price index. Today carries no carbon price. Volume risk (plants dispatched less as
-    renewables grow) is not modelled.
+11. **Transition risk** ([`transition.py`](stresstest/transition.py)). Everything comes from the
+    **NGFS Climate Scenarios Phase 5** (November 2024) for all seven scenarios, from the NGFS Scenario
+    Explorer ([`ngfs_phase5_carbon_price.csv`](data/reference/ngfs_phase5_carbon_price.csv),
+    [`ngfs_phase5_generation.csv`](data/reference/ngfs_phase5_generation.csv), rebuilt by
+    [`fetch_ngfs.py`](scripts/fetch_ngfs.py)):
+    - **Carbon price**, converted from 2010 to 2024 US dollars with the US consumer price index.
+      Today carries no carbon price.
+    - **Utilisation.** Fossil plants run less as their fuel's unabated generation (coal, gas or oil
+      without carbon capture) falls in the scenario: a plant's output is that generation relative to
+      2025, capped at today's level (growth is served by new plants).
+    - **Annual transition cost** = today's EBITDA − max(contribution margin × utilisation − carbon
+      cost − fixed costs, 0), with carbon cost = emissions × utilisation × price × (1 − pass-through
+      to tariffs). Fixed costs stay as output falls, so a plant losing a quarter of its output loses
+      about a third of its EBITDA. A plant that can no longer cover its fixed costs retires: it runs
+      at zero, emits nothing and loses today's whole EBITDA, rather than running at a loss.
+
+    Assets in India use India's figures, others the world's (MESSAGEix-GLOBIOM reports South Asia,
+    used as India's proxy). Prices and volumes always come from the same NGFS model; the central case
+    is the median outcome of GCAM, MESSAGEix-GLOBIOM and REMIND-MAgPIE, and each can be chosen on its
+    own. The volume response can be switched off to see carbon cost on today's output alone.
 12. **Review flags.** An asset is flagged rather than trusted when the baseline 2-year flood puts
     more than 0.1 m of water above floor level with no defence (chronic flooding or a mislocated
     point), when its EAL exceeds 5% of value a year in any scenario, or when heat and drought
@@ -255,10 +265,12 @@ This is a **screening tool**, not an engineering or underwriting model.
   none, so event-year covenant breaches are a gross, before-insurance view.
 - **Cyclone damage curves** come from building losses and probably overstate damage to engineered
   plants. The range uses the paper's alternative calibration, which is usually milder.
-- **Transition volume risk** (falling utilisation, early retirement) is not modelled, so transition
-  results understate risk where carbon costs are passed through. The reverse also holds: plants keep
-  running and pay for every tonne, so under the ambitious NGFS scenarios (prices of USD 100–1,000/t)
-  most coal loans fall to the bottom grade. In reality plants would retire or run less.
+- **Transition is fleet-average and static.** Every plant of a fuel in a region follows that fuel's
+  NGFS generation; in reality the oldest and least efficient plants retire first while newer ones keep
+  running, so results are too uniform. Loans are held at today's terms at every horizon, though a
+  20-year loan made today has matured by 2050. Under any NGFS scenario stronger than NDCs, unabated coal
+  is phased out by 2050 and most coal loans reach the bottom grade: read that as "stranded", not as a
+  precise loss.
 - **Model disagreement.** The five riverine climate models disagree on direction at some sites,
   so the median can fall between horizons or sit lower under SSP5-8.5 than SSP2-4.5 for one asset.
   That reflects the source data, not an error; the climate band shows the disagreement.
@@ -308,8 +320,9 @@ tests/                  offline tests against a synthetic hazard store
 - [x] **M3:** credit translation (collateral haircut, LTV, DSCR, rating migration, expected loss),
       business interruption for power plants (flood, heat, drought), cyclone wind, wildfire and hail
       screening, transition risk and NGFS scenario mapping
-- [x] **NGFS Phase 5 carbon prices** for India and the world, three models
-- [ ] **Later:** transition volume risk, pluvial flood, nearest-land snapping for shoreline assets, backtesting
+- [x] **NGFS Phase 5 transition:** carbon prices and fossil generation for India and the world, three
+      models; plants run less and retire as their fuel's generation falls
+- [ ] **Later:** age-ordered retirement, amortising loans, pluvial flood, nearest-land snapping for shoreline assets, backtesting
 
 ## Data sources and credits
 
@@ -323,7 +336,7 @@ tests/                  offline tests against a synthetic hazard store
 | Plant downtime curves | Luo et al. (2023), WRI working paper doi:10.46830/wriwp.21.00060; table via OS-Climate physrisk | see source; physrisk Apache-2.0 |
 | Cyclone wind | IRIS (Sparks & Toumi), via OS-Climate | see source |
 | Cyclone damage | Eberenz, Lüthi & Bresch (2021), NHESS 21; table via OS-Climate physrisk | CC BY 4.0 (paper); physrisk Apache-2.0 |
-| Carbon prices | NGFS Climate Scenarios Phase 5 (Nov 2024), `Price|Carbon` from the NGFS Scenario Explorer hosted by IIASA; converted with US BLS CPI-U | see source (attribution required) |
+| Carbon prices, fossil generation | NGFS Climate Scenarios Phase 5 (Nov 2024), `Price|Carbon` and `Secondary Energy|Electricity|{Coal,Gas,Oil}|w/o CCS` from the NGFS Scenario Explorer hosted by IIASA; prices converted with US BLS CPI-U | see source (attribution required) |
 | Drought, air temperature | OS-Climate indicators from NEX-GDDP-CMIP6 (SPEI, days above thresholds) | see source |
 | Wildfire, hail | Jupiter Intelligence indicators in the OS-Climate public bucket | check terms before commercial use |
 | Country boundaries | Natural Earth 1:110m | Public domain |

@@ -143,8 +143,41 @@ def test_transition_cost(cache, plants):
     assert c.at[("C1", "baseline", "baseline"), "transition_cost"] == 0
     coal, gas = c.at[("C1", "ssp585", "2050"), "transition_cost"], c.at[("G1", "ssp585", "2050"), "transition_cost"]
     assert coal > gas > 0
+    # With plants at today's output, full pass-through leaves no transition cost.
+    fixed_output = CreditAssumptions(carbon_pass_through=1.0, volume_response=False)
+    assert credit_metrics(r, fixed_output, transition="net_zero_2050")["transition_cost"].abs().max() == 0
+    # With the volume response, lost output still costs money even when carbon is fully passed through.
     full = credit_metrics(r, CreditAssumptions(carbon_pass_through=1.0), transition="net_zero_2050")
-    assert full["transition_cost"].abs().max() == 0
+    assert full["carbon_cost"].abs().max() == 0 and full["transition_cost"].max() > 0
+
+
+def test_volume_response(cache, plants):
+    import numpy as np
+
+    from stresstest.transition import MODELS, utilisation
+
+    assert utilisation("net_zero_2050", "baseline", "India", "Coal", "GCAM") == 1
+    assert utilisation("none", "2050", "India", "Coal", "GCAM") == 1
+    assert utilisation("net_zero_2050", "2050", "India", "Nuclear", "GCAM") == 1  # not projected: unchanged
+    # Coal is phased out under Net Zero 2050; Current Policies keeps existing Indian coal running (capped at 1).
+    assert utilisation("net_zero_2050", "2050", "India", "Coal", "GCAM") < 0.05
+    assert utilisation("current_policies", "2050", "India", "Coal", "GCAM") == 1
+
+    r = run(plants, cache, ["ssp585"], (2050,), include_heat=False)
+    for t in ("current_policies", "ndcs", "net_zero_2050"):
+        c = credit_metrics(r, transition=t)
+        assert c["utilisation"].between(0, 1).all()
+        assert (c["transition_cost"] <= c["ebitda"] + 1e-6).all()  # a plant cannot lose more than it earns
+        assert (c["output_loss"] >= -1e-6).all() and (c["carbon_cost"] >= 0).all()
+        assert np.allclose(c["transition_cost"], c["carbon_cost"] + c["output_loss"])
+        # The median case pairs each row's price and utilisation from one model.
+        prices = {m: credit_metrics(r, transition=t, carbon_model=m)["carbon_price"].to_numpy() for m in MODELS}
+        assert all(any(np.isclose(p, prices[m][i]) for m in MODELS) for i, p in enumerate(c["carbon_price"]))
+    # Volume response off: the old carbon-only cost on today's output.
+    off = credit_metrics(r, CreditAssumptions(volume_response=False), transition="net_zero_2050")
+    assert (off["utilisation"] == 1).all()
+    expected = off["emissions_t"] * off["carbon_price"] * (1 - CreditAssumptions().carbon_pass_through)
+    assert np.allclose(off["transition_cost"], expected)
 
 
 # --- screening --------------------------------------------------------------------------------------------------
