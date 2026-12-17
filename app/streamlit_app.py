@@ -59,6 +59,7 @@ from stresstest import PointCache, PortfolioError, quality, run, validate  # noq
 from stresstest.config import DATA_DIR, DEFAULT_CACHE_PATH, FUTURE_YEARS, SCENARIOS  # noqa: E402
 from stresstest.credit import (  # noqa: E402
     DSCR_SCALE,
+    MASTER_SCALE_SOURCE,
     OUTPUT_RESPONSES,
     TODAY_CLIMATE,
     CreditAssumptions,
@@ -145,7 +146,7 @@ def transition_sensitivity(
     ``compute_key`` identifies the stress-test result (``_result`` itself is not hashed)."""
     out = []
     for t_key in TRANSITION_NAMES:
-        # The central model depends on the scenario, not on pass-through: choose it once per row.
+        # One model per row, chosen at the user's assumptions and held across pass-through levels.
         model = central_model(_result, ca, t_key) if carbon_model == MEDIAN else carbon_model
         row = []
         for pt in pass_levels:
@@ -713,7 +714,7 @@ with tab_credit:
     with k1, st.container(border=True, key="panel-migration"):
         rating_note = (
             "Climate-adjusted ratings are DSCR-implied: each comes from the year's average DSCR after climate and "
-            "transition costs, on an illustrative master scale, not from a full agency rating."
+            "transition costs, on the master scale below, not from a full agency rating."
         )
         if any_live:
             theme.panel_header("Climate-Adjusted Ratings", f"Today → {scen_word}")
@@ -734,14 +735,26 @@ with tab_credit:
                 f"repayment ({trans_word}). Grey: never downgraded. Red: downgraded at some point. {rating_note}</div>",
                 unsafe_allow_html=True,
             )
-        with st.expander("Master Scale (Illustrative)"):
+        with st.expander("Master Scale"):
             theme.ledger(
-                ["Rating", "Average-Year DSCR", "One-Year PD"],
+                ["Rating", "Average-Year DSCR", "One-Year PD", "Moody's Rating"],
                 [
-                    [g, "below 1.00×" if np.isinf(lo) else f"{lo:.2f}× and above", f"{pd_ * 100:.2f}%"]
+                    [
+                        g,
+                        "below 1.00×" if np.isinf(lo) else f"{lo:.2f}× and above",
+                        f"{pd_ * 100:.2f}%",
+                        MASTER_SCALE_SOURCE[g],
+                    ]
                     for g, lo, pd_ in DSCR_SCALE
                 ],
                 numeric={2},
+            )
+            st.markdown(
+                '<div class="note" style="margin-top:6px">PD: Moody\'s average one-year default rate for the '
+                "matching rating, 1983–2006 (Corporate Default and Recovery Rates, 1920–2006, Exhibit 25). DSCR "
+                "thresholds are a judgement. Recovery is calibrated to the 79.5% average ultimate recovery of "
+                "project finance bank loans (Moody's, 1983–2018).</div>",
+                unsafe_allow_html=True,
             )
     with k2, st.container(border=True, key="panel-el-time"):
         theme.panel_header("Expected Credit Loss by Year", f"Today's loans as they run off · {trans_word}")

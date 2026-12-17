@@ -10,8 +10,9 @@ For each asset, treated as the collateral and cash-flow source of one loan:
 3. **LTV.** Loan / value, before and after the haircut.
 4. **DSCR.** (EBITDA - annual climate cost) / debt service, for an average year
    and for the 1-in-100 year event year (the stress that triggers defaults).
-5. **Grade and PD.** Average-year DSCR mapped to a grade on an *illustrative*
-   master scale (``DSCR_SCALE``); replace it with your institution's own.
+5. **Climate-adjusted rating and PD.** Average-year DSCR mapped to a rating on the master scale
+   (``DSCR_SCALE``): DSCR thresholds are a judgement, PDs are Moody's long-run one-year default rates;
+   replace both with your institution's own.
 6. **Expected loss.** PD x LGD x exposure, with LGD rising as the collateral
    value falls: ``LGD = 1 - recovery x adjusted value / exposure`` (bounded).
 
@@ -47,7 +48,6 @@ Results are only as good as these inputs: treat them as a screening view.
 
 from __future__ import annotations
 
-import dataclasses
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -69,16 +69,21 @@ from .transition import (
 
 HOURS_PER_YEAR = 8760.0
 
-# Illustrative master scale: minimum average-year DSCR for each grade, and a one-year PD.
-# The grade labels are generic. Replace both with your institution's own scale.
+# Master scale: minimum average-year DSCR for each rating (a stated judgement) and a one-year PD. The PDs are
+# Moody's average one-year default rates for the matching letter rating, 1983-2006 (Moody's, "Corporate Default
+# and Recovery Rates, 1920-2006", Exhibit 25; data/reference/moodys_default_rates_1983_2006.csv):
+# A = A, BBB = Baa, BB = Ba, B = B, CCC = Caa, CC = Ca-C. As a check, Moody's project finance study puts the
+# first-year default rate of project finance bank loans at 1.08% (1983-2018), close to the BB (Ba) PD that a
+# loan sized at 1.5x DSCR starts at. Replace both with your institution's own scale.
 DSCR_SCALE: tuple[tuple[str, float, float], ...] = (
-    ("A", 2.00, 0.0010),
-    ("BBB", 1.60, 0.0030),
-    ("BB", 1.35, 0.0100),
-    ("B", 1.15, 0.0350),
-    ("CCC", 1.00, 0.1200),
-    ("CC", -np.inf, 0.3000),
+    ("A", 2.00, 0.00020),
+    ("BBB", 1.60, 0.00208),
+    ("BB", 1.35, 0.01269),
+    ("B", 1.15, 0.05262),
+    ("CCC", 1.00, 0.17141),
+    ("CC", -np.inf, 0.33643),
 )
+MASTER_SCALE_SOURCE = {"A": "A", "BBB": "Baa", "BB": "Ba", "B": "B", "CCC": "Caa", "CC": "Ca-C"}
 GRADES = tuple(g for g, _, _ in DSCR_SCALE)
 
 
@@ -102,9 +107,11 @@ class CreditAssumptions:
     carbon_pass_through: float = 0.75
     # How fossil plants follow their fuel's falling generation in the NGFS scenario (see OUTPUT_RESPONSES).
     output_response: str = "oldest_first"
-    # Share of the climate-adjusted collateral value realised in a distressed sale. With the floor, typical
-    # LGD lands near 20-25%, in line with published project-finance recovery studies.
-    recovery_rate: float = 0.45
+    # Share of the climate-adjusted collateral value realised in a distressed sale. Calibrated so the book's
+    # exposure-weighted LGD today is about 20.5%, matching the 79.5% average ultimate recovery of project
+    # finance bank loans in Moody's "Default and recovery rates for project finance bank loans, 1983-2018"
+    # (Aug 2020; Moody's basis).
+    recovery_rate: float = 0.465
     lgd_floor: float = 0.15
     lgd_cap: float = 0.90
     # Power plants (assets with capacity_mw), by fuel; "default" for anything else
@@ -272,16 +279,15 @@ def central_model(result: StressTestResult, a: CreditAssumptions, transition: st
     """The NGFS model whose run gives the median lifetime expected loss for this portfolio.
 
     One model is used for every year, so each loan follows a single, internally consistent NGFS run. Models
-    are ranked with no carbon pass-through, so the choice depends on the scenario and the portfolio, not on
-    the contract assumption being tested.
+    are ranked at the assumptions given (``a``). To compare assumptions, such as pass-through levels, hold
+    the model fixed: pass the model chosen here as ``carbon_model``.
     """
     if transition == NONE:
         return MODELS[0]
-    ranking = dataclasses.replace(a, carbon_pass_through=0.0)
     losses = {}
     for model in MODELS:
-        c = credit_metrics(result, ranking, band, transition, model)
-        loans, _ = lifetime_credit(c, ranking, transition, model)
+        c = credit_metrics(result, a, band, transition, model)
+        loans, _ = lifetime_credit(c, a, transition, model)
         losses[model] = float(loans["lifetime_el"].sum())
     ordered = sorted(MODELS, key=lambda mdl: (losses[mdl], MODELS.index(mdl)))
     return ordered[len(ordered) // 2]

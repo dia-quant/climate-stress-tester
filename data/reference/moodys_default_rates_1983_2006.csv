@@ -1,0 +1,12 @@
+# Moody's Investors Service, "Corporate Default and Recovery Rates, 1920-2006" (Special Comment, Feb 2007),
+# Exhibit 25: Average Cumulative Issuer-Weighted Global Default Rates by Letter Rating, 1983-2006 (%).
+# Bond and loan issuers rated as of January 1 of each year. Year 1 is the one-year default rate used for PDs.
+rating,year_1,year_5,year_10
+Aaa,0.000,0.078,0.190
+Aa,0.009,0.183,0.366
+A,0.020,0.506,1.094
+Baa,0.208,2.055,4.365
+Ba,1.269,11.256,19.832
+B,5.262,27.257,43.797
+Caa,17.141,50.889,71.268
+Ca-C,33.643,66.743,78.455

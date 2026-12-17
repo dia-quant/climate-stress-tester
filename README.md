@@ -58,14 +58,14 @@ baseline baseline 0.20% 0.20% - 0.20%    0.12% - 0.22%          7.63%           
   ...
 Credit (illustrative loan terms; transition: NGFS Current Policies; flagged assets excluded)
 scenario  horizon outstanding expected credit loss physical cost / yr transition cost / yr  1-in-100 DSCR < 1.0x  LTV > 80%
-baseline baseline        100%             38.8 bps        556,304,917                    0                    38          1
-  ssp585     2030         88%             37.8 bps        597,794,639        1,138,423,135                    45          0
+baseline baseline        100%             48.0 bps        556,304,917                    0                    38          1
+  ssp585     2030         88%             47.3 bps        597,794,639        1,138,423,135                    45          0
   ssp585     2080          0%               repaid      1,015,978,929        2,298,106,806                     0          0
 
 Lifetime expected credit loss (loans amortise from today to maturity)
        scenario lifetime EL default probability          loss
-today's climate     181 bps               21.5% 2,705,126,757
-         ssp585     210 bps               25.0% 3,137,861,819
+today's climate     215 bps               26.4% 3,206,116,782
+         ssp585     248 bps               30.8% 3,703,580,556
 ```
 
 ## Quick start
@@ -210,7 +210,8 @@ asset (lat, lon) ──► hazard: flood depth at 9 return periods (2 to 1000 y)
     - **DSCR** = (EBITDA − annual cost) / debt service, for an average year and for the 1-in-100
       year event year.
     - **Climate-adjusted rating and PD.** The rating is DSCR-implied: the average-year DSCR after climate
-      and transition costs, on an *illustrative* master scale, not a full agency rating; **expected loss**
+      and transition costs, on a master scale whose PDs are Moody's long-run one-year default rates
+      (1983–2006) for the matching rating; the DSCR thresholds are a judgement. It is not an agency rating; **expected loss**
       = PD × LGD × exposure, with LGD rising as the haircut cuts recoverable value.
     - Loans without terms are sized as a project-finance lender would: the lower of an LTV cap and
       the debt a minimum DSCR supports.
@@ -249,9 +250,10 @@ asset (lat, lon) ──► hazard: flood depth at 9 return periods (2 to 1000 y)
     Assets in India use India's figures, others the world's (MESSAGEix-GLOBIOM reports South Asia,
     used as India's proxy). Prices and volumes always come from the same NGFS model. The central case
     is, for each scenario, the model (GCAM, MESSAGEix-GLOBIOM or REMIND-MAgPIE) whose run gives the
-    median lifetime loss for the portfolio, ranked with no pass-through so the choice does not move
-    with the contract assumption; every year and every plant then follows that one run. Each model
-    can also be chosen on its own.
+    median lifetime loss for the portfolio at the chosen settings; every year and every plant then
+    follows that one run. The transition sensitivity table holds each scenario's run fixed across
+    pass-through levels, so more pass-through never raises the loss. Each model can also be chosen on
+    its own.
 12. **Review flags.** An asset is flagged rather than trusted when the baseline 2-year flood puts
     more than 0.1 m of water above floor level with no defence (chronic flooding or a mislocated
     point), when its EAL exceeds 5% of value a year in any scenario, or when heat and drought
@@ -285,9 +287,10 @@ This is a **screening tool**, not an engineering or underwriting model.
   every Indian plant the same 50-year standard, so supply `flood_protection_rp` where you can.
 - **Missing hazards.** Rainfall-driven (pluvial) flooding is not modelled; in Indian cities it is
   often the main flood risk. Landslide and subsidence data are Europe-only and not used.
-- **Credit inputs are assumptions.** Loan terms, tariffs, margins and the master scale are
-  illustrative defaults. Replace them with real loan data and an institution's master scale before
-  using any credit figure. Insurance defaults to
+- **Credit inputs are partly assumptions.** Default probabilities come from Moody's long-run default
+  rates and recovery is calibrated to Moody's project-finance recovery study, but loan terms, tariffs,
+  margins and the DSCR thresholds of the master scale are illustrative. Replace them with real loan
+  data and an institution's own scale before using any credit figure. Insurance defaults to
   none, so event-year covenant breaches are a gross, before-insurance view.
 - **Cyclone damage curves** come from building losses and probably overstate damage to engineered
   plants. The range uses the paper's alternative calibration, which is usually milder.
@@ -368,6 +371,8 @@ tests/                  offline tests against a synthetic hazard store
 | Cyclone wind | IRIS (Sparks & Toumi), via OS-Climate | see source |
 | Cyclone damage | Eberenz, Lüthi & Bresch (2021), NHESS 21; table via OS-Climate physrisk | CC BY 4.0 (paper); physrisk Apache-2.0 |
 | Carbon prices, fossil generation | NGFS Climate Scenarios Phase 5 (Nov 2024), `Price|Carbon` and `Secondary Energy|Electricity|{Coal,Gas,Oil}|w/o CCS` from the NGFS Scenario Explorer hosted by IIASA; prices converted with US BLS CPI-U | see source (attribution required) |
+| Default probabilities | Moody's, *Corporate Default and Recovery Rates, 1920–2006*, Exhibit 25 (one-year rates by letter rating, 1983–2006; [`moodys_default_rates_1983_2006.csv`](data/reference/moodys_default_rates_1983_2006.csv)) | see source |
+| Recovery calibration | Moody's, *Default and recovery rates for project finance bank loans, 1983–2018* (Aug 2020): average ultimate recovery 79.5% (Moody's basis) | see source |
 | Drought, air temperature | OS-Climate indicators from NEX-GDDP-CMIP6 (SPEI, days above thresholds) | see source |
 | Wildfire, hail | Jupiter Intelligence indicators in the OS-Climate public bucket | check terms before commercial use |
 | Country boundaries | Natural Earth 1:110m | Public domain |

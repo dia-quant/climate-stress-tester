@@ -335,13 +335,16 @@ def test_more_pass_through_never_raises_lifetime_loss(cache, plants):
     from stresstest.credit import lifetime_credit, portfolio_lifetime
 
     r = run(plants, cache, ["ssp585"], (2030, 2050), include_heat=False)
+    from stresstest.credit import MODELS
+
     for t in ("current_policies", "ndcs", "net_zero_2050"):
-        losses = []
-        for pt in (0.0, 0.5, 0.75, 1.0):
-            a = CreditAssumptions(carbon_pass_through=pt)
-            loans, _ = lifetime_credit(credit_metrics(r, a, transition=t), a, t)
-            losses.append(portfolio_lifetime(loans).set_index("scenario").at["ssp585", "lifetime_el"])
-        assert all(x >= y - 1e-6 for x, y in zip(losses, losses[1:])), (t, losses)
+        for model in MODELS:  # with the NGFS run held fixed
+            losses = []
+            for pt in (0.0, 0.5, 0.75, 1.0):
+                a = CreditAssumptions(carbon_pass_through=pt)
+                loans, _ = lifetime_credit(credit_metrics(r, a, transition=t, carbon_model=model), a, t, model)
+                losses.append(portfolio_lifetime(loans).set_index("scenario").at["ssp585", "lifetime_el"])
+            assert all(x >= y - 1e-6 for x, y in zip(losses, losses[1:])), (t, model, losses)
 
 
 def test_lifetime_migration(cache, plants):

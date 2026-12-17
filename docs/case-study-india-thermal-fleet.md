@@ -127,48 +127,54 @@ The 4 flagged plants are excluded from totals.
 | of which cyclone wind | 0.10% | 0.13% | 0.13% |
 | Physical climate cost a year (damage + downtime) | USD 556M | USD 757M | USD 1,016M |
 
-| Lifetime of today's loans, SSP5-8.5 physical | Lifetime expected loss | Chance a loan defaults before repayment | NGFS model (median run) |
+| Lifetime of today's loans, SSP5-8.5 physical | Lifetime expected loss | Chance a loan defaults before repayment | Central NGFS run |
 |---|---|---|---|
-| Today's climate, no transition (reference) | 181 bps | 22% | – |
-| Physical climate change only | 184 bps | 22% | – |
-| NGFS Current Policies | 210 bps | 25% | MESSAGEix-GLOBIOM |
-| NGFS Fragmented World | 845 bps | 91% | REMIND-MAgPIE |
-| NGFS NDCs | 1,116 bps | 91% | GCAM |
-| NGFS Delayed Transition | 1,538 bps | 93% | REMIND-MAgPIE |
-| NGFS Below 2 °C | 3,630 bps | 93% | GCAM |
-| NGFS Net Zero 2050 | 3,650 bps | 93% | MESSAGEix-GLOBIOM |
+| Today's climate, no transition (reference) | 215 bps | 26% | – |
+| Physical climate change only | 218 bps | 27% | – |
+| NGFS Current Policies | 247 bps | 31% | MESSAGEix-GLOBIOM |
+| NGFS Fragmented World | 1,087 bps | 93% | MESSAGEix-GLOBIOM |
+| NGFS NDCs | 1,128 bps | 92% | GCAM |
+| NGFS Delayed Transition | 1,536 bps | 94% | MESSAGEix-GLOBIOM |
+| NGFS Below 2 °C | 3,317 bps | 94% | MESSAGEix-GLOBIOM |
+| NGFS Net Zero 2050 | 3,583 bps | 94% | GCAM |
+
+Default probabilities are Moody's long-run one-year default rates for each rating (1983–2006), and
+recovery is calibrated to Moody's 79.5% average recovery on project finance bank loans; the central
+NGFS run is, for each scenario, the model giving the median lifetime loss at these settings.
 
 - **Wind is the largest single hazard for this fleet today**, driven by east-coast plants. It is
   larger than river and coastal flooding combined (0.10% against 0.08% of value).
 - **Physical climate change barely reaches today's loans.** Physical cost grows most after 2050, and
-  these loans are repaid by 2045: physical change adds only about 3 bps of lifetime loss (181 → 184).
+  these loans are repaid by 2045: physical change adds only about 3 bps of lifetime loss (215 → 218).
   It matters for new lending and for the assets' value, not for this book.
 - **Event-year coverage is the binding physical constraint.** About a quarter of loans would breach
   1.0× DSCR in a 1-in-100 year event year even today, because the plants are assumed to sit at
   ground level behind the same default 50-year defences, with no insurance.
 - **Under Current Policies, transition is a slow squeeze.** NGFS keeps India's coal running and the
   carbon price stays small (about USD 4–6/t to 2050, 2024 dollars); with 75% passed through to
-  tariffs, lifetime loss rises from 181 to 210 bps.
-- **Under NDCs, the carbon price alone does the damage.** In the median run (GCAM) India's coal keeps
-  running at today's output, but the price reaches about USD 41/t by 2040. With a quarter of it
-  unrecovered, that takes about half of a coal plant's EBITDA, most loans fall to the bottom climate-adjusted rating in
-  the 2030s, and lifetime loss reaches 1,116 bps.
-- **Timing matters as much as severity.** Fragmented World and Delayed Transition both phase coal out
-  by 2050, but late: in their median run (REMIND-MAgPIE) coal still runs at full output in 2030 and
-  falls to about 40% by 2040, when much of each loan is already repaid. Fragmented World therefore
-  costs less over the loans' life (845 bps) than NDCs, whose price bites earlier. Below 2 °C and Net
-  Zero 2050 strand the fleet by 2030: carbon at about USD 130/t (GCAM) to USD 370/t (MESSAGEix-GLOBIOM)
-  with coal running at half to three quarters of today's output, so 144 to 159 of 164 plants retire,
-  and lifetime loss is over 3,600 bps.
-- **Pass-through decides most of it.** At 100% pass-through, NDCs add nothing over Current Policies;
-  at 0% they reach about 3,300 bps (the Credit tab's sensitivity table). Pass-through cannot protect
-  against lost output, so the phase-out scenarios stay severe even at 100%.
+  tariffs, lifetime loss rises from 215 to 247 bps.
+- **Under NDCs, the carbon price alone does the damage.** In the central run (GCAM) India's coal keeps
+  running at today's output, but the price reaches about USD 38/t by 2035 and USD 41/t by 2040. With a
+  quarter of it unrecovered, that takes about half of a coal plant's EBITDA, most loans fall to the
+  bottom climate-adjusted rating in the 2030s, and lifetime loss reaches 1,128 bps.
+- **Timing matters as much as severity.** Fragmented World and Delayed Transition phase coal out by
+  2050, but late: in their central run (MESSAGEix-GLOBIOM) coal still runs at full output in 2030 and
+  falls to about 50–60% by 2040, when much of each loan is already repaid. Fragmented World therefore
+  costs slightly less over the loans' life (1,087 bps) than NDCs, whose price bites earlier; Delayed
+  Transition's steeper price (about USD 106/t by 2040) takes it to 1,536 bps. Below 2 °C and Net Zero 2050
+  hit from 2030: a USD 73/t price with coal at three quarters of today's output retires 34 plants by
+  2030 under Below 2 °C, and USD 146/t with coal at under half retires 144 under Net Zero 2050. Lifetime
+  loss is over 3,300 bps.
+- **Pass-through decides most of it.** With the NDC run held fixed, 100% pass-through removes all
+  transition loss (back to 218 bps) and 0% raises it to about 3,200 bps (the Credit tab's sensitivity
+  table). Pass-through cannot protect against lost output, so the phase-out scenarios stay severe even
+  at 100%.
 - **Read the stranded results as direction, not precision.** Plants close by age only (efficiency,
   contracts and grid needs also matter), defaults are independent across loans, and the view is a
   run-off of today's book with no refinancing or new lending.
 
-These figures use illustrative loan terms, tariffs, margins and master scale (see the
-README). They show how the pieces connect, not a credit opinion on any plant.
+Loan terms, tariffs, margins and the DSCR thresholds of the master scale are illustrative (see the
+README). These figures show how the pieces connect, not a credit opinion on any plant.
 
 ## Data quality findings
 
