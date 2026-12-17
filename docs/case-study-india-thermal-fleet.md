@@ -132,11 +132,11 @@ The 4 flagged plants are excluded from totals.
 | Today's climate, no transition (reference) | 181 bps | 22% | – |
 | Physical climate change only | 184 bps | 22% | – |
 | NGFS Current Policies | 210 bps | 25% | MESSAGEix-GLOBIOM |
-| NGFS Fragmented World | 852 bps | 91% | REMIND-MAgPIE |
-| NGFS NDCs | 1,258 bps | 91% | GCAM |
-| NGFS Delayed Transition | 1,543 bps | 93% | REMIND-MAgPIE |
-| NGFS Below 2 °C | 3,631 bps | 93% | GCAM |
-| NGFS Net Zero 2050 | 3,736 bps | 93% | GCAM |
+| NGFS Fragmented World | 845 bps | 91% | REMIND-MAgPIE |
+| NGFS NDCs | 1,116 bps | 91% | GCAM |
+| NGFS Delayed Transition | 1,538 bps | 93% | REMIND-MAgPIE |
+| NGFS Below 2 °C | 3,630 bps | 93% | GCAM |
+| NGFS Net Zero 2050 | 3,650 bps | 93% | MESSAGEix-GLOBIOM |
 
 - **Wind is the largest single hazard for this fleet today**, driven by east-coast plants. It is
   larger than river and coastal flooding combined (0.10% against 0.08% of value).
@@ -152,15 +152,16 @@ The 4 flagged plants are excluded from totals.
 - **Under NDCs, the carbon price alone does the damage.** In the median run (GCAM) India's coal keeps
   running at today's output, but the price reaches about USD 41/t by 2040. With a quarter of it
   unrecovered, that takes about half of a coal plant's EBITDA, most loans fall to the bottom grade in
-  the 2030s, and lifetime loss reaches 1,258 bps.
+  the 2030s, and lifetime loss reaches 1,116 bps.
 - **Timing matters as much as severity.** Fragmented World and Delayed Transition both phase coal out
   by 2050, but late: in their median run (REMIND-MAgPIE) coal still runs at full output in 2030 and
   falls to about 40% by 2040, when much of each loan is already repaid. Fragmented World therefore
-  costs less over the loans' life (852 bps) than NDCs, whose price bites earlier. Below 2 °C and Net
-  Zero 2050 strand the fleet by 2030 (coal at about half its output, carbon at about USD 130–150/t,
-  144 of 164 plants retired) and cost over 3,600 bps.
+  costs less over the loans' life (845 bps) than NDCs, whose price bites earlier. Below 2 °C and Net
+  Zero 2050 strand the fleet by 2030: carbon at about USD 130/t (GCAM) to USD 370/t (MESSAGEix-GLOBIOM)
+  with coal running at half to three quarters of today's output, so 144 to 159 of 164 plants retire,
+  and lifetime loss is over 3,600 bps.
 - **Pass-through decides most of it.** At 100% pass-through, NDCs add nothing over Current Policies;
-  at 0% they reach about 4,200 bps (the Credit tab's sensitivity table). Pass-through cannot protect
+  at 0% they reach about 3,300 bps (the Credit tab's sensitivity table). Pass-through cannot protect
   against lost output, so the phase-out scenarios stay severe even at 100%.
 - **Read the stranded results as direction, not precision.** Plants close by age only (efficiency,
   contracts and grid needs also matter), defaults are independent across loans, and the view is a

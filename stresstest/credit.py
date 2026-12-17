@@ -594,7 +594,8 @@ def _transition_path(
     path = pd.concat(frames, ignore_index=True)
     _add_transition(path, a, transition, carbon_model)
     costs = path.pivot_table(index="asset_id", columns="horizon", values="transition_cost").reindex(base.index)
-    values = costs[[str(int(y)) for y in grid]].to_numpy(dtype=float)
+    values = costs[[str(int(y)) for y in grid]].to_numpy(dtype=float, copy=True)
+    values[:, 0] = 0.0  # today carries no transition cost, as in the snapshot view; NGFS paths start after
     return np.vstack([np.interp(years, grid, row) for row in values])
 
 
