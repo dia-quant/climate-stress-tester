@@ -65,6 +65,7 @@ from stresstest.credit import (  # noqa: E402
     central_model,
     credit_metrics,
     lifetime_credit,
+    lifetime_migration,
     migration,
     notches,
     portfolio_credit,
@@ -710,25 +711,32 @@ with tab_credit:
 
     k1, k2 = st.columns([5, 7], gap="small")
     with k1, st.container(border=True, key="panel-migration"):
-        theme.panel_header("Rating Migration", f"Today → {scen_word}")
+        rating_note = (
+            "Climate-adjusted ratings are DSCR-implied: each comes from the year's average DSCR after climate and "
+            "transition costs, on an illustrative master scale, not from a full agency rating."
+        )
         if any_live:
+            theme.panel_header("Climate-Adjusted Ratings", f"Today → {scen_word}")
             theme.migration_matrix(migration(credit, scenario, horizon, credit_excluded))
             st.markdown(
-                f'<div class="note" style="margin-top:10px">Loans still outstanding in {horizon}. Grey: grade '
-                "unchanged. Red: downgraded. Green: upgraded. Grades come from average-year DSCR on an "
-                "illustrative master scale.</div>",
+                f'<div class="note" style="margin-top:10px">Loans still outstanding in {horizon}. Grey: rating '
+                f"unchanged. Red: downgraded. Green: upgraded. {rating_note}</div>",
                 unsafe_allow_html=True,
             )
         else:
+            theme.panel_header(
+                "Climate-Adjusted Ratings", f"Today → Worst Before Repayment · {charts.SCENARIO_NAMES[scenario]}"
+            )
+            theme.migration_matrix(lifetime_migration(credit, life_loans, scenario, credit_excluded))
             st.markdown(
-                f'<div class="note">All of today\'s loans are repaid by {repaid_by}, before {horizon}: nothing is '
-                "left to migrate. Pick an earlier horizon, or read the lifetime view, which follows each loan "
-                "year by year until it is repaid.</div>",
+                f'<div class="note" style="margin-top:10px">Today\'s loans are all repaid by {repaid_by}, before '
+                f"{horizon}, so this shows each loan's rating today against its worst rating in any year before "
+                f"repayment ({trans_word}). Grey: never downgraded. Red: downgraded at some point. {rating_note}</div>",
                 unsafe_allow_html=True,
             )
         with st.expander("Master Scale (Illustrative)"):
             theme.ledger(
-                ["Grade", "Average-Year DSCR", "One-Year PD"],
+                ["Rating", "Average-Year DSCR", "One-Year PD"],
                 [
                     [g, "below 1.00×" if np.isinf(lo) else f"{lo:.2f}× and above", f"{pd_ * 100:.2f}%"]
                     for g, lo, pd_ in DSCR_SCALE
@@ -814,7 +822,7 @@ with tab_credit:
             return "below 0×" if x < 0 else (">10×" if x > 10 else f"{x:.2f}×")
 
         theme.ledger(
-            ["Asset", "Grade", "Lowest DSCR", "Default Prob.", "Lifetime EL", "Repaid", "Δ EL"],
+            ["Asset", "Rating", "Lowest DSCR", "Default Prob.", "Lifetime EL", "Repaid", "Δ EL"],
             [
                 [
                     f'<span title="{theme.esc(names[a])}">{theme.esc(names[a])}</span>',
@@ -833,10 +841,10 @@ with tab_credit:
             tight=True,
         )
         st.markdown(
-            '<div class="note" style="margin-top:8px">Over each loan\'s remaining life. Grade: today → the worst '
-            "grade before repayment. Lowest DSCR: the worst average year. Default Prob.: chance of default before "
-            "the loan is repaid. Δ EL: lifetime expected loss above the same loan at today's climate. Red: "
-            "downgraded two grades or more, or DSCR below 1.0× in some year.</div>",
+            '<div class="note" style="margin-top:8px">Over each loan\'s remaining life. Rating: today → the worst '
+            "climate-adjusted rating before repayment. Lowest DSCR: the worst average year. Default Prob.: "
+            "chance of default before the loan is repaid. Δ EL: lifetime expected loss above the same loan at "
+            "today's climate. Red: downgraded two notches or more, or DSCR below 1.0× in some year.</div>",
             unsafe_allow_html=True,
         )
 
@@ -885,7 +893,8 @@ with tab_credit:
             "balance owed, compounded for survival and discounted at the loan rate.",
             "Plant downtime follows WRI's published curves for thermal power plants (Luo et al., 2023); cyclone "
             "damage follows Eberenz et al. (2021).",
-            "The master scale is illustrative; replace it with your institution's own grades and PDs.",
+            "Climate-adjusted ratings are DSCR-implied (the year's DSCR on the master scale), not agency ratings. The "
+            "master scale is illustrative; replace it with your institution's own ratings and PDs.",
         ]
         if credit_excluded:
             basis.append(
@@ -1136,9 +1145,9 @@ with tab_detail:
                         a_life["lifetime_el"] > 1.5 * a_ref["lifetime_el"],
                     ),
                     (
-                        "Grade Before Repayment",
+                        "Climate-Adjusted Rating",
                         f"{today_c['grade']} → {a_life['worst_grade']}",
-                        f"Worst year · lowest DSCR {ratio_txt(a_life['min_dscr'])} · repaid "
+                        f"Today → worst before repayment · lowest DSCR {ratio_txt(a_life['min_dscr'])} · repaid "
                         f"{int(np.ceil(a_life['maturity']))}",
                         a_life["worst_grade"] != today_c["grade"],
                     ),

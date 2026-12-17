@@ -342,3 +342,17 @@ def test_more_pass_through_never_raises_lifetime_loss(cache, plants):
             loans, _ = lifetime_credit(credit_metrics(r, a, transition=t), a, t)
             losses.append(portfolio_lifetime(loans).set_index("scenario").at["ssp585", "lifetime_el"])
         assert all(x >= y - 1e-6 for x, y in zip(losses, losses[1:])), (t, losses)
+
+
+def test_lifetime_migration(cache, plants):
+    from stresstest.credit import lifetime_credit, lifetime_migration
+
+    r = run(plants, cache, ["ssp585"], (2030, 2050), include_heat=False)
+    c = credit_metrics(r, transition="ndcs")
+    loans, _ = lifetime_credit(c, transition="ndcs")
+    table = lifetime_migration(c, loans, "ssp585")
+    assert table.values.sum() == 3 and list(table.columns) == list(GRADES)
+    # The worst rating before repayment is never better than today's.
+    order = {g: i for i, g in enumerate(GRADES)}
+    assert all(order[w] >= order[t] for t in GRADES for w in GRADES if table.at[t, w] > 0)
+    assert lifetime_migration(c, loans, "ssp585", exclude={"C1"}).values.sum() == 2

@@ -151,7 +151,7 @@ The 4 flagged plants are excluded from totals.
   tariffs, lifetime loss rises from 181 to 210 bps.
 - **Under NDCs, the carbon price alone does the damage.** In the median run (GCAM) India's coal keeps
   running at today's output, but the price reaches about USD 41/t by 2040. With a quarter of it
-  unrecovered, that takes about half of a coal plant's EBITDA, most loans fall to the bottom grade in
+  unrecovered, that takes about half of a coal plant's EBITDA, most loans fall to the bottom climate-adjusted rating in
   the 2030s, and lifetime loss reaches 1,116 bps.
 - **Timing matters as much as severity.** Fragmented World and Delayed Transition both phase coal out
   by 2050, but late: in their median run (REMIND-MAgPIE) coal still runs at full output in 2030 and

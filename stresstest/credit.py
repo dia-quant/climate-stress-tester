@@ -472,6 +472,19 @@ def migration(credit: pd.DataFrame, scenario: str, horizon: str, exclude: set[st
     return table
 
 
+def lifetime_migration(
+    credit: pd.DataFrame, loans: pd.DataFrame, scenario: str, exclude: set[str] | None = None
+) -> pd.DataFrame:
+    """Counts of loans by rating today (rows) and worst rating before repayment (columns), from
+    ``lifetime_credit``'s loan table."""
+    today = credit[credit["scenario"] == "baseline"].set_index("asset_id")["grade"]
+    worst = loans[(loans["scenario"] == scenario) & (loans["ead_today"] > 0)].set_index("asset_id")["worst_grade"]
+    both = pd.DataFrame({"today": today, "worst": worst}).dropna()
+    if exclude:
+        both = both[~both.index.isin(exclude)]
+    return pd.crosstab(both["today"], both["worst"]).reindex(index=GRADES, columns=GRADES, fill_value=0)
+
+
 def notches(from_grade: pd.Series, to_grade: pd.Series) -> pd.Series:
     """Grades moved: positive = downgrade."""
     order = {g: i for i, g in enumerate(GRADES)}

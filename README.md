@@ -31,7 +31,7 @@ streamlit run app/streamlit_app.py
   per scenario, and heat. Works for any scenario, horizon and metric (EAL, 1-in-100, 1-in-250).
 - **Credit:** lifetime expected credit loss as today's loans amortise, expected loss year by year
   as the book runs off, the share still outstanding at each horizon, physical and transition cost,
-  covenant breaches in a 1-in-100 year event, a rating-migration heat map, a transition sensitivity
+  covenant breaches in a 1-in-100 year event, a climate-adjusted rating-migration heat map, a transition sensitivity
   map (NGFS scenario × pass-through) and the loans driving the change. Loan and transition assumptions sit in the sidebar.
   ![Credit tab: global large power plants, SSP5-8.5 2080](docs/img/credit.png)
 - **Assets:** concentration chart (flagged assets in red), loss by hazard per asset, full table and
@@ -209,7 +209,8 @@ asset (lat, lon) ──► hazard: flood depth at 9 return periods (2 to 1000 y)
       loan / (value − haircut).
     - **DSCR** = (EBITDA − annual cost) / debt service, for an average year and for the 1-in-100
       year event year.
-    - **Grade and PD** from average-year DSCR on an *illustrative* master scale; **expected loss**
+    - **Climate-adjusted rating and PD.** The rating is DSCR-implied: the average-year DSCR after climate
+      and transition costs, on an *illustrative* master scale, not a full agency rating; **expected loss**
       = PD × LGD × exposure, with LGD rising as the haircut cuts recoverable value.
     - Loans without terms are sized as a project-finance lender would: the lower of an LTV cap and
       the debt a minimum DSCR supports.
@@ -326,7 +327,7 @@ stresstest/
   downtime.py        WRI flood depth -> plant downtime curve
   plant_risk.py      heat and drought downtime for power plants
   screening.py       wildfire and hail screening levels
-  credit.py          collateral, LTV, DSCR, grades, expected credit loss, migration
+  credit.py          collateral, LTV, DSCR, climate-adjusted ratings, lifetime expected loss, migration
   transition.py      carbon cost under NGFS Phase 5 carbon price paths
   quality.py         check matrix and plain-English explanations
   engine.py          runs the pipeline, review flags
