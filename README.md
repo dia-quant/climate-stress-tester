@@ -29,10 +29,10 @@ streamlit run app/streamlit_app.py
   % of value, all-source range, exposed assets, review flags), loss by hazard, where the
   uncertainty comes from, a map of assets shaded by loss, the most exposed assets, loss over time
   per scenario, and heat. Works for any scenario, horizon and metric (EAL, 1-in-100, 1-in-250).
-- **Credit:** lifetime expected credit loss as today's loans amortise, expected loss year by year
-  as the book runs off, the share still outstanding at each horizon, physical and transition cost,
+- **Credit:** lifetime expected credit loss as today's loans amortise (or, as an option, as a
+  constant book refinanced at maturity to 2080), expected loss year by year, the share still outstanding at each horizon, physical and transition cost,
   covenant breaches in a 1-in-100 year event, a climate-adjusted rating-migration heat map, a transition sensitivity
-  map (NGFS scenario × pass-through) and the loans driving the change. Loan and transition assumptions sit in the sidebar.
+  map (NGFS scenario × share of output sold under long-term contracts) and the loans driving the change. Loan and transition assumptions sit in the sidebar.
   ![Credit tab: global large power plants, SSP5-8.5 2080](docs/img/credit.png)
 - **Assets:** concentration chart (flagged assets in red), loss by hazard per asset, full table and
   CSV download.
@@ -53,19 +53,21 @@ $ stresstest data/portfolios/india_thermal_power_fleet.csv --year 2080 --transit
 
 Portfolio damage, flood + cyclone wind, % of total value (EAL = expected annual loss)
 scenario  horizon   EAL climate range all-source range 1-in-100 (sum) EAL under review
-baseline baseline 0.20% 0.20% - 0.20%    0.12% - 0.22%          7.63%            0.02%
-  ssp585     2080 0.41% 0.30% - 0.71%    0.18% - 0.72%         10.56%            0.12%
+baseline baseline 0.24% 0.24% - 0.24%    0.13% - 0.27%          9.20%            0.06%
+  ssp245     2080 0.41% 0.31% - 0.62%    0.19% - 0.64%         11.44%            0.16%
+  ssp585     2080 0.53% 0.35% - 0.92%    0.22% - 0.94%         12.49%            0.24%
   ...
 Credit (illustrative loan terms; transition: NGFS Current Policies; flagged assets excluded)
 scenario  horizon outstanding expected credit loss physical cost / yr transition cost / yr  1-in-100 DSCR < 1.0x  LTV > 80%
-baseline baseline        100%             48.0 bps        556,304,917                    0                    38          1
-  ssp585     2030         88%             47.3 bps        597,794,639        1,138,423,135                    45          0
-  ssp585     2080          0%               repaid      1,015,978,929        2,298,106,806                     0          0
+baseline baseline        100%             49.0 bps        551,530,182                    0                    36          1
+  ssp245     2080          0%               repaid        808,145,567        2,426,549,349                     0          0
+  ssp585     2080          0%               repaid      1,043,351,975        2,426,549,349                     0          0
 
 Lifetime expected credit loss (loans amortise from today to maturity)
        scenario lifetime EL default probability          loss
-today's climate     215 bps               26.4% 3,206,116,782
-         ssp585     248 bps               30.8% 3,703,580,556
+today's climate     219 bps               26.7% 3,203,472,020
+         ssp245     253 bps               31.1% 3,714,441,788
+         ssp585     255 bps               31.7% 3,731,574,810
 ```
 
 ## Quick start
@@ -124,6 +126,7 @@ For a new portfolio, values are fetched on first use (about 10–15 s) and cache
 | `annual_ebitda`, `tariff_per_mwh`, `capacity_factor` | no | Earnings inputs; defaults by fuel for power plants, a yield on value otherwise |
 | `insured_share` | no | Share of physical damage covered by insurance |
 | `annual_emissions_t` | no | tCO2 a year; overrides the plant estimate (generation × fuel emission factor) |
+| `contracted_share` | no | Share of output sold under long-term contracts (PPAs), 0–1; sets the plant's carbon pass-through (default 0.87, India's market average) |
 
 Other columns are carried through untouched.
 
@@ -224,6 +227,9 @@ asset (lat, lon) ──► hazard: flood depth at 9 return periods (2 to 1000 y)
       PD × LGD × balance, discounted at the loan rate; lifetime PD = 1 − Π(1 − PD). A reference
       path holds today's physical climate with no transition, so the difference is the cost of
       climate change and transition.
+    - **Constant book (option).** Each loan is refinanced at maturity instead of repaid, so its
+      balance stays at the original amount every year to 2080; defaulted loans are not replaced. This
+      shows what staying lent to these plants costs as the climate changes after today's loans mature.
 11. **Transition risk** ([`transition.py`](stresstest/transition.py)). Everything comes from the
     **NGFS Climate Scenarios Phase 5** (November 2024) for all seven scenarios, from the NGFS Scenario
     Explorer ([`ngfs_phase5_carbon_price.csv`](data/reference/ngfs_phase5_carbon_price.csv),
@@ -236,7 +242,11 @@ asset (lat, lon) ──► hazard: flood depth at 9 return periods (2 to 1000 y)
       2025, capped at today's level (growth is served by new plants).
     - **Annual transition cost** = today's EBITDA − max(contribution margin × utilisation − carbon
       cost − fixed costs, 0), with carbon cost = emissions × utilisation × price × (1 − pass-through
-      to tariffs). Fixed costs stay as output falls, so a plant losing a quarter of its output loses
+      to tariffs). **Pass-through** depends on how the plant sells its power: 80% of the carbon cost on
+      output sold under long-term contracts (regulated tariffs that can carry a change-in-law cost)
+      and 30% on open-market sales, blended by the plant's contracted share (default 87%, since short-term
+      sales were 13% of India's generation in 2024-25 per CERC). All three are sidebar settings and
+      judgements, not measured values. Fixed costs stay as output falls, so a plant losing a quarter of its output loses
       about a third of its EBITDA. A plant that can no longer cover its fixed costs retires: it runs
       at zero, emits nothing and loses today's whole EBITDA, rather than running at a loss.
     - **Oldest plants close first** (default). Each plant is placed in its national (or world) fleet
@@ -281,8 +291,9 @@ not provide, so the transition scenario is chosen separately from the physical o
 This is a **screening tool**, not an engineering or underwriting model.
 
 - **Resolution.** Hazard grids are ~1 km and assets are points. Asset-level results are
-  indicative; portfolio totals are more robust. Shoreline assets often fall on water pixels and are
-  reported as warnings.
+  indicative; portfolio totals are more robust. Shoreline assets often fall on cells the flood maps
+  mark as water; these are read from the nearest land cell within five cells (about 4.6 km) and
+  listed as warnings, which can move a coastal plant from dry to material loss.
 - **Flood defences** are the biggest single assumption (×8 on the India case study). FLOPROS gives
   every Indian plant the same 50-year standard, so supply `flood_protection_rp` where you can.
 - **Missing hazards.** Rainfall-driven (pluvial) flooding is not modelled; in Indian cities it is
@@ -299,10 +310,14 @@ This is a **screening tool**, not an engineering or underwriting model.
   about 2020; 38% of the global portfolio has no year and follows the fleet average). Under the
   ambitious NGFS scenarios unabated coal is phased out before today's loans are repaid and most coal
   loans default somewhere in their life: read that as "stranded", not as a precise loss.
-- **Lifetime credit is a run-off view.** Today's loans amortise and are not replaced, defaults are
-  independent across loans and years, and each year's PD comes from the one-year master scale. A
-  bank's book would also refinance and lend anew, so climate change after 2045 still matters for
-  new lending even where it misses today's loans.
+- **Lifetime credit is a run-off view by default.** Today's loans amortise and are not replaced,
+  defaults are independent across loans and years, and each year's PD comes from the one-year master
+  scale. The constant-book option refinances each loan at maturity to 2080, which brings in climate
+  change after today's loans are repaid, but it is still today's borrowers on today's terms: no new
+  plants, repricing or changes in lending policy.
+- **Pass-through is a judgement.** The 80% / 30% split and the contracted share drive most of the
+  transition loss (on the India fleet under NDCs, from 872 bps if every plant sold on contracts to
+  2,632 bps if none did). Set them per plant from PPA terms where possible.
 - **Model disagreement.** The five riverine climate models disagree on direction at some sites,
   so the median can fall between horizons or sit lower under SSP5-8.5 than SSP2-4.5 for one asset.
   That reflects the source data, not an error; the climate band shows the disagreement.
@@ -356,7 +371,9 @@ tests/                  offline tests against a synthetic hazard store
       models; plants run less and retire as their fuel's generation falls
 - [x] **Oldest-first retirement** against each national fleet's age profile
 - [x] **Amortising loans** with lifetime expected loss and a run-off view by year
-- [ ] **Later:** pluvial flood, nearest-land snapping for shoreline assets, backtesting
+- [x] **Shoreline snapping:** water-cell assets read from the nearest land cell
+- [x] **Pass-through by contract** and a **constant-book** lifetime view
+- [ ] **Later:** pluvial flood, backtesting
 
 ## Data sources and credits
 
@@ -372,6 +389,7 @@ tests/                  offline tests against a synthetic hazard store
 | Cyclone damage | Eberenz, Lüthi & Bresch (2021), NHESS 21; table via OS-Climate physrisk | CC BY 4.0 (paper); physrisk Apache-2.0 |
 | Carbon prices, fossil generation | NGFS Climate Scenarios Phase 5 (Nov 2024), `Price|Carbon` and `Secondary Energy|Electricity|{Coal,Gas,Oil}|w/o CCS` from the NGFS Scenario Explorer hosted by IIASA; prices converted with US BLS CPI-U | see source (attribution required) |
 | Default probabilities | Moody's, *Corporate Default and Recovery Rates, 1920–2006*, Exhibit 25 (one-year rates by letter rating, 1983–2006; [`moodys_default_rates_1983_2006.csv`](data/reference/moodys_default_rates_1983_2006.csv)) | see source |
+| Contracted vs open-market sales | CERC, *Report on Short-Term Power Market in India: 2024-25* (Economics Division): short-term transactions 13.03% of total generation | see source |
 | Recovery calibration | Moody's, *Default and recovery rates for project finance bank loans, 1983–2018* (Aug 2020): average ultimate recovery 79.5% (Moody's basis) | see source |
 | Drought, air temperature | OS-Climate indicators from NEX-GDDP-CMIP6 (SPEI, days above thresholds) | see source |
 | Wildfire, hail | Jupiter Intelligence indicators in the OS-Climate public bucket | check terms before commercial use |
