@@ -1,6 +1,7 @@
 # Climate Portfolio Stress Tester
 
-**Live app: [climate-stress-tester.streamlit.app](https://climate-stress-tester.streamlit.app/)**
+**Live app: [climate-stress-tester.streamlit.app](https://climate-stress-tester.streamlit.app/)** (opens with a one-page summary;
+[`?intro=off`](https://climate-stress-tester.streamlit.app/?intro=off) goes straight to the dashboard)
 
 Estimate how climate risk translates into losses and credit risk for a global portfolio of real
 assets, today and under future scenarios:

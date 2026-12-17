@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 APP_DIR = Path(__file__).resolve().parent
-HELPER_MODULES = ("charts", "theme")  # the app's own modules next to this script
+HELPER_MODULES = ("charts", "theme", "intro")  # the app's own modules next to this script
 
 
 def _reload_code_if_changed() -> None:
@@ -53,6 +53,7 @@ _reload_code_if_changed()
 ENGINE_VERSION = sys._stresstest_source_hash
 
 import charts  # noqa: E402
+import intro  # noqa: E402
 import theme  # noqa: E402
 
 from stresstest import PointCache, PortfolioError, quality, run, validate  # noqa: E402
@@ -83,8 +84,8 @@ from stresstest.transition import CARBON_MODELS, MEDIAN, PRICE_UNIT, TRANSITION_
 
 st.set_page_config(page_title="Climate Portfolio Stress Tester", page_icon="🌊", layout="wide")
 theme.inject()
+landing = intro.show()  # True while the one-page summary covers a first visit
 
-# Every CSV in data/portfolios is offered; the menu name comes from the file name.
 # Every CSV in data/portfolios is offered, largest first; the menu name comes from the file name.
 PORTFOLIOS = {
     path.stem.replace("_", " ").title(): path
@@ -186,6 +187,9 @@ def fmt_money(v: float, unit: str) -> str:
 # --------------------------------------------------------------------------- sidebar: portfolio & assumptions
 
 with st.sidebar:
+    if st.button("About This Tool", width="stretch"):
+        st.session_state[intro.INTRO_KEY] = True
+        st.rerun()
     st.header("Portfolio")
     choice = st.radio("Portfolio", [*PORTFOLIOS, UPLOAD], label_visibility="collapsed")
     if choice == UPLOAD:
@@ -358,6 +362,9 @@ with st.sidebar:
         help="Assets flagged for review carry implausibly high losses; by default they are "
         "reported separately rather than mixed into portfolio credit metrics.",
     )
+
+if landing:  # the stress test starts when the summary closes, so closing it is instant
+    st.stop()
 
 try:
     with st.spinner("Running the stress test…"):

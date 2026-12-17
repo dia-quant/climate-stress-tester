@@ -17,10 +17,28 @@ def _html(at: AppTest) -> str:
     return "\n".join(m.value for m in at.markdown)
 
 
+def _app() -> AppTest:
+    """The dashboard, skipping the one-page summary a first visit opens with."""
+    at = AppTest.from_file(APP, default_timeout=120)
+    at.query_params["intro"] = "off"
+    return at
+
+
 def _run() -> AppTest:
-    at = AppTest.from_file(APP, default_timeout=120).run()
+    at = _app().run()
     assert not at.exception, [e.value for e in at.exception]
     return at
+
+
+def test_first_visit_opens_the_summary_before_running():
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    assert not at.exception, [e.value for e in at.exception]
+    html = _html(at)
+    assert "One-Page Summary" in html and "Numbers at a Glance" not in html  # stress test waits
+    at.run()  # any rerun (the button, X or Esc) closes it and runs the dashboard
+    assert not at.exception, [e.value for e in at.exception]
+    html = _html(at)
+    assert "One-Page Summary" not in html and "Numbers at a Glance" in html
 
 
 def test_dashboard_renders_without_exceptions():
@@ -61,7 +79,7 @@ def test_broken_upload_shows_an_error_not_a_crash(monkeypatch, data, message):
             return data
 
     monkeypatch.setattr(st, "file_uploader", lambda *a, **k: Upload())
-    at = AppTest.from_file(APP, default_timeout=120).run()
+    at = _app().run()
     at.sidebar.radio[0].set_value("Upload Your Own (CSV)").run()
     assert not at.exception, [e.value for e in at.exception]
     assert any(message in e.value for e in at.error), [e.value for e in at.error]
