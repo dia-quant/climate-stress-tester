@@ -248,3 +248,8 @@ tests/                  offline tests against a synthetic hazard store
 | Drought, air temperature | OS-Climate indicators from NEX-GDDP-CMIP6 (SPEI, days above thresholds) | see source |
 | Wildfire, hail | Jupiter Intelligence indicators in the OS-Climate public bucket | check terms before commercial use |
 | Country boundaries | Natural Earth 1:110m | Public domain |
+
+## Licence
+
+The code is released under the [MIT License](LICENSE). The data in `data/` and the sources listed
+above keep their own licences and terms.
