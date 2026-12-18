@@ -87,6 +87,8 @@ st.set_page_config(page_title="Climate Portfolio Stress Tester", page_icon=":mat
 theme.inject()
 landing = intro.show()  # True while the one-page summary covers a first visit
 
+REPO_BLOB = f"{intro.REPO_URL}/blob/main"
+
 # Every CSV in data/portfolios is offered, largest first; the menu name comes from the file name.
 PORTFOLIOS = {
     path.stem.replace("_", " ").title(): path
@@ -1003,7 +1005,7 @@ with tab_credit:
 with tab_assets:
     c1, c2 = st.columns([1, 1])
     with c1, st.container(border=True, key="panel-conc"):
-        theme.panel_header("Concentration", f"{unit} Millions")
+        theme.panel_header("Concentration", f"{metric_word}, {unit} Millions")
         st.plotly_chart(
             charts.concentration(sel_assets, money_unit=unit, metric_title=metric_word),
             width="stretch",
@@ -1020,17 +1022,14 @@ with tab_assets:
         ].pivot_table(index="asset_id", columns="hazard", values="central_pct")
         order = sel_assets.sort_values("central", ascending=False)["asset_id"].head(15)
         theme.ledger(
-            ["Asset", "Coastal", "Riverine"],
+            ["Asset", "Coastal", "Riverine", "Wind"],
             [
-                [
-                    theme.esc(names[a]),
-                    f"{hz_assets.at[a, COASTAL]:.2f}%" if COASTAL in hz_assets else "",
-                    f"{hz_assets.at[a, RIVERINE]:.2f}%" if RIVERINE in hz_assets else "",
-                ]
+                [theme.esc(names[a])]
+                + [f"{hz_assets.at[a, h]:.2f}%" if h in hz_assets else "–" for h in (COASTAL, RIVERINE, WIND)]
                 for a in order
                 if a in hz_assets.index
             ],
-            numeric={1, 2},
+            numeric={1, 2, 3},
             raw_html={0},
         )
     st.markdown('<div class="panel-h" style="margin-top:18px"><span>All Assets</span></div>', unsafe_allow_html=True)
@@ -1546,7 +1545,7 @@ with tab_review:
         top = max(max(c) for c in counts.values()) or 1
         for i, label in enumerate(["None Assumed", *[b[2] for b in bins]]):
             cells = [
-                f'<div class="bar-cell"><div class="bar" style="width:{counts[h][i] / top * 120:.0f}px;'
+                f'<div class="bar-cell"><div class="bar" style="width:{counts[h][i] / top * 65:.1f}%;'
                 f'background:{theme.HAZARD_COLOURS[h]}"></div>{counts[h][i]}</div>'
                 for h in (RIVERINE, COASTAL)
             ]
@@ -1568,7 +1567,7 @@ with tab_review:
                 [
                     [
                         theme.esc(r.name),
-                        f'<div class="bar-cell"><div class="bar" style="width:{r.worst_pct / top_pct * 110:.0f}px;'
+                        f'<div class="bar-cell"><div class="bar" style="width:{r.worst_pct / top_pct * 55:.1f}%;'
                         f'background:{theme.CRITICAL}"></div>{r.worst_pct:.1f}%</div>',
                         "Chronic flooding" if r.chronic_status == "critical" else "Loss above threshold",
                     ]
@@ -1596,7 +1595,10 @@ with tab_method:
     method = (ROOT / "docs" / "methodology.md").read_text().split("\n\n", 2)[2]  # skip title and intro
     limits = (ROOT / "README.md").read_text().split("## Limitations", 1)[1].split("\n## ", 1)[0]
     image = re.compile(r"^\s*!\[[^\]]*\]\([^)]*\)\s*$", re.M)  # repo-relative images do not resolve here
-    st.markdown(image.sub("", method))
+    # Links to files in the repo point at GitHub, since the app cannot serve them.
+    method = re.sub(r"\]\(\.\./([^)]+)\)", rf"]({REPO_BLOB}/\1)", image.sub("", method))
+    limits = re.sub(r"\]\((?!https?:|#)([^)]+)\)", rf"]({REPO_BLOB}/\1)", limits)
+    st.markdown(method)
     st.markdown("## Limitations" + limits)
 
 # --------------------------------------------------------------------------- footer

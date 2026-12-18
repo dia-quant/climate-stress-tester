@@ -238,7 +238,7 @@ def concentration(
         )
     )
     _layout(fig, height=max(260, 26 * len(top) + 60), showlegend=False)
-    fig.update_xaxes(title_text=f"{metric_title}, {money_unit} Millions", showgrid=True, gridcolor=GRID)
+    fig.update_xaxes(showgrid=True, gridcolor=GRID)  # the unit is in the panel header
     fig.update_yaxes(showgrid=False, automargin=True)
     return fig
 
@@ -305,13 +305,20 @@ def depth_curves(
         fig.add_hline(
             y=design_depth,
             line=dict(color=INK_2, width=1),
-            annotation_text=f"Defence Design Depth {design_depth:.2f} m",
+            annotation_text=f"Design Depth {design_depth:.2f} m",
+            # Below the line at the right the plot is empty: both curves have crossed it by then.
             annotation_position="bottom right",
+            annotation_font_size=11,
             annotation_font_color=INK_2,
         )
     _layout(fig, height=300, legend=dict(orientation="h", yanchor="bottom", y=1.04, x=0, font=dict(color=INK_2)))
     fig.update_xaxes(
-        type="log", title_text="Return Period (Years, Log Scale)", tickvals=rp, ticktext=[f"{int(r)}" for r in rp]
+        type="log",
+        title_text="Return Period (Years, Log Scale)",
+        tickvals=rp,
+        ticktext=[f"{int(r)}" for r in rp],
+        tickangle=0,
+        tickfont=dict(size=10),
     )
     fig.update_yaxes(title_text="Flood Depth (m)", rangemode="tozero")
     return fig

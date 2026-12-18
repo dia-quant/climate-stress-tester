@@ -8,6 +8,7 @@ Streamlit turns the key into a ``st-key-panel-…`` class, which is a stable hoo
 from __future__ import annotations
 
 import html
+import re
 
 import streamlit as st
 
@@ -178,8 +179,8 @@ table.migration {{ table-layout: fixed; }}
   grid-template-rows: subgrid; row-gap: 0; align-content: start; min-width: 0; }}
 .tile .t-k {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 11px;
   letter-spacing: .12em; text-transform: uppercase; line-height: 1.35; align-self: start; }}
-/* Value scales with the tile's width (container units on its wrapper) so it never spills over the border.
-   The container sits on a wrapper: container-type on the tile itself would switch off the subgrid. */
+/* The value scales with the tile's width (container units on a wrapper: container-type on the tile itself
+   would switch off the subgrid), so it never wraps or spills over the border. */
 .tile .t-vw {{ container-type: inline-size; align-self: end; min-width: 0; }}
 .tile .t-v {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-size: var(--tv-size, 26px);
   font-weight: 500; margin: 8px 0 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
@@ -187,8 +188,70 @@ table.migration {{ table-layout: fixed; }}
 .tile .t-n {{ font-size: 12px; color: var(--ink2); align-self: start; }}
 .tile.alert {{ border-color: {CRITICAL}; }}
 .tile.alert .t-v {{ color: {CRITICAL}; }}
-.bar-cell {{ display: flex; align-items: center; gap: 8px; }}
-.bar-cell .bar {{ height: 10px; background: var(--ink); border-radius: 0 3px 3px 0; }}
+.bar-cell {{ display: flex; align-items: center; gap: 8px; white-space: nowrap; }}
+.bar-cell .bar {{ height: 10px; background: var(--ink); border-radius: 0 3px 3px 0; flex: 0 1 auto; min-width: 2px; }}
+.nb {{ white-space: nowrap; }}
+/* Running text inside panels (Basis, Reading These Numbers): one size with the rest of the panel copy */
+div[class*="st-key-panel"] [data-testid="stMarkdownContainer"] > p,
+div[class*="st-key-panel"] [data-testid="stMarkdownContainer"] > ul > li,
+div[class*="st-key-panel"] [data-testid="stMarkdownContainer"] > ol > li {{ font-size: 13.5px; line-height: 1.55; }}
+div[class*="st-key-panel"] [data-testid="stMarkdownContainer"] > ul > li {{ margin-bottom: 4px; }}
+/* Tables wider than the panel scroll sideways inside it, never past its border. The shadows at the
+   edges show there is more to see (they ride on the scroll position). */
+.hscroll {{ overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch;
+  background: linear-gradient(to right, var(--paper) 30%, rgba(244,241,234,0)) left / 24px 100% no-repeat local,
+    linear-gradient(to left, var(--paper) 30%, rgba(244,241,234,0)) right / 24px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(27,27,27,.16), transparent) left / 10px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(27,27,27,.16), transparent) right / 10px 100% no-repeat scroll; }}
+.hscroll > table {{ background: transparent; }}
+/* The check matrix needs room for its eight columns and their labels; below that width it scrolls. */
+table.matrix {{ min-width: 1040px; }}
+.matrix td:first-child {{ white-space: normal; overflow-wrap: anywhere; line-height: 1.3; }}
+/* Code blocks (Method tab) scroll rather than overrun */
+[data-testid="stMarkdownContainer"] pre {{ overflow-x: auto; max-width: 100%; }}
+
+/* ---------- Tablet: footer in two columns ---------- */
+@media (max-width: 1000px) {{
+  .footer {{ grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }}
+}}
+
+/* ---------- Phone (Streamlit stacks columns below 640px) ---------- */
+@media (max-width: 640px) {{
+  .block-container {{ padding-top: 4rem; padding-left: 1rem; padding-right: 1rem; }}
+  div[class*="st-key-panel"] {{ padding: 14px 14px 16px 14px !important; }}
+  .masthead {{ flex-direction: column; align-items: flex-start; gap: 10px; }}
+  .masthead .title {{ font-size: 14px; letter-spacing: .1em; }}
+  .panel-h {{ font-size: 12px; letter-spacing: .12em; }}
+  .panel-h .aside {{ letter-spacing: .06em; }}
+  .footer {{ grid-template-columns: minmax(0, 1fr); row-gap: 12px; }}
+  .tiles {{ grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 10px; row-gap: 10px; }}
+  .tile {{ padding: 10px 12px; }}
+  .tile .t-k {{ font-size: 10.5px; letter-spacing: .1em; }}
+  /* Glance panel: stacked columns have no sibling to match, so let it take its natural height */
+  [data-testid="stElementContainer"]:has(.kpi-stack), [data-testid="stElementContainer"]:has(.kpi-stack) > div,
+  [data-testid="stMarkdown"]:has(.kpi-stack) > div, [data-testid="stMarkdownContainer"]:has(.kpi-stack),
+  .kpi-stack {{ height: auto; }}
+  .kpi-stack {{ gap: 14px; }}
+  .kpi {{ grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1.35fr); gap: 10px; }}
+  .kpi-label {{ font-size: 11px; letter-spacing: .1em; }}
+  .kpi-icon svg {{ width: 26px; height: 26px; }}
+  .kpi-pill {{ font-size: 20px; padding: 8px; }}
+  .kpi-note {{ margin-top: -6px; }}
+  /* Heat tables (sensitivity, loss by horizon): compact enough to fit four columns on a phone */
+  .heat th {{ font-size: 9.5px; letter-spacing: .04em; padding: 0 2px 6px 2px !important; }}
+  .heat td {{ font-size: 13px; padding: 10px 2px !important; }}
+  /* Row labels break between words only; the column is wide enough for the longest word */
+  .heat td.rowh {{ font-size: 10px; letter-spacing: .03em; padding-right: 6px !important; min-width: 84px;
+    overflow-wrap: normal; word-break: normal; hyphens: none; }}
+  .migration td.rowh {{ min-width: 0; }}
+  .migration td {{ height: 32px; font-size: 13px; }}
+  /* Wide ledgers keep readable columns and scroll inside their panel */
+  table.ledger.wide {{ min-width: 560px; }}
+  table.ledger.wide.tight td:first-child {{ min-width: 110px; }}
+  .ledger td, .ledger th {{ padding-right: 10px !important; }}
+  .callout {{ padding: 12px 14px; }}
+  [data-testid="stMarkdownContainer"] pre, [data-testid="stMarkdownContainer"] pre code {{ font-size: 10.5px; }}
+}}
 </style>
 """
 
@@ -219,16 +282,24 @@ def esc(text: object) -> str:
     return html.escape(str(text))
 
 
+_JOINED = re.compile(r"[\w.≈°]+(?:[-–→][\w.≈°]+)+")  # SSP5-8.5, 1-in-100, 2025–2045
+
+
+def nobreak(text: object) -> str:
+    """Escape ``text`` and keep hyphen-joined terms such as SSP5-8.5 or 1-in-100 on one line."""
+    return _JOINED.sub(lambda m: f'<span class="nb">{m.group(0)}</span>', esc(text))
+
+
 def masthead(title: str) -> None:
     st.markdown(
         f'<div class="masthead"><div class="brand">{LOGO}<span>Climate<br>Stress Tester</span></div>'
-        f'<div class="title">{esc(title)}</div></div>',
+        f'<div class="title">{nobreak(title)}</div></div>',
         unsafe_allow_html=True,
     )
 
 
 def panel_header(title: str, aside: str = "") -> None:
-    aside_html = f'<span class="aside">{esc(aside)}</span>' if aside else ""
+    aside_html = f'<span class="aside">{nobreak(aside)}</span>' if aside else ""
     st.markdown(f'<div class="panel-h"><span>{esc(title)}</span>{aside_html}</div>', unsafe_allow_html=True)
 
 
@@ -269,9 +340,10 @@ def ledger(
         + "</tr>"
         for n, row in enumerate(rows)
     )
-    cls = "ledger tight" if tight else "ledger"
+    cls = "ledger" + (" tight" if tight else "") + (" wide" if len(headers) > 4 else "")
     st.markdown(
-        f'<table class="{cls}"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>', unsafe_allow_html=True
+        f'<div class="hscroll"><table class="{cls}"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>',
+        unsafe_allow_html=True,
     )
 
 
@@ -291,7 +363,7 @@ def swatch(colour: str) -> str:
 
 def footer(items: list[tuple[str, str]]) -> None:
     """A ruled colophon at the foot of the page: (key, value) pairs in a row."""
-    cells = "".join(f'<div><div class="k">{esc(k)}</div><div class="v">{esc(v)}</div></div>' for k, v in items)
+    cells = "".join(f'<div><div class="k">{esc(k)}</div><div class="v">{nobreak(v)}</div></div>' for k, v in items)
     st.markdown(f'<div class="footer">{cells}</div>', unsafe_allow_html=True)
 
 
@@ -320,7 +392,8 @@ def matrix(columns: list[tuple[str, str]], rows: list[dict], flagged: set[str] |
         name_cls = ' class="flagged"' if r.get("asset_id") in flagged else ""
         body += f"<tr><td{name_cls}>{esc(r['name'])}</td>{cells}</tr>"
     st.markdown(
-        f'<table class="matrix"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>', unsafe_allow_html=True
+        f'<div class="hscroll"><table class="matrix"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>',
+        unsafe_allow_html=True,
     )
 
 
@@ -336,7 +409,7 @@ def heat_table(
     ``scale="row"``: each row is scaled to its own maximum, so the trend across columns shows even when rows
     differ in size. ``scale="table"``: one scale for the whole table, so every cell is comparable.
     """
-    head = "<th></th>" + "".join(f"<th>{esc(c)}</th>" for c in col_labels)
+    head = "<th></th>" + "".join(f"<th>{nobreak(c)}</th>" for c in col_labels)
     body = ""
     for label, row in zip(row_labels, values):
         finite = [v for v in (row if scale == "row" else [x for r in values for x in r]) if v == v]
@@ -352,7 +425,8 @@ def heat_table(
             cells += f'<td style="background:{bg};color:{ink}">{esc(fmt.format(v))}</td>'
         body += f'<tr><td class="rowh">{esc(label)}</td>{cells}</tr>'
     st.markdown(
-        f'<table class="heat"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>', unsafe_allow_html=True
+        f'<div class="hscroll"><table class="heat"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>',
+        unsafe_allow_html=True,
     )
 
 
@@ -367,15 +441,19 @@ def callout(title: str, points: list[str], actions: list[str], calm: bool = Fals
     )
 
 
+TILE_CHARS = 9  # "USD 147bn": the typical longest tile value
+
+
 def tiles(items: list[tuple[str, str, str, bool]]) -> None:
     """items: (key, value, note, alert)."""
-    # One value size for the whole set: as large as possible (26px) while the longest value still fits its
-    # tile, so every tile in a row shows its number at the same size and height.
-    longest = max((len(str(v)) for _, v, _, _ in items), default=1)
-    size = f"min(26px, calc(100cqi / {0.62 * max(longest, 1):.2f}))"
+    # Value size: the largest (up to 26px) at which the set's longest value fits its tile. Sets are sized as
+    # if that value had at least TILE_CHARS characters, so tiles of the same width show their numbers at the
+    # same size across the whole site; only a set with an unusually long value comes out smaller.
+    longest = max([TILE_CHARS, *(len(str(v)) for _, v, _, _ in items)])
+    size = f"min(26px, calc(100cqi / {0.62 * longest:.2f}))"
     cells = "".join(
-        f'<div class="tile{" alert" if alert else ""}"><div class="t-k">{esc(k)}</div>'
-        f'<div class="t-vw"><div class="t-v">{esc(v)}</div></div><div class="t-n">{esc(n)}</div></div>'
+        f'<div class="tile{" alert" if alert else ""}"><div class="t-k">{nobreak(k)}</div>'
+        f'<div class="t-vw"><div class="t-v">{esc(v)}</div></div><div class="t-n">{nobreak(n)}</div></div>'
         for k, v, n, alert in items
     )
     st.markdown(f'<div class="tiles" style="--tv-size: {size}">{cells}</div>', unsafe_allow_html=True)

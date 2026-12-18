@@ -5,12 +5,15 @@ Method tab shows this page. Limitations are in the [README](../README.md#limitat
 
 
 ```
-asset (lat, lon, value, plant data)
-  ├─ physical:   flood depth and wind speed by return period ─► damage curves, defences ─► EAL, event loss
-  │              flood, heat and drought ─► days offline ─► lost earnings
-  ├─ transition: NGFS carbon price and fossil generation ─► carbon cost, lost output, retirement
-  └─ credit:     annual cost ─► DSCR ─► climate-adjusted rating, PD;  haircut ─► LTV, LGD
-                 ─► expected loss at each horizon and over each loan's life
+asset: location, value, plant data
+├ physical: depth and wind by return period
+│   → damage, defences → EAL, event loss
+│   floods, heat, drought → days offline
+├ transition: NGFS carbon price, generation
+│   → carbon cost, lost output, retirement
+└ credit: annual cost → DSCR → rating, PD
+    haircut → LTV, LGD
+    → expected loss, per year and lifetime
 ```
 
 1. **Hazard.** WRI Aqueduct Floods v2 gives inundation depth on a global ~1 km grid for return
