@@ -6,7 +6,7 @@
   <summary>{summary}</summary>
   <!-- A region that can scroll sideways must take focus so keyboard users can scroll it (WCAG 2.1.1). -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="scroll" tabindex="0" role="region" aria-label={summary}>
+<div class="scroll" tabindex="0" role="group" aria-label={summary}>
     <table>
       <thead><tr>{#each headers as h}<th scope="col">{h}</th>{/each}</tr></thead>
       <tbody>

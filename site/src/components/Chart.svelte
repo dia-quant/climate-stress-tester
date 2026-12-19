@@ -13,6 +13,12 @@
   $effect(() => {
     if (!width) return;
     const el = make(width);
+    // One accessible name for the whole chart (each has a table view or a ledger alongside); the plotting
+    // library's labels on inner groups are not valid ARIA there.
+    for (const n of el.querySelectorAll("[aria-label], [aria-description]")) {
+      n.removeAttribute("aria-label");
+      n.removeAttribute("aria-description");
+    }
     el.setAttribute("role", "img");
     el.setAttribute("aria-label", label);
     box.replaceChildren(el);

@@ -36,8 +36,11 @@
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   });
+  // Remember the summary only once it has actually been shown and closed (not for ?intro=off links).
+  let introShown = false;
   $effect(() => {
-    if (!introOpen) sessionStorage.setItem("intro-seen", "1");
+    if (introOpen) introShown = true;
+    else if (introShown) sessionStorage.setItem("intro-seen", "1");
   });
   $effect(() => {
     if (!drawer) return;
@@ -126,7 +129,7 @@
     </header>
   {/if}
 
-  <div class="globe-pane">
+  <div class="globe-pane" role="region" aria-label="Globe of holdings and loss intensity">
     <div class="globe-card">
       {#if desktop}
         <button
@@ -370,6 +373,7 @@
 
   #tabpanel {
     display: grid;
+    grid-template-columns: minmax(0, 1fr); /* wide content (tables, code) scrolls inside, never widens the page */
     gap: var(--gap);
     transition: opacity 150ms;
   }

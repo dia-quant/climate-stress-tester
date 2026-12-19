@@ -24,16 +24,16 @@
   </div>
   <button type="button" class="about" onclick={onAbout}>About this tool</button>
 
-  <section aria-labelledby="tb-portfolio">
+  <div class="group" role="group" aria-labelledby="tb-portfolio">
     <h2 id="tb-portfolio">Portfolio</h2>
     <Segmented label="Portfolio" hideLabel bind:value={u.portfolio} options={PORTFOLIOS.map((p) => [p.slug, p.name])} />
     <p class="hint">
       To stress-test your own CSV, or try adaptation measures such as raising plants or upgrading defences, use the
       <a href={LAB} target="_blank" rel="noopener">live lab</a>.
     </p>
-  </section>
+  </div>
 
-  <section aria-labelledby="tb-defences">
+  <div class="group" role="group" aria-labelledby="tb-defences">
     <h2 id="tb-defences">Flood Defences</h2>
     <Select
       label="Default Flood Defences"
@@ -46,9 +46,9 @@
       bind:checked={u.dynamic}
       help="On: a defence built for today's 100-year flood protects against a less rare event in a wetter future. Off: it keeps its return period (understates climate change)."
     />
-  </section>
+  </div>
 
-  <section aria-labelledby="tb-credit">
+  <div class="group" role="group" aria-labelledby="tb-credit">
     <h2 id="tb-credit">Credit Assumptions</h2>
     <p class="hint">Used where the portfolio has no loan or earnings columns. Illustrative defaults.</p>
     <details>
@@ -146,7 +146,7 @@
       bind:checked={u.includeFlagged}
       help="Assets flagged for review carry implausibly high losses; by default they are reported separately rather than mixed into portfolio credit metrics."
     />
-  </section>
+  </div>
 </div>
 
 <style>
@@ -175,7 +175,7 @@
   .about:hover {
     border-color: var(--accent);
   }
-  section {
+  .group {
     display: grid;
     gap: 14px;
   }

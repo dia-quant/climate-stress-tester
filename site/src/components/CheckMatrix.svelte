@@ -12,7 +12,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="scroll" tabindex="0" role="region" aria-label={caption}>
+<div class="scroll" tabindex="0" role="group" aria-label={caption}>
   <table>
     <caption class="visually-hidden">{caption}</caption>
     <thead>

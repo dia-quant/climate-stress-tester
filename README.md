@@ -217,8 +217,9 @@ stresstest/
   quality.py         check matrix and plain-English explanations
   engine.py          runs the pipeline, review flags
   __main__.py        CLI
-app/                    Streamlit dashboard and its charts
-scripts/                cache prefetch, power plant portfolios, NGFS data, fleet age profile
+app/                    Streamlit dashboard (the lab: uploads and adaptation what-ifs)
+site/                   static website for GitHub Pages: same views, credit model in TypeScript, WebGL globe
+scripts/                cache prefetch, power plant portfolios, NGFS data, fleet age profile, website data export
 data/                   portfolios, reference data, hazard cache
 docs/                   methodology, case study, screenshots
 tests/                  offline tests against a synthetic hazard store

@@ -27,7 +27,7 @@
 
 <!-- A region that can scroll sideways must take focus so keyboard users can scroll it (WCAG 2.1.1). -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="scroll" role="region" aria-label={caption || headers.join(", ")} tabindex="0">
+<div class="scroll" role="group" aria-label={caption || headers.join(", ")} tabindex="0">
   <table class:tight style={minWidth ? `min-width:${minWidth}px` : ""}>
     {#if caption}<caption class="visually-hidden">{caption}</caption>{/if}
     <thead>

@@ -1,0 +1,58 @@
+# Builds the static website (site/) and publishes it to GitHub Pages.
+# The Python engine exports the results from the hazard cache in the repo (no network needed), the site's
+# tests check its credit model against Python's, then the site is built and deployed.
+# One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "stresstest/**", "data/**", "scripts/export_site_data.py", "docs/methodology.md", "README.md", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Export results from the engine
+        run: |
+          pip install -e .
+          python scripts/export_site_data.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - name: Test and build the site
+        working-directory: site
+        run: |
+          npm ci
+          npm run check
+          npm test
+          npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

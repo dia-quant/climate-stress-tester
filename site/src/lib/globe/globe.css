@@ -84,7 +84,8 @@
   font-family: 'Source Sans Pro', 'Source Sans 3', system-ui, sans-serif;
 }
 .globe-tip b { display: block; font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 13px; }
-.globe-tip.on { opacity: 1; }
+.globe-tip { visibility: hidden; }
+.globe-tip.on { opacity: 1; visibility: visible; }
 .globe-fallback { position: absolute; inset: 0; display: grid; place-items: center; color: #8d97a8; font-size: 13px; }
 /* Narrow globe: the vertical scale gives way to the key row, so the title has the full width. */
 @container globe (max-width: 440px) {

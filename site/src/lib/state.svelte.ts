@@ -176,15 +176,14 @@ class AppState {
     try {
       this.loading = true;
       this.error = null;
-      if (!this.meta) this.meta = await getJson<Meta>("meta.json");
       const slug = this.ui.portfolio;
-      if (!this.base || this.base.slug !== slug) {
-        this.base = null;
-        this.variant = null;
-        this.base = await getJson<Base>(`${slug}/base.json`);
-      }
       const name = this.variantName;
-      this.variant = await getVariant(slug, name);
+      // Requests are shared, so overlapping loads (first visit, quick switches) never fetch a file twice.
+      const [meta, base, variant] = await Promise.all([once("meta.json"), once<Base>(`${slug}/base.json`), once<Variant>(`${slug}/${name}.json`)]);
+      if (slug !== this.ui.portfolio || name !== this.variantName) return; // a newer selection is loading
+      this.meta ??= meta as Meta;
+      this.base = base;
+      this.variant = variant;
       if (!this.ui.assetId || !this.results?.index.has(this.ui.assetId)) this.ui.assetId = null;
     } catch (e) {
       this.error = e instanceof Error ? e.message : String(e);
@@ -207,15 +206,14 @@ class AppState {
   }
 }
 
-const variants = new Map<string, Promise<Variant>>();
-function getVariant(slug: string, name: string): Promise<Variant> {
-  const key = `${slug}/${name}`;
-  if (!variants.has(key)) {
-    const p = getJson<Variant>(`${key}.json`);
-    p.catch(() => variants.delete(key));
-    variants.set(key, p);
+const requests = new Map<string, Promise<unknown>>();
+function once<T>(path: string): Promise<T> {
+  if (!requests.has(path)) {
+    const p = getJson<T>(path);
+    p.catch(() => requests.delete(path)); // a failed request can be retried
+    requests.set(path, p);
   }
-  return variants.get(key)!;
+  return requests.get(path) as Promise<T>;
 }
 
 export const app = new AppState();
