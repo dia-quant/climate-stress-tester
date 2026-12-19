@@ -95,6 +95,9 @@
   tbody tr:last-child > * {
     border-bottom: none;
   }
+  td {
+    white-space: nowrap;
+  }
   .numc {
     text-align: right;
     font-variant-numeric: tabular-nums;

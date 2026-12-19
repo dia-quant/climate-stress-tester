@@ -58,6 +58,11 @@ export function ngfsFor(meta: Meta): Ngfs {
   return ngfsCache;
 }
 
+/** The same context with the loan book rebuilt for other assumptions (physical inputs are reused). */
+export function withAssumptions(ctx: Context, meta: Meta, base: Base, a: Assumptions): Context {
+  return { ...ctx, book: loanBook(base.portfolio, a, ctx.ngfs, meta.emissionFactors) };
+}
+
 export function context(meta: Meta, base: Base, variant: Variant, a: Assumptions): Context {
   const ngfs = ngfsFor(meta);
   const book = loanBook(base.portfolio, a, ngfs, meta.emissionFactors);

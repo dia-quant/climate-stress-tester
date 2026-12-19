@@ -106,3 +106,22 @@ for (const slug of ["india_thermal_power_fleet", "global_large_power_plants"]) {
     }
   });
 }
+
+// The transition sensitivity table varies pass-through: rebuilding the loan book for each level must change the result.
+describe("sensitivity inputs", () => {
+  it("contract pass-through changes lifetime loss under NDCs", async () => {
+    const { withAssumptions } = await import("../src/lib/model");
+    const { portfolioLifetime } = await import("../src/lib/credit");
+    const base = read<Base>(`${data}/india_thermal_power_fleet/base.json`);
+    const variant = read<Variant>(`${data}/india_thermal_power_fleet/${base.defaultVariant}.json`);
+    const a = meta.creditDefaults as Assumptions;
+    const ctx = context(meta, base, variant, a);
+    const bps = [0, 1].map((pt) => {
+      const a2 = { ...a, carbon_pass_through: pt };
+      const c2 = withAssumptions(ctx, meta, base, a2);
+      const rows = creditRows(c2, a2, "ndcs", "GCAM");
+      return portfolioLifetime(lifetime(c2, rows, a2, "ndcs", "GCAM").loans, new Set()).get("ssp585")!.lifetimeElBps;
+    });
+    expect(bps[0]).toBeGreaterThan(bps[1] * 1.5);
+  });
+});

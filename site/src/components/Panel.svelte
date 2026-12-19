@@ -22,6 +22,7 @@
 
 <style>
   .panel {
+    container-type: inline-size;
     background: var(--panel);
     border: 1px solid var(--rule);
     border-radius: var(--r-panel);
@@ -60,15 +61,19 @@
     border-left: 1px solid var(--rule);
     line-height: 1.2;
   }
-  @media (max-width: 640px) {
-    .panel {
-      padding: 14px 14px 16px;
-      border-radius: 18px;
-    }
+  /* A narrow panel puts the side note on its own line, under the title. */
+  @container (max-width: 680px) {
     .aside {
       flex-basis: 100%;
       padding-left: 48px;
       border-left: none;
+      margin-top: -4px;
+    }
+  }
+  @media (max-width: 640px) {
+    .panel {
+      padding: 14px 14px 16px;
+      border-radius: 18px;
     }
   }
 </style>

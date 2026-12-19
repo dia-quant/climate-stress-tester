@@ -11,6 +11,7 @@
   import { lattice } from "./lib/globe/layers";
   import { METRIC_TITLES, SCENARIO_NAMES, TOTAL } from "./lib/results";
   import { app } from "./lib/state.svelte";
+  import Credit from "./tabs/Credit.svelte";
   import Dashboard from "./tabs/Dashboard.svelte";
   import Placeholder from "./tabs/Placeholder.svelte";
 
@@ -178,6 +179,8 @@
       <div id="tabpanel" role="tabpanel" aria-labelledby="tab-{['Dashboard', 'Credit', 'Assets', 'Asset Detail', 'Heat', 'Review & Data Quality', 'Method'].indexOf(u.tab)}" class:busy={app.loading}>
         {#if u.tab === "Dashboard"}
           <Dashboard />
+        {:else if u.tab === "Credit"}
+          <Credit />
         {:else}
           <Placeholder name={u.tab} />
         {/if}

@@ -77,3 +77,32 @@ export function sourceRanges(rows: { label: string; low: number; central: number
     ],
   });
 }
+
+/** Expected credit loss in each year, one line per scenario; the today's-climate reference dashed. */
+export function annualLoss(
+  paths: { scenario: string; year: number; el: number }[],
+  width: number,
+  opts: { names: Record<string, string>; reference: string; unit: string; height?: number },
+): Element {
+  const max = Math.max(...paths.map((p) => p.el), 0);
+  const [div, suffix] = max >= 1e9 ? [1e9, "bn"] : [1e6, "M"];
+  const data = paths.map((p) => ({ ...p, v: p.el / div }));
+  const ref = data.filter((p) => p.scenario === opts.reference);
+  const rest = data.filter((p) => p.scenario !== opts.reference);
+  return Plot.plot({
+    width,
+    height: opts.height ?? 300,
+    marginLeft: 52,
+    marginRight: 16,
+    marginTop: 12,
+    style,
+    x: { label: null, tickFormat: "d", ticks: Math.max(3, Math.floor(width / 90)), tickSize: 0 },
+    y: { grid: true, label: null, zero: true, nice: true, tickSize: 0, tickFormat: (d: number) => `${d}${suffix}` },
+    marks: [
+      Plot.gridY({ stroke: RULE, strokeOpacity: 1 }),
+      Plot.line(ref, { x: "year", y: "v", stroke: BASELINE, strokeWidth: 1.5, strokeDasharray: "5,4" }),
+      Plot.line(rest, { x: "year", y: "v", z: "scenario", stroke: (d: { scenario: string }) => SCENARIO_COLOURS[d.scenario] ?? INK, strokeWidth: 2 }),
+      Plot.tip(data, Plot.pointerX({ x: "year", y: "v", title: (d: { scenario: string; year: number; v: number }) => `${opts.names[d.scenario] ?? d.scenario}, ${d.year}\n${opts.unit} ${d.v.toFixed(2)}${suffix}` })),
+    ],
+  });
+}
