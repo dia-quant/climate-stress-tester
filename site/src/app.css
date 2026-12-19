@@ -1,0 +1,150 @@
+/* Climate Stress Tester: near-black, soft rounded panels, pastel data and one bold element (the globe). */
+
+:root {
+  --night: #0c0e12; /* page: near-black with a faint cool tint */
+  --panel: #16191f; /* panels */
+  --raised: #1e222a; /* tiles, inputs, inactive pills */
+  --line: #232830; /* table rules */
+  --rule: #272c35; /* panel and control borders */
+  --ink: #eceef2;
+  --ink-2: #9198a5;
+  --accent: #a8d5e2; /* pale glacier blue: active pill, focus, links */
+  --on-accent: #0e1116;
+  --critical: #ff7a6b;
+  --ok: #8fd694;
+  --warn: #f4b26a;
+
+  /* Pastel series on dark */
+  --ssp245: #7fd1ce;
+  --ssp585: #f4a261;
+  --coastal: #8db4f0;
+  --riverine: #c6e47a;
+  --wind: #c1a3f0;
+
+  /* Loss intensity (globe, legends): amber to magenta, the temperature-globe reference */
+  --loss-0: #f5c451;
+  --loss-1: #f08a3c;
+  --loss-2: #e2475c;
+  --loss-3: #c23b9a;
+
+  --display: "Manrope Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --body: "Manrope Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* Type scale: 1.2 ratio from 15px */
+  --t-xs: 12px;
+  --t-sm: 13.5px;
+  --t-md: 15px;
+  --t-lg: 18px;
+  --t-xl: 22px;
+  --t-2xl: 28px;
+
+  /* Radii step down with hierarchy: panel, tile, control */
+  --r-panel: 22px;
+  --r-tile: 14px;
+  --r-control: 10px;
+  --gap: 16px;
+  --toolbar: 300px;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--night);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: var(--t-md);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  font-size: var(--t-xs);
+  color: var(--ink-2);
+  line-height: 1.5;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -40px;
+  z-index: 100;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: 8px 12px;
+  border-radius: var(--r-control);
+  font-weight: 600;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+.nb {
+  white-space: nowrap;
+}

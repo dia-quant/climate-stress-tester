@@ -1,0 +1,41 @@
+<script lang="ts">
+  // Renders an Observable Plot figure at the container's width, and again when the width changes.
+  let { make, label, height = 300 }: { make: (width: number) => Element; label: string; height?: number } = $props();
+  let box: HTMLDivElement;
+  let width = $state(0);
+
+  $effect(() => {
+    const ro = new ResizeObserver(([e]) => (width = Math.floor(e.contentRect.width)));
+    ro.observe(box);
+    return () => ro.disconnect();
+  });
+
+  $effect(() => {
+    if (!width) return;
+    const el = make(width);
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", label);
+    box.replaceChildren(el);
+  });
+</script>
+
+<div class="chart" bind:this={box} style="min-height:{height}px"></div>
+
+<style>
+  .chart {
+    width: 100%;
+    overflow: hidden;
+  }
+  .chart :global(svg) {
+    display: block;
+    overflow: visible;
+    font-family: var(--display);
+  }
+  .chart :global(figure) {
+    margin: 0;
+  }
+  .chart :global([aria-label="tip"] path) {
+    fill: var(--raised);
+    stroke: var(--rule);
+  }
+</style>

@@ -1,0 +1,79 @@
+// Chart builders (Observable Plot), styled for the dark theme. Each takes the container width.
+import * as Plot from "@observablehq/plot";
+
+export const INK = "#eceef2";
+export const INK_2 = "#9198a5";
+export const RULE = "#272c35";
+export const SCENARIO_COLOURS: Record<string, string> = { ssp245: "#7fd1ce", ssp585: "#f4a261" };
+export const HAZARD_COLOURS: Record<string, string> = {
+  coastal_flood: "#8db4f0",
+  riverine_flood: "#c6e47a",
+  cyclone_wind: "#c1a3f0",
+};
+export const BASELINE = "#9198a5";
+
+const style = { background: "transparent", color: INK_2, fontFamily: "Manrope Variable, system-ui, sans-serif", fontSize: "12px", overflow: "visible" };
+
+export interface TrajectoryPoint {
+  scenario: string;
+  x: string; // "Today", "2030", ...
+  central: number;
+  low: number;
+  high: number;
+}
+
+/** A metric over time, one line per scenario with its shaded range and the value at the line end. */
+export function trajectory(
+  points: TrajectoryPoint[],
+  width: number,
+  opts: { height?: number; unit?: string; yLabel?: string; names: Record<string, string> },
+): Element {
+  const unit = opts.unit ?? "%";
+  const xs = ["Today", ...[...new Set(points.map((p) => p.x))].filter((x) => x !== "Today").sort()];
+  const scen = [...new Set(points.map((p) => p.scenario))];
+  const ends = scen.map((s) => points.filter((p) => p.scenario === s).sort((a, b) => xs.indexOf(a.x) - xs.indexOf(b.x)).at(-1)!);
+  const fmt = (v: number) => `${v.toFixed(Math.abs(v) >= 10 ? 1 : 2)}${unit}`;
+  return Plot.plot({
+    width,
+    height: opts.height ?? 300,
+    marginLeft: 46,
+    marginRight: 64,
+    marginTop: 12,
+    style,
+    x: { domain: xs, type: "point", label: null, padding: 0.15, tickSize: 0 },
+    y: { grid: true, label: null, zero: true, nice: true, tickSize: 0, tickFormat: (d: number) => `${d}${unit}` },
+    color: { domain: scen, range: scen.map((s) => SCENARIO_COLOURS[s] ?? INK), legend: false },
+    marks: [
+      Plot.gridY({ stroke: RULE, strokeOpacity: 1 }),
+      ...scen.map((s) =>
+        Plot.areaY(
+          points.filter((p) => p.scenario === s),
+          { x: "x", y1: "low", y2: "high", fill: SCENARIO_COLOURS[s], fillOpacity: 0.13, curve: "linear" },
+        ),
+      ),
+      Plot.line(points, { x: "x", y: "central", stroke: "scenario", strokeWidth: 2 }),
+      Plot.dot(points, { x: "x", y: "central", fill: "scenario", r: 4.5, stroke: "#16191f", strokeWidth: 2 }),
+      Plot.text(ends, { x: "x", y: "central", text: (d: TrajectoryPoint) => fmt(d.central), dx: 10, textAnchor: "start", fill: INK, fontSize: 12 }),
+      Plot.tip(points, Plot.pointer({ x: "x", y: "central", title: (d: TrajectoryPoint) => `${opts.names[d.scenario] ?? d.scenario}, ${d.x}\nCentral ${fmt(d.central)}\nRange ${fmt(d.low)} to ${fmt(d.high)}` })),
+    ],
+  });
+}
+
+/** Uncertainty by source: each bar varies one assumption; the tick is the central estimate. */
+export function sourceRanges(rows: { label: string; low: number; central: number; high: number }[], width: number): Element {
+  return Plot.plot({
+    width,
+    height: 46 * rows.length + 36,
+    marginLeft: 118,
+    marginRight: 16,
+    style,
+    x: { grid: true, label: null, zero: true, nice: true, tickSize: 0, tickFormat: (d: number) => `${d}%`, ticks: Math.max(3, Math.floor(width / 110)) },
+    y: { domain: rows.map((r) => r.label), label: null, tickSize: 0, padding: 0.45 },
+    marks: [
+      Plot.gridX({ stroke: RULE, strokeOpacity: 1 }),
+      Plot.barX(rows, { y: "label", x1: "low", x2: "high", fill: "#4a5262", rx: 5 }),
+      Plot.tickX(rows, { y: "label", x: "central", stroke: INK, strokeWidth: 3 }),
+      Plot.tip(rows, Plot.pointerY({ y: "label", x: "central", title: (d: { label: string; low: number; central: number; high: number }) => `${d.label}\n${d.low.toFixed(2)}% to ${d.high.toFixed(2)}%\nCentral ${d.central.toFixed(2)}%` })),
+    ],
+  });
+}

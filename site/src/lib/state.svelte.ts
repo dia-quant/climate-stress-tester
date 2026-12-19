@@ -1,0 +1,221 @@
+// App state: what is selected, the assumptions, and the loaded data. Selections that make a useful link
+// (portfolio, tab, scenario, horizon, metric) are mirrored in the URL.
+import {
+  creditRows,
+  lifetime,
+  portfolioCredit,
+  portfolioLifetime,
+  resolveModel,
+  type Assumptions,
+} from "./credit";
+import { context, type Base, type Meta, type Variant } from "./model";
+import { Results } from "./results";
+
+export const TABS = ["Dashboard", "Credit", "Assets", "Asset Detail", "Heat", "Review & Data Quality", "Method"] as const;
+export type Tab = (typeof TABS)[number];
+export const TAB_SLUGS: Record<Tab, string> = {
+  Dashboard: "dashboard",
+  Credit: "credit",
+  Assets: "assets",
+  "Asset Detail": "asset",
+  Heat: "heat",
+  "Review & Data Quality": "review",
+  Method: "method",
+};
+
+export const PORTFOLIOS = [
+  { slug: "global_large_power_plants", name: "Global Large Power Plants" },
+  { slug: "india_thermal_power_fleet", name: "India Thermal Power Fleet" },
+];
+
+const BASE = import.meta.env.BASE_URL;
+
+async function getJson<T>(path: string): Promise<T> {
+  const r = await fetch(`${BASE}data/${path}`);
+  if (!r.ok) throw new Error(`Could not load ${path} (${r.status}).`);
+  return (await r.json()) as T;
+}
+
+export interface Ui {
+  portfolio: string;
+  tab: Tab;
+  scenario: string;
+  horizon: string;
+  metric: string;
+  band: "combined" | "climate";
+  protection: string;
+  dynamic: boolean;
+  assetId: string | null;
+  // credit assumptions, in the units the controls show
+  ltv: number;
+  sizing: number;
+  tenor: number;
+  rate: number; // %
+  tariff: number;
+  insured: number; // %
+  life: number;
+  discount: number; // %
+  loanBook: string;
+  transition: string;
+  carbonModel: string;
+  passContract: number; // %
+  passMarket: number; // %
+  contracted: number; // %
+  outputResponse: string;
+  includeFlagged: boolean;
+}
+
+export const DEFAULT_UI: Ui = {
+  portfolio: PORTFOLIOS[0].slug,
+  tab: "Dashboard",
+  scenario: "ssp585",
+  horizon: "2080",
+  metric: "eal",
+  band: "combined",
+  protection: "flopros_min",
+  dynamic: true,
+  assetId: null,
+  ltv: 0.6,
+  sizing: 1.5,
+  tenor: 20,
+  rate: 8.5,
+  tariff: 60,
+  insured: 0,
+  life: 25,
+  discount: 9,
+  loanBook: "run_off",
+  transition: "current_policies",
+  carbonModel: "median",
+  passContract: 80,
+  passMarket: 30,
+  contracted: 87,
+  outputResponse: "oldest_first",
+  includeFlagged: false,
+};
+
+function fromUrl(): Partial<Ui> {
+  const q = new URLSearchParams(location.search);
+  const out: Partial<Ui> = {};
+  const p = q.get("portfolio")?.toLowerCase();
+  if (p) {
+    const hit = PORTFOLIOS.find((x) => x.slug === p || x.slug.split("_").includes(p));
+    if (hit) out.portfolio = hit.slug;
+  }
+  const t = q.get("tab")?.toLowerCase();
+  const tab = TABS.find((x) => TAB_SLUGS[x] === t);
+  if (tab) out.tab = tab;
+  const s = q.get("scenario");
+  if (s === "ssp245" || s === "ssp585") out.scenario = s;
+  const h = q.get("horizon");
+  if (h && ["2030", "2050", "2080"].includes(h)) out.horizon = h;
+  const m = q.get("metric");
+  if (m && ["eal", "loss_rp100", "loss_rp250"].includes(m)) out.metric = m;
+  return out;
+}
+
+class AppState {
+  meta = $state.raw<Meta | null>(null);
+  base = $state.raw<Base | null>(null);
+  variant = $state.raw<Variant | null>(null);
+  error = $state<string | null>(null);
+  loading = $state(true);
+  ui = $state<Ui>({ ...DEFAULT_UI, ...fromUrl() });
+
+  variantName = $derived(`${this.ui.dynamic ? "dyn" : "static"}-${this.ui.protection}`);
+
+  results = $derived(this.base && this.variant ? new Results(this.base, this.variant) : null);
+
+  assumptions = $derived.by((): Assumptions | null => {
+    if (!this.meta) return null;
+    const u = this.ui;
+    return {
+      ...this.meta.creditDefaults,
+      ltv: u.ltv,
+      sizing_dscr: u.sizing,
+      loan_tenor_years: u.tenor,
+      interest_rate: u.rate / 100,
+      tariff_per_mwh: u.tariff,
+      insured_share: u.insured / 100,
+      asset_life_years: u.life,
+      discount_rate: u.discount / 100,
+      carbon_pass_through: u.passContract / 100,
+      merchant_pass_through: u.passMarket / 100,
+      contracted_share: u.contracted / 100,
+      output_response: u.outputResponse,
+      loan_book: u.loanBook,
+    };
+  });
+
+  ctx = $derived(
+    this.meta && this.base && this.variant && this.assumptions
+      ? context(this.meta, this.base, this.variant, this.assumptions)
+      : null,
+  );
+
+  excluded = $derived(this.ui.includeFlagged || !this.results ? new Set<string>() : this.results.flagged);
+
+  /** Credit at every horizon and over each loan's life, for the chosen transition and NGFS model. */
+  credit = $derived.by(() => {
+    if (!this.ctx || !this.assumptions) return null;
+    const a = this.assumptions;
+    const model = resolveModel(this.ctx, a, this.ui.transition, this.ui.carbonModel);
+    const rows = creditRows(this.ctx, a, this.ui.transition, model);
+    const life = lifetime(this.ctx, rows, a, this.ui.transition, model, true);
+    return {
+      model,
+      rows,
+      loans: life.loans,
+      years: life.years,
+      portfolio: portfolioCredit(rows, this.excluded),
+      lifetime: portfolioLifetime(life.loans, this.excluded),
+    };
+  });
+
+  /** Load meta once, then the portfolio's base data and the selected defence variant. */
+  async load() {
+    try {
+      this.loading = true;
+      this.error = null;
+      if (!this.meta) this.meta = await getJson<Meta>("meta.json");
+      const slug = this.ui.portfolio;
+      if (!this.base || this.base.slug !== slug) {
+        this.base = null;
+        this.variant = null;
+        this.base = await getJson<Base>(`${slug}/base.json`);
+      }
+      const name = this.variantName;
+      this.variant = await getVariant(slug, name);
+      if (!this.ui.assetId || !this.results?.index.has(this.ui.assetId)) this.ui.assetId = null;
+    } catch (e) {
+      this.error = e instanceof Error ? e.message : String(e);
+    } finally {
+      this.loading = false;
+    }
+  }
+
+  syncUrl() {
+    const q = new URLSearchParams();
+    const u = this.ui;
+    if (u.portfolio !== DEFAULT_UI.portfolio) q.set("portfolio", u.portfolio.split("_")[0]);
+    if (u.tab !== DEFAULT_UI.tab) q.set("tab", TAB_SLUGS[u.tab]);
+    if (u.scenario !== DEFAULT_UI.scenario) q.set("scenario", u.scenario);
+    if (u.horizon !== DEFAULT_UI.horizon) q.set("horizon", u.horizon);
+    if (u.metric !== DEFAULT_UI.metric) q.set("metric", u.metric);
+    const s = q.toString();
+    const url = `${location.pathname}${s ? `?${s}` : ""}${location.hash}`;
+    if (url !== `${location.pathname}${location.search}${location.hash}`) history.replaceState(null, "", url);
+  }
+}
+
+const variants = new Map<string, Promise<Variant>>();
+function getVariant(slug: string, name: string): Promise<Variant> {
+  const key = `${slug}/${name}`;
+  if (!variants.has(key)) {
+    const p = getJson<Variant>(`${key}.json`);
+    p.catch(() => variants.delete(key));
+    variants.set(key, p);
+  }
+  return variants.get(key)!;
+}
+
+export const app = new AppState();
