@@ -19,4 +19,5 @@ npm test && npm run check            # parity tests, type and accessibility lint
 npm run build                        # static site in dist/
 ```
 
-`.github/workflows/pages.yml` does the same on every push to `main` and publishes `dist/`.
+`.github/workflows/pages.yml` does the same on every push to the `site` branch and publishes `dist/`. It never
+touches `main`, which the Streamlit app deploys from.

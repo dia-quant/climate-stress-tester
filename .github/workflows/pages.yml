@@ -1,12 +1,14 @@
 # Builds the static website (site/) and publishes it to GitHub Pages.
 # The Python engine exports the results from the hazard cache in the repo (no network needed), the site's
 # tests check its credit model against Python's, then the site is built and deployed.
-# One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions.
+# It runs from the `site` branch, so `main` (which the Streamlit app deploys from) is never touched.
+# One-time setup: Settings > Pages > Build and deployment > Source: GitHub Actions, and allow the `site`
+# branch to deploy under Settings > Environments > github-pages.
 name: Website
 
 on:
   push:
-    branches: [main]
+    branches: [site]
     paths: ["site/**", "stresstest/**", "data/**", "scripts/export_site_data.py", "docs/methodology.md", "README.md", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
