@@ -5,6 +5,7 @@
 </script>
 
 <script lang="ts">
+  import { revealBars } from "../lib/reveal";
   let {
     headers,
     rows,
@@ -28,7 +29,7 @@
 <!-- A region that can scroll sideways must take focus so keyboard users can scroll it (WCAG 2.1.1). -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 <div class="scroll" role="group" aria-label={caption || headers.join(", ")} tabindex="0">
-  <table class:tight style={minWidth ? `min-width:${minWidth}px` : ""}>
+  <table class:tight style={minWidth ? `min-width:${minWidth}px` : ""} use:revealBars>
     {#if caption}<caption class="visually-hidden">{caption}</caption>{/if}
     <thead>
       <tr>
@@ -48,7 +49,7 @@
               <td class:numc={numeric.includes(i)} class:muted={c.muted}>
                 {#if c.bar}
                   <span class="bar-cell"
-                    >{#if c.bar.share > 0}<span class="bar" style="width:{Math.max(c.bar.share * 60, 0.5)}%;background:{c.bar.color}" aria-hidden="true"></span>{/if}{c.text}</span
+                    >{#if c.bar.share > 0}<span class="bar" data-grow style="width:{Math.max(c.bar.share * 60, 0.5)}%;background:{c.bar.color}" aria-hidden="true"></span>{/if}{c.text}</span
                   >
                 {:else}{c.text}{/if}
               </td>
@@ -137,6 +138,7 @@
     white-space: nowrap;
   }
   .bar {
+    transform-origin: left center;
     height: 8px;
     border-radius: 0 3px 3px 0;
     flex: 0 1 auto;

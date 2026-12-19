@@ -195,6 +195,7 @@ class AppState {
   syncUrl() {
     const q = new URLSearchParams();
     const u = this.ui;
+    if (new URLSearchParams(location.search).get("intro") === "off") q.set("intro", "off"); // keep a no-summary link
     if (u.portfolio !== DEFAULT_UI.portfolio) q.set("portfolio", u.portfolio.split("_")[0]);
     if (u.tab !== DEFAULT_UI.tab) q.set("tab", TAB_SLUGS[u.tab]);
     if (u.scenario !== DEFAULT_UI.scenario) q.set("scenario", u.scenario);

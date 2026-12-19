@@ -224,10 +224,9 @@
   .sub {
     font-size: var(--t-sm);
     font-weight: 600;
-    margin: 0 0 4px;
   }
   .sub.gap {
-    margin-top: 22px;
+    margin-top: 10px;
   }
   .row {
     display: flex;
@@ -235,7 +234,6 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px 16px;
-    margin-bottom: 8px;
   }
   /* A faint glow behind the plot, tinted by the leading series (the reference's chart backdrops). */
   .glow {
@@ -243,6 +241,6 @@
     background: linear-gradient(to top, color-mix(in srgb, var(--glow) 6%, transparent), transparent 55%);
   }
   :global(.panel .note) {
-    margin: 8px 0 0;
+    margin: 0;
   }
 </style>

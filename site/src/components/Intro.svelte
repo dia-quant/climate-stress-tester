@@ -10,7 +10,7 @@
   });
 </script>
 
-<dialog bind:this={dialog} aria-labelledby="intro-title" onclose={() => (open = false)}>
+<dialog bind:this={dialog} aria-labelledby="intro-title" onclose={() => (open = false)} data-lenis-prevent>
   <div class="sheet">
     <header>
       <h1 id="intro-title">Climate Portfolio Stress Tester</h1>

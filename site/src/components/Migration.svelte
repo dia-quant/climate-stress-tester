@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { revealCells } from "../lib/reveal";
   // Rows: rating today. Columns: rating in the scenario. Grey: unchanged, red: downgraded, green: upgraded.
   let { grades, table, caption }: { grades: string[]; table: number[][]; caption: string } = $props();
   const top = $derived(Math.max(1, ...table.flat()));
@@ -11,7 +12,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="scroll" tabindex="0" role="group" aria-label={caption}>
+<div class="scroll" tabindex="0" role="group" aria-label={caption} use:revealCells>
   <table>
     <caption class="visually-hidden">{caption}</caption>
     <thead>
@@ -25,7 +26,7 @@
         <tr>
           <th scope="row">{g}</th>
           {#each grades as _, j}
-            <td style={style(table[i][j], i, j)}>{table[i][j] || ""}</td>
+            <td style={style(table[i][j], i, j)} data-v={table[i][j]}>{table[i][j] || ""}</td>
           {/each}
         </tr>
       {/each}

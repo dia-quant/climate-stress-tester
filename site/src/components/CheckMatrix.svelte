@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { revealCells } from "../lib/reveal";
+  const SEVERITY: Record<string, number> = { ok: 0, info: 1, warning: 2, critical: 3 };
   // One row per asset, one column per check; each cell carries its status colour and a text label.
   let {
     columns,
@@ -12,7 +14,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="scroll" tabindex="0" role="group" aria-label={caption}>
+<div class="scroll" tabindex="0" role="group" aria-label={caption} use:revealCells>
   <table>
     <caption class="visually-hidden">{caption}</caption>
     <thead>
@@ -25,7 +27,7 @@
       {#each rows as r}
         <tr>
           <th scope="row" class="name" class:flagged={r.flagged}>{r.name}</th>
-          {#each r.cells as cell}<td class="s-{cell.status}">{cell.label}</td>{/each}
+          {#each r.cells as cell}<td class="s-{cell.status}" data-v={SEVERITY[cell.status] ?? 0}>{cell.label}</td>{/each}
         </tr>
       {/each}
     </tbody>

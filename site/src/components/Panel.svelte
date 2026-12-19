@@ -17,7 +17,7 @@
     <h2 id={headingId}>{title}</h2>
     {#if aside}<p class="aside">{aside}</p>{/if}
   </header>
-  {@render children()}
+  <div class="body">{@render children()}</div>
 </section>
 
 <style>
@@ -51,6 +51,17 @@
   h2 {
     font-size: var(--t-md);
     font-weight: 600;
+  }
+  /* One vertical rhythm for everything in a panel: tiles, legends, charts, tables and notes. */
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .body > :global(*) {
+    margin-top: 0;
+    margin-bottom: 0;
   }
   /* "Title | aside", as in the reference: a hairline divider, then quieter text */
   .aside {

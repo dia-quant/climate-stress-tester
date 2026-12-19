@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { revealCells } from "../lib/reveal";
   // Values shaded on one ramp, brighter = larger. scale "row": each row to its own maximum; "table": one scale.
   let {
     rows,
@@ -27,7 +28,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="scroll" tabindex="0" role="group" aria-label={caption}>
+<div class="scroll" tabindex="0" role="group" aria-label={caption} use:revealCells>
   <table>
     <caption class="visually-hidden">{caption}</caption>
     <thead>
@@ -39,7 +40,7 @@
           <th scope="row">{label}</th>
           {#each values[ri] as v}
             {@const c = cell(v, values[ri])}
-            <td class="num" style="background:{c.bg};color:{c.fg}">{Number.isFinite(v) ? format(v) : "–"}</td>
+            <td class="num" data-v={Number.isFinite(v) ? v : 0} style="background:{c.bg};color:{c.fg}">{Number.isFinite(v) ? format(v) : "–"}</td>
           {/each}
         </tr>
       {/each}

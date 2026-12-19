@@ -5,11 +5,13 @@
   import Segmented from "./components/Segmented.svelte";
   import Select from "./components/Select.svelte";
   import Tabs from "./components/Tabs.svelte";
+  import TargetCursor from "./components/TargetCursor.svelte";
   import Toolbar from "./components/Toolbar.svelte";
   import { money } from "./lib/format";
   import { creditLayer, heatLayer, holdingsPayload, lossLayers, reviewLayer } from "./lib/globe/build";
   import { lattice } from "./lib/globe/layers";
   import { METRIC_TITLES, SCENARIO_NAMES, TOTAL } from "./lib/results";
+  import { pauseSmoothScroll, scrollToEl, startSmoothScroll } from "./lib/smooth";
   import { app } from "./lib/state.svelte";
   import AssetDetail from "./tabs/AssetDetail.svelte";
   import Assets from "./tabs/Assets.svelte";
@@ -28,7 +30,7 @@
   let introOpen = $state(
     new URLSearchParams(location.search).get("intro") !== "off" && sessionStorage.getItem("intro-seen") !== "1",
   );
-  let dash: HTMLElement;
+  let dash = $state<HTMLElement>();
 
   $effect(() => {
     const mq = matchMedia(DESKTOP);
@@ -50,6 +52,9 @@
   $effect(() => {
     if (desktop) drawerOpen = false;
   });
+  // Smooth scrolling on desktop; the page stays put while a dialog is open.
+  $effect(() => (desktop ? startSmoothScroll() : undefined));
+  $effect(() => pauseSmoothScroll(introOpen || drawerOpen));
 
   // Data: reload when the portfolio or the defence variant changes.
   $effect(() => {
@@ -67,7 +72,7 @@
   $effect(() => {
     if (u.tab === lastTab) return;
     lastTab = u.tab;
-    if (dash && dash.getBoundingClientRect().top < 0) dash.scrollIntoView({ block: "start" });
+    if (dash && dash.getBoundingClientRect().top < 0) scrollToEl(dash);
   });
 
   const r = $derived(app.results);
@@ -114,7 +119,7 @@
 
 <div class="shell" class:hide-tools={toolbarHidden}>
   {#if desktop}
-    <aside class="tools" aria-label="Portfolio and assumptions" hidden={toolbarHidden}>
+    <aside class="tools" aria-label="Portfolio and assumptions" hidden={toolbarHidden} data-lenis-prevent>
       <Toolbar onAbout={() => (introOpen = true)} />
     </aside>
   {:else}
@@ -137,8 +142,7 @@
           class="tools-toggle"
           onclick={() => (toolbarHidden = !toolbarHidden)}
           aria-expanded={!toolbarHidden}
-          aria-label={toolbarHidden ? "Show assumptions" : "Hide assumptions"}
-          title={toolbarHidden ? "Show assumptions" : "Hide assumptions"}><Icon name="sliders" size={16} /></button
+          ><Icon name="sliders" size={15} /><span>{toolbarHidden ? "Show assumptions" : "Hide assumptions"}</span></button
         >
       {/if}
       {#if meta && holdings && layers}
@@ -224,7 +228,7 @@
 </div>
 
 {#if !desktop}
-  <dialog class="drawer" bind:this={drawer} aria-label="Portfolio and assumptions" onclose={() => (drawerOpen = false)}>
+  <dialog class="drawer" bind:this={drawer} aria-label="Portfolio and assumptions" onclose={() => (drawerOpen = false)} data-lenis-prevent>
     <div class="drawer-head">
       <span>Assumptions</span>
       <button type="button" onclick={() => (drawerOpen = false)}>Done</button>
@@ -240,14 +244,17 @@
 
 <Intro bind:open={introOpen} />
 
+{#if desktop && !introOpen}<TargetCursor region={dash} />{/if}
+
 <style>
   .shell {
     display: grid;
     grid-template-columns: var(--toolbar) minmax(0, 44fr) minmax(0, 56fr);
     min-height: 100vh;
   }
+  /* Without the toolbar the page has two columns, so the globe keeps its own column. */
   .shell.hide-tools {
-    grid-template-columns: 0 minmax(0, 44fr) minmax(0, 56fr);
+    grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
   }
   .tools {
     position: sticky;
@@ -283,18 +290,25 @@
   }
   .tools-toggle {
     position: absolute;
-    right: 14px;
-    bottom: 14px;
+    left: 16px;
+    top: 16px;
     z-index: 3;
+    display: none;
+    align-items: center;
+    gap: 7px;
     background: var(--raised);
     border: 1px solid var(--rule);
-    border-radius: 50%;
-    width: 36px;
-    height: 36px;
-    display: grid;
-    place-items: center;
+    border-radius: 999px;
+    padding: 6px 12px 6px 10px;
+    font-size: var(--t-xs);
     cursor: pointer;
     color: var(--ink-2);
+  }
+  /* Shown while the toolbar is hidden (to bring it back), and on hover or focus of the globe card */
+  .hide-tools .tools-toggle,
+  .globe-card:hover .tools-toggle,
+  .tools-toggle:focus-visible {
+    display: inline-flex;
   }
   .tools-toggle:hover {
     color: var(--ink);
