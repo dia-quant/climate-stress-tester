@@ -90,7 +90,7 @@
 @container globe (max-width: 440px) {
   .globe-head { top: 12px; left: 14px; right: 14px; }
   .globe-title { font-size: 16px; }
-  .globe-caption { font-size: 12px; }
+  .globe-caption { display: none; }
   .globe-legend { display: none !important; }
   .globe-key { left: 14px; right: 14px; bottom: 10px; font-size: 11px; gap: 4px 12px; }
 }

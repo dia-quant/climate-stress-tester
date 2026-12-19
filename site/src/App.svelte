@@ -11,9 +11,13 @@
   import { lattice } from "./lib/globe/layers";
   import { METRIC_TITLES, SCENARIO_NAMES, TOTAL } from "./lib/results";
   import { app } from "./lib/state.svelte";
+  import AssetDetail from "./tabs/AssetDetail.svelte";
+  import Assets from "./tabs/Assets.svelte";
   import Credit from "./tabs/Credit.svelte";
   import Dashboard from "./tabs/Dashboard.svelte";
-  import Placeholder from "./tabs/Placeholder.svelte";
+  import Heat from "./tabs/Heat.svelte";
+  import Method from "./tabs/Method.svelte";
+  import Review from "./tabs/Review.svelte";
 
   const u = app.ui;
   const DESKTOP = "(min-width: 1100px)";
@@ -181,8 +185,16 @@
           <Dashboard />
         {:else if u.tab === "Credit"}
           <Credit />
+        {:else if u.tab === "Assets"}
+          <Assets />
+        {:else if u.tab === "Asset Detail"}
+          <AssetDetail />
+        {:else if u.tab === "Heat"}
+          <Heat />
+        {:else if u.tab === "Review & Data Quality"}
+          <Review />
         {:else}
-          <Placeholder name={u.tab} />
+          <Method />
         {/if}
       </div>
 

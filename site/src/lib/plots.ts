@@ -106,3 +106,72 @@ export function annualLoss(
     ],
   });
 }
+
+/** Top holdings by loss as horizontal bars; flagged holdings in red. */
+export function concentration(
+  rows: { name: string; value: number; flagged: boolean }[],
+  width: number,
+  opts: { unit: string },
+): Element {
+  const CRITICAL = "#ff7a6b";
+  const BAR = "#c9cfdb";
+  return Plot.plot({
+    width,
+    height: Math.max(260, 26 * rows.length + 40),
+    marginLeft: Math.min(170, Math.max(90, 7 * Math.max(...rows.map((r) => r.name.length)))),
+    marginRight: 20,
+    style,
+    x: { grid: true, label: null, nice: true, tickSize: 0, ticks: Math.max(3, Math.floor(width / 120)) },
+    y: { domain: rows.map((r) => r.name), label: null, tickSize: 0, padding: 0.35 },
+    marks: [
+      Plot.gridX({ stroke: RULE, strokeOpacity: 1 }),
+      Plot.barX(rows, { y: "name", x: "value", fill: (d: { flagged: boolean }) => (d.flagged ? CRITICAL : BAR), rx: 4 }),
+      Plot.axisY({ tickSize: 0, fill: (d: string) => (rows.find((r) => r.name === d)?.flagged ? CRITICAL : INK_2) }),
+      Plot.tip(rows, Plot.pointerY({ y: "name", x: "value", title: (d: { name: string; value: number }) => `${d.name}\n${opts.unit} ${d.value.toFixed(1)}M a year` })),
+    ],
+  });
+}
+
+/** Flood depth by return period at one asset: today, and the scenario's model median with its range. */
+export function depthCurves(
+  rp: number[],
+  today: number[] | null,
+  future: { lo: number[]; mid: number[]; hi: number[] } | null,
+  width: number,
+  opts: { scenarioColour: string; designDepth: number | null; floor: number; futureLabel: string },
+): Element {
+  const pts = (ys: number[]) => rp.map((x, i) => ({ x, y: Math.max(ys[i] ?? 0, 0) }));
+  const band = future ? rp.map((x, i) => ({ x, lo: Math.max(future.lo[i] ?? 0, 0), hi: Math.max(future.hi[i] ?? 0, 0) })) : [];
+  const marks: Plot.Markish[] = [Plot.gridY({ stroke: RULE, strokeOpacity: 1 })];
+  if (future) {
+    marks.push(Plot.areaY(band, { x: "x", y1: "lo", y2: "hi", fill: opts.scenarioColour, fillOpacity: 0.15 }));
+    marks.push(Plot.line(pts(future.mid), { x: "x", y: "y", stroke: opts.scenarioColour, strokeWidth: 2 }));
+    marks.push(Plot.dot(pts(future.mid), { x: "x", y: "y", fill: opts.scenarioColour, r: 3.5 }));
+  }
+  if (today) {
+    marks.push(Plot.line(pts(today), { x: "x", y: "y", stroke: BASELINE, strokeWidth: 2 }));
+    marks.push(Plot.dot(pts(today), { x: "x", y: "y", fill: BASELINE, r: 3.5 }));
+  }
+  if (opts.designDepth) {
+    marks.push(Plot.ruleY([opts.designDepth], { stroke: INK_2, strokeDasharray: "4,3" }));
+    marks.push(Plot.text([opts.designDepth], { y: (d: number) => d, frameAnchor: "right", dy: 9, text: () => `Design depth ${opts.designDepth!.toFixed(2)} m`, fill: INK_2, textAnchor: "end", fontSize: 11 }));
+  }
+  if (opts.floor > 0) marks.push(Plot.ruleY([opts.floor], { stroke: "#5a6170" }));
+  marks.push(
+    Plot.tip(
+      [...(future ? pts(future.mid).map((p) => ({ ...p, s: opts.futureLabel })) : []), ...(today ? pts(today).map((p) => ({ ...p, s: "Today" })) : [])],
+      Plot.pointer({ x: "x", y: "y", title: (d: { x: number; y: number; s: string }) => `${d.s}\n1-in-${d.x} year: ${d.y.toFixed(2)} m` }),
+    ),
+  );
+  return Plot.plot({
+    width,
+    height: 280,
+    marginLeft: 44,
+    marginRight: 22,
+    marginBottom: 36,
+    style,
+    x: { type: "log", ticks: rp, tickFormat: (d: number) => `${d}`, label: "Return period (years, log scale)", labelAnchor: "center", labelOffset: 32, tickSize: 0 },
+    y: { grid: false, label: null, zero: true, nice: true, tickSize: 0, tickFormat: (d: number) => `${d} m` },
+    marks,
+  });
+}

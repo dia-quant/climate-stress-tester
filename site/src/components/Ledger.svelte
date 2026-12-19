@@ -47,7 +47,9 @@
             {:else}
               <td class:numc={numeric.includes(i)} class:muted={c.muted}>
                 {#if c.bar}
-                  <span class="bar-cell"><span class="bar" style="width:{Math.max(c.bar.share * 60, 0.5)}%;background:{c.bar.color}" aria-hidden="true"></span>{c.text}</span>
+                  <span class="bar-cell"
+                    >{#if c.bar.share > 0}<span class="bar" style="width:{Math.max(c.bar.share * 60, 0.5)}%;background:{c.bar.color}" aria-hidden="true"></span>{/if}{c.text}</span
+                  >
                 {:else}{c.text}{/if}
               </td>
             {/if}
