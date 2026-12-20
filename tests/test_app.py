@@ -3,6 +3,8 @@
 Uses the committed hazard cache, so it needs no network access.
 """
 
+import re
+
 import pytest
 
 pytest.importorskip("streamlit")
@@ -15,6 +17,12 @@ APP = str(REPO_ROOT / "app" / "streamlit_app.py")
 
 def _html(at: AppTest) -> str:
     return "\n".join(m.value for m in at.markdown)
+
+
+def _text(at: AppTest) -> str:
+    """Visible text of the markdown: tags and the screen-reader copies of term definitions removed."""
+    html = re.sub(r'<span class="(?:sr-only|term-def)"[^>]*>.*?</span>(?:</span>)?', "", _html(at), flags=re.S)
+    return re.sub(r"<[^>]+>", "", html)
 
 
 def _app() -> AppTest:
@@ -42,8 +50,10 @@ def test_first_visit_opens_the_summary_before_running():
 
 
 def test_dashboard_renders_without_exceptions():
-    html = _html(_run())
-    assert "Numbers at a Glance" in html and "Annual loss (USD)" in html
+    at = _run()
+    html = _html(at)
+    assert "Numbers at a Glance" in html and "Annual loss (USD)" in _text(at)
+    assert "Key Findings" in html and 'class="findings"' in html
     assert "Flagged for review" in html and "Most Exposed Assets" in html
 
 
@@ -65,7 +75,7 @@ def test_switching_portfolio_and_metric():
     assert not at.exception, [e.value for e in at.exception]
     next(r for r in at.radio if r.label == "Loss Metric").set_value("loss_rp100").run()
     assert not at.exception, [e.value for e in at.exception]
-    assert "Event loss (USD)" in _html(at)
+    assert "Event loss (USD)" in _text(at)
 
 
 def test_what_if_reports_change():

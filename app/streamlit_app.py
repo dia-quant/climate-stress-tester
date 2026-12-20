@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 APP_DIR = Path(__file__).resolve().parent
-HELPER_MODULES = ("charts", "theme", "intro")  # the app's own modules next to this script
+HELPER_MODULES = ("glossary", "charts", "theme", "intro")  # the app's own modules next to this script
 
 
 def _reload_code_if_changed() -> None:
@@ -54,6 +54,7 @@ _reload_code_if_changed()
 ENGINE_VERSION = sys._stresstest_source_hash
 
 import charts  # noqa: E402
+import glossary  # noqa: E402
 import intro  # noqa: E402
 import theme  # noqa: E402
 
@@ -82,6 +83,7 @@ from stresstest.hazards.heat import WORK_LOSS_YEARS  # noqa: E402
 from stresstest.hazards.wind import WIND  # noqa: E402
 from stresstest.protection import PROTECTION_MODES  # noqa: E402
 from stresstest.transition import CARBON_MODELS, MEDIAN, PRICE_UNIT, TRANSITION_NAMES  # noqa: E402
+from stresstest.transition import NONE as NO_TRANSITION  # noqa: E402
 
 st.set_page_config(page_title="Climate Portfolio Stress Tester", page_icon=":material/flood:", layout="wide")
 theme.inject()
@@ -230,32 +232,107 @@ with st.sidebar:
         st.stop()
 
     st.header("Assumptions")
+    st.caption(
+        "Most influential first: ordered by how far each can move lifetime credit loss. Hover the ? beside a name "
+        "for what it means, why you might change it and what that would reflect. Loan and plant figures are "
+        "illustrative, used where the portfolio has none."
+    )
+    transition = st.selectbox(
+        "Transition Scenario",
+        list(TRANSITION_NAMES),
+        index=list(TRANSITION_NAMES).index("current_policies"),
+        format_func=TRANSITION_NAMES.get,
+        help=glossary.assumption_help("transition", "NGFS Phase 5 (Nov 2024)."),
+    )
+    ca_tariff = st.number_input(
+        "Power Tariff (per MWh)",
+        10.0,
+        300.0,
+        60.0,
+        5.0,
+        help=glossary.assumption_help("tariff", "Applies to assets with a capacity_mw column."),
+    )
     protection = st.selectbox(
         "Default Flood Defences",
         list(PROTECTION_MODES),
         format_func=PROTECTION_TITLES.get,
-        help="Applies where the portfolio gives no flood_protection_rp.",
+        help=glossary.assumption_help("protection", "Used where the portfolio gives no flood_protection_rp."),
     )
-    dynamic = st.toggle(
-        "Defences Keep Their Height as Floods Worsen",
-        value=True,
-        help="On: a defence built for today's 100-year flood protects against a less rare event in "
-        "a wetter future. Off: it keeps its return period (understates climate change).",
+    carbon_model = st.selectbox(
+        "NGFS Model",
+        list(CARBON_MODELS),
+        format_func=CARBON_MODELS.get,
+        help=glossary.assumption_help("carbonModel"),
     )
-    structure_share = st.slider(
-        "Damageable Share of Value (Where Blank)",
-        0.1,
-        1.0,
-        1.0,
-        0.05,
-        help="Floods damage structures and contents, not land.",
+    ca_sizing = st.slider("Debt Sizing DSCR", 1.20, 2.00, 1.50, 0.05, help=glossary.assumption_help("sizing"))
+    ca_ltv = st.slider("LTV Cap", 0.30, 0.80, 0.60, 0.05, help=glossary.assumption_help("ltv"))
+    ca_pass = st.slider(
+        "Pass-Through Under Long-Term Contracts (%)", 0, 100, 80, 5, help=glossary.assumption_help("passContract")
     )
+    ca_insured = st.slider(
+        "Insured Share of Physical Damage (%)", 0, 100, 0, 5, help=glossary.assumption_help("insured")
+    )
+    ca_tenor = st.slider(
+        "Loan Tenor (Years)",
+        5,
+        30,
+        20,
+        help=glossary.assumption_help(
+            "tenor", "A portfolio column loan_start_year sets an earlier start for existing loans."
+        ),
+    )
+    loan_book_choice = st.selectbox(
+        "Loan Book Over Time", list(LOAN_BOOKS), format_func=LOAN_BOOKS.get, help=glossary.assumption_help("loanBook")
+    )
+    constant_book = loan_book_choice == "constant"
+    with st.expander("Smaller Effects (8)"):
+        ca_disc = st.slider("Discount Rate (%)", 3.0, 15.0, 9.0, 0.5, help=glossary.assumption_help("discount"))
+        ca_contracted = st.slider(
+            "Share Sold Under Long-Term Contracts (%)",
+            0,
+            100,
+            87,
+            1,
+            help=glossary.assumption_help(
+                "contracted",
+                "Source: CERC, Report on Short-term Power Market in India 2024-25, Table 9. A portfolio column "
+                "contracted_share sets it per plant.",
+            ),
+        )
+        ca_life = st.slider("Remaining Asset Life (Years)", 5, 40, 25, help=glossary.assumption_help("life"))
+        ca_rate = st.slider("Interest Rate (%)", 4.0, 15.0, 8.5, 0.5, help=glossary.assumption_help("rate"))
+        output_response = st.selectbox(
+            "Fossil Plant Output",
+            list(OUTPUT_RESPONSES),
+            format_func=OUTPUT_RESPONSES.get,
+            help=glossary.assumption_help("outputResponse"),
+        )
+        ca_pass_merchant = st.slider(
+            "Pass-Through on Open-Market Sales (%)", 0, 100, 30, 5, help=glossary.assumption_help("passMarket")
+        )
+        dynamic = st.toggle(
+            "Defences Keep Their Height as Floods Worsen", value=True, help=glossary.assumption_help("dynamic")
+        )
+        structure_share = st.slider(
+            "Damageable Share of Value (Where Blank)", 0.1, 1.0, 1.0, 0.05, help=glossary.assumption_help("structure")
+        )
+    volume_response = output_response != "fixed"
 
     st.header("Adaptation Measures")
     st.caption("Test protective investments. Headline figures show the change against no adaptation.")
-    override_on = st.checkbox("Upgrade Flood Defences Across the Portfolio")
+    override_on = st.checkbox(
+        "Upgrade Flood Defences Across the Portfolio",
+        help="Raise every asset's flood defence to one standard, to see how much loss a defence programme avoids.",
+    )
     defence_override = (
-        float(st.select_slider("Defence Standard (Return Period, Years)", [10, 25, 50, 100, 250, 500, 1000], value=100))
+        float(
+            st.select_slider(
+                "Defence Standard (Return Period, Years)",
+                [10, 25, 50, 100, 250, 500, 1000],
+                value=100,
+                help="The rarest flood the upgraded defences hold back: 100 means a flood with a 1% chance a year.",
+            )
+        )
         if override_on
         else None
     )
@@ -265,115 +342,25 @@ with st.sidebar:
             preview["asset_id"],
             placeholder="Select Assets",
             format_func=lambda a: preview.set_index("asset_id").at[a, "name"],
+            help="Raise chosen plants above the flood plain (e.g. on a plinth) to see the loss avoided.",
         )
     )
-    raise_m = st.slider("Elevation Increase (m)", 0.0, 3.0, 1.0, 0.25) if raise_ids else 0.0
+    raise_m = (
+        st.slider(
+            "Elevation Increase (m)",
+            0.0,
+            3.0,
+            1.0,
+            0.25,
+            help="Flood depth at the site falls by this much; shallow floods then do no damage.",
+        )
+        if raise_ids
+        else 0.0
+    )
 
-    st.header("Credit Assumptions")
-    st.caption("Used where the portfolio has no loan or earnings columns. Illustrative defaults.")
-    with st.expander("Loan Terms and Plant Economics"):
-        ca_ltv = st.slider("LTV Cap", 0.30, 0.80, 0.60, 0.05)
-        ca_sizing = st.slider(
-            "Debt Sizing DSCR",
-            1.20,
-            2.00,
-            1.50,
-            0.05,
-            help="Loans are sized to the lower of the LTV cap and what this DSCR supports.",
-        )
-        ca_tenor = st.slider(
-            "Loan Tenor (Years)",
-            5,
-            30,
-            20,
-            help="Loans start today and amortise with level payments, so a 20-year loan is repaid by 2045. "
-            "A portfolio column loan_start_year sets an earlier start for existing loans.",
-        )
-        ca_rate = st.slider("Interest Rate (%)", 4.0, 15.0, 8.5, 0.5)
-        ca_tariff = st.number_input(
-            "Power Tariff (per MWh)",
-            10.0,
-            300.0,
-            60.0,
-            5.0,
-            help="In the portfolio currency. Applies to assets with a capacity_mw column.",
-        )
-        ca_insured = st.slider("Insured Share of Physical Damage (%)", 0, 100, 0, 5)
-        ca_life = st.slider(
-            "Remaining Asset Life (Years)",
-            5,
-            40,
-            25,
-            help="Horizon over which annual climate costs are capitalised into the collateral haircut.",
-        )
-        ca_disc = st.slider("Discount Rate (%)", 3.0, 15.0, 9.0, 0.5)
-    loan_book_choice = st.selectbox(
-        "Loan Book Over Time",
-        list(LOAN_BOOKS),
-        format_func=LOAN_BOOKS.get,
-        help="Run-off: today's loans amortise and are gone at maturity (what this book will lose). Constant: the "
-        "loans are refinanced at maturity instead of repaid, so each stays at its full amount to 2080 until it "
-        "defaults (what staying lent to these plants costs as the climate changes).",
-    )
-    constant_book = loan_book_choice == "constant"
-    transition = st.selectbox(
-        "Transition Scenario",
-        list(TRANSITION_NAMES),
-        index=list(TRANSITION_NAMES).index("current_policies"),
-        format_func=TRANSITION_NAMES.get,
-        help="NGFS Phase 5 (Nov 2024) carbon price path applied to plant emissions: the country's own path "
-        "where NGFS reports it (India), the world path otherwise.",
-    )
-    carbon_model = st.selectbox(
-        "NGFS Model",
-        list(CARBON_MODELS),
-        format_func=CARBON_MODELS.get,
-        help="The three NGFS models give different carbon prices and fossil generation for the same scenario. "
-        "Prices and generation always come from the same model. The median picks, for each scenario, the model "
-        "whose run gives the median lifetime loss for this portfolio.",
-    )
-    ca_pass = st.slider(
-        "Pass-Through Under Long-Term Contracts (%)",
-        0,
-        100,
-        80,
-        5,
-        help="Share of carbon cost recovered from buyers on contracted sales, e.g. under change-in-law clauses in "
-        "power purchase agreements. Recovery is often partial and late. Results are very sensitive to it.",
-    )
-    ca_pass_merchant = st.slider(
-        "Pass-Through on Open-Market Sales (%)",
-        0,
-        100,
-        30,
-        5,
-        help="Share recovered on power sold in short-term markets, through higher exchange prices when fossil plants "
-        "set the price.",
-    )
-    ca_contracted = st.slider(
-        "Share Sold Under Long-Term Contracts (%)",
-        0,
-        100,
-        87,
-        1,
-        help="Default 87%: short-term transactions were 13% of India's generation in 2024-25 (CERC, Report on "
-        "Short-term Power Market in India 2024-25, Table 9). A portfolio column contracted_share sets it per plant.",
-    )
-    output_response = st.selectbox(
-        "Fossil Plant Output",
-        list(OUTPUT_RESPONSES),
-        format_func=OUTPUT_RESPONSES.get,
-        help="How plants share their fuel's falling generation in the NGFS scenario. Oldest first: plants close "
-        "in order of commissioning year and the rest keep today's output. Equally: every plant runs less by the "
-        "same share. Unchanged: plants keep today's output and pay carbon on it. In every case a plant that "
-        "cannot cover its fixed costs retires.",
-    )
-    volume_response = output_response != "fixed"
+    st.header("Reporting")
     include_flagged = st.toggle(
-        "Include Flagged Assets in Credit Totals",
-        value=False,
-        help="Assets flagged for review carry implausibly high losses; by default they are "
-        "reported separately rather than mixed into portfolio credit metrics.",
+        "Include Flagged Assets in Credit Totals", value=False, help=glossary.assumption_help("includeFlagged")
     )
 
 if landing:  # the stress test starts when the summary closes, so closing it is instant
@@ -415,7 +402,7 @@ is_eal = metric == "eal"
 with masthead_slot.container():
     theme.masthead(f"Climate risk : {charts.SCENARIO_NAMES[scenario]} · {horizon}")
 st.markdown(
-    f'<div class="note" style="margin:-4px 0 10px 0">{theme.esc(charts.SCENARIO_NAMES[scenario])} reaches '
+    f'<div class="note" style="margin:-4px 0 10px 0">{theme.term(scenario)} reaches '
     f"{theme.esc(SCENARIOS[scenario].warming_2100)} by 2100 (IPCC AR6 best estimate): "
     f"{theme.esc(SCENARIOS[scenario].ngfs)}.</div>",
     unsafe_allow_html=True,
@@ -472,6 +459,17 @@ credit = credit_metrics(result, credit_assumptions, transition=transition, carbo
 credit_excluded = set() if include_flagged else flagged_ids
 life_loans, life_years = lifetime_credit(credit, credit_assumptions, transition, carbon_model)
 life = portfolio_lifetime(life_loans, credit_excluded).set_index("scenario")
+
+
+def physical_only_bps() -> float:
+    """Lifetime loss in the chosen climate scenario without any carbon transition (for the key findings)."""
+    if transition == NO_TRANSITION:
+        return float(life.loc[scenario, "lifetime_el_bps"])
+    c0 = credit_metrics(result, credit_assumptions, transition=NO_TRANSITION, carbon_model=carbon_model)
+    loans0, _ = lifetime_credit(c0, credit_assumptions, NO_TRANSITION, carbon_model)
+    return float(portfolio_lifetime(loans0, credit_excluded).set_index("scenario").loc[scenario, "lifetime_el_bps"])
+
+
 COMPUTE_KEY = (
     hash(csv_bytes),
     protection,
@@ -482,6 +480,101 @@ COMPUTE_KEY = (
     raise_m,
     ENGINE_VERSION,
 )
+metric_term = {"eal": "eal", "loss_rp100": "rp100", "loss_rp250": "rp250"}[metric]
+trend = sel_total.central / base_total.central if base_total.central > 0 else float("nan")
+
+
+def times(x: float) -> str:
+    return f"{x:.0f}×" if x >= 10 else f"{x:.1f}×"
+
+
+def key_findings() -> str:
+    """Three plain sentences for the current settings: the physical trend, where the loss sits, and what drives
+    the credit loss (today's credit risk, then the scenario's climate change, then the carbon transition)."""
+    t = theme.term
+    word = "Losses" if is_eal else "Event losses"
+    if trend != trend:
+        head1 = f"Losses appear by {horizon} where there are none today."
+    elif trend >= 1.1:
+        head1 = f"{word} grow {times(trend)} by {horizon}."
+    elif trend <= 0.9:
+        head1 = f"{word} fall by {horizon}."
+    else:
+        head1 = f"{word} barely change by {horizon}."
+    what = (
+        t("eal", "expected annual loss")
+        if is_eal
+        else "a " + t(metric_term, f"{'1-in-100' if metric == 'loss_rp100' else '1-in-250'} year event")
+    )
+    f1 = (
+        f"<strong>{theme.esc(head1)}</strong>Under {t(scenario)}, {what} goes from {base_total.central_pct:.2f}% of "
+        f"portfolio value today ({theme.esc(fmt_money(base_total.central, unit))}) to {sel_total.central_pct:.2f}% "
+        f"in {horizon} ({theme.esc(fmt_money(sel_total.central, unit))}). Across climate models, damage curves and "
+        f"flood defences it could be anywhere from {sel_total.combined_low_pct:.2f}% to "
+        f"{sel_total.combined_high_pct:.2f}%."
+    )
+
+    n_exposed, n_all = len(exposed), len(portfolio)
+    if n_exposed <= 10:
+        head2 = f"Only {n_exposed} of {n_all} holdings face any loss."
+    elif top10_share >= 50:
+        head2 = f"Ten plants carry {top10_share:.0f}% of the loss."
+    else:
+        head2 = f"The loss is spread across {n_exposed} plants."
+    f2 = f"<strong>{theme.esc(head2)}</strong>"
+    if n_exposed > 10:
+        f2 += f"{n_exposed} of {n_all} holdings face any loss and the ten most exposed carry {top10_share:.0f}%. "
+    if n_exposed:
+        lead = exposed.nlargest(1, "central").iloc[0]
+        f2 += f"{theme.esc(lead['name'])} alone is {lead['central'] / exposed['central'].sum() * 100:.0f}%. "
+    hz = totals[
+        (totals["metric"] == metric)
+        & (totals["hazard"] != TOTAL)
+        & (totals["scenario"] == scenario)
+        & (totals["horizon"] == horizon)
+    ]
+    if hz["central"].sum() > 0:
+        top_hz = hz.loc[hz["central"].idxmax()]
+        f2 += f"{HAZARD_NAMES[top_hz['hazard']]} causes {top_hz['central'] / hz['central'].sum() * 100:.0f}% of it. "
+    n_flag = result.review["asset_id"].nunique()
+    if n_flag:
+        f2 += f"{n_flag} {'asset' if n_flag == 1 else 'assets'} {t('flagged', 'flagged for review')}"
+        if flagged_share >= 0.005:
+            f2 += f" {'accounts' if n_flag == 1 else 'account'} for {flagged_share:.0%} of the loss"
+        f2 += f"; check {'it' if n_flag == 1 else 'them'} before relying on the totals."
+        if not include_flagged:
+            f2 += " The credit finding below leaves them out."
+
+    total = float(life.loc[scenario, "lifetime_el_bps"])
+    plain = float(life.loc[TODAY_CLIMATE, "lifetime_el_bps"])  # today's climate path carries no transition
+    phys_only = physical_only_bps()
+    d_trans, d_phys = total - phys_only, phys_only - plain
+
+    def adds(v: float) -> str:
+        return f"adds {round(v):,}" if round(v) >= 0 else f"takes off {round(-v):,}"
+
+    if abs(d_trans) + abs(d_phys) < 0.1 * total:
+        head3 = "Climate adds little to the credit loss."
+    elif d_trans > d_phys:
+        head3 = "The carbon transition, not physical damage, drives the climate part of the credit loss."
+    else:
+        head3 = "Physical climate change, not the carbon transition, drives the climate part of the credit loss."
+    when = f"Staying lent to these plants to {CONSTANT_BOOK_END}" if constant_book else "Over the loans' life"
+    trans_part = (
+        f"no {t('transition', 'transition')} scenario is selected, and"
+        if transition == NO_TRANSITION
+        else f"the {theme.esc(TRANSITION_NAMES[transition].replace('NGFS ', ''))} {t('transition', 'transition')} "
+        f"{adds(d_trans)} and"
+    )
+    f3 = (
+        f"<strong>{theme.esc(head3)}</strong>{when}, lenders can expect to lose {t('bps', f'{total:,.0f} bps')} "
+        f"({total / 100:.1f}% of the money lent, {theme.esc(fmt_money(float(life.loc[scenario, 'lifetime_el']), unit))}"
+        f"). About {plain:,.0f} bps is ordinary credit risk at today's climate with no carbon price; {trans_part} "
+        f"{charts.SCENARIO_NAMES[scenario]} climate change {adds(d_phys)}. Details in the Credit tab."
+    )
+    return f'<ol class="findings"><li>{f1}</li><li>{f2}</li><li>{f3}</li></ol>'
+
+
 tab_dash, tab_credit, tab_assets, tab_detail, tab_heat, tab_review, tab_method = st.tabs(
     ["Dashboard", "Credit", "Assets", "Asset Detail", "Heat", "Review & Data Quality", "Method"]
 )
@@ -489,33 +582,60 @@ tab_dash, tab_credit, tab_assets, tab_detail, tab_heat, tab_review, tab_method =
 # --------------------------------------------------------------------------- Dashboard
 
 with tab_dash:
+    with st.container(border=True, key="panel-findings"):
+        theme.panel_header("Key Findings", f"{charts.SCENARIO_NAMES[scenario]} · {horizon}")
+        st.markdown(key_findings(), unsafe_allow_html=True)
     row1_left, row1_right = st.columns([5, 7], gap="small")
     with row1_left, st.container(border=True, key="panel-glance"):
         theme.panel_header("Numbers at a Glance", metric_word)
         change_pp = sel_total.central_pct - base_total.central_pct
+        n_flagged = result.review["asset_id"].nunique()
+        low, high = sel_total.combined_low_pct, sel_total.combined_high_pct
         theme.kpi_rows(
             [
                 (
-                    f"{'Annual' if is_eal else 'Event'} loss ({unit})",
+                    f"[[{metric_term}|{'Annual' if is_eal else 'Event'} loss]] ({unit})",
                     "loss",
                     fmt_money(sel_total.central, ""),
-                    whatif_note or ("Per Year, Central Estimate" if is_eal else "Sum Over Assets: Upper Bound"),
+                    whatif_note
+                    or (
+                        ("Per Year, Central Estimate" if is_eal else "Sum Over Assets: Upper Bound")
+                        + (f" · {times(trend)} Today's {fmt_money(base_total.central, '')}" if trend == trend else "")
+                    ),
                 ),
                 (
                     "Share of value",
                     "pct",
                     f"{sel_total.central_pct:.2f}%",
-                    f"{change_pp:+.2f} pp vs. Today"
+                    f"{change_pp:+.2f} [[pp|pp]] vs. Today"
+                    + (
+                        f" · The Whole Portfolio Every {100 / sel_total.central_pct:,.0f} Years"
+                        if is_eal and sel_total.central_pct > 0
+                        else ""
+                    )
                     + (f" · {flagged_share:.0%} From Flagged Assets" if flagged_share >= 0.005 else ""),
                 ),
                 (
-                    "Range, all sources",
+                    "[[uncertainty|Range, all sources]]",
                     "range",
-                    f"{sel_total.combined_low_pct:.2f}–{sel_total.combined_high_pct:.2f}%",
-                    None,
+                    f"{low:.2f}–{high:.2f}%",
+                    f"High End {times(high / low)} the Low: Treat the Central Figure as Indicative"
+                    if low > 0
+                    else None,
                 ),
-                ("Assets with loss", "pin", f"{len(exposed)} / {len(portfolio)}", f"Top 10 Carry {top10_share:.0f}%"),
-                ("Flagged for review", "flag", f"{result.review['asset_id'].nunique()}", None),
+                (
+                    "Assets with loss",
+                    "pin",
+                    f"{len(exposed)} / {len(portfolio)}",
+                    f"Top 10 Carry {top10_share:.0f}%"
+                    + (": a Few Sites Drive the Result" if top10_share >= 50 else ""),
+                ),
+                (
+                    "[[flagged|Flagged for review]]",
+                    "flag",
+                    f"{n_flagged}",
+                    "Check Them in Review & Data Quality Before Relying on Totals" if n_flagged else "None",
+                ),
             ]
         )
 
@@ -666,8 +786,8 @@ with tab_dash:
             cdd, cdd_note = heat_value("cdd_change_pct", "{:+.0f}%", horizon)
             theme.tiles(
                 [
-                    ("Work Hours Lost", wl, f"Change to {wl_h} · {wl_note}", False),
-                    ("Cooling Demand", cdd, f"Change to {horizon} · {cdd_note}", False),
+                    ("[[work_loss|Work Hours Lost]]", wl, f"Change to {wl_h} · {wl_note}", False),
+                    ("[[cdd|Cooling Demand]]", cdd, f"Change to {horizon} · {cdd_note}", False),
                 ]
             )
             # Cooling demand runs to the last horizon, so it carries the trend chart.
@@ -708,7 +828,7 @@ with tab_credit:
     theme.tiles(
         [
             (
-                "Exposure Today",
+                "[[ead|Exposure]] Today",
                 fmt_money(c_now["ead"], unit),
                 f"{int(c_now['loans'])} loans, "
                 + (f"held constant to {CONSTANT_BOOK_END}" if constant_book else f"repaid by {repaid_by}")
@@ -716,9 +836,13 @@ with tab_credit:
                 False,
             ),
             (
-                f"Expected Loss to {CONSTANT_BOOK_END}" if constant_book else "Lifetime Expected Loss",
+                f"[[lifetime_el|Expected Loss]] to {CONSTANT_BOOK_END}"
+                if constant_book
+                else "[[lifetime_el|Lifetime Expected Loss]]",
                 f"{life_s['lifetime_el_bps']:,.0f} bps",
-                f"{fmt_money(life_s['lifetime_el'], unit)} · {life_ref['lifetime_el_bps']:,.0f} bps at today's "
+                f"{life_s['lifetime_el_bps'] / 100:.1f}% of the money lent "
+                f"({fmt_money(life_s['lifetime_el'], unit)}) · "
+                f"{life_ref['lifetime_el_bps']:,.0f} [[bps|bps]] at today's "
                 + (
                     "climate · discounted, book held constant"
                     if constant_book
@@ -738,29 +862,41 @@ with tab_credit:
                 False,
             ),
             (
-                "Physical Climate Cost",
+                "[[physical|Physical]] Climate Cost",
                 fmt_money(c_fut["physical_cost"], unit),
-                f"A year in {horizon} · today {fmt_money(c_now['physical_cost'], unit)}",
+                f"A year in {horizon} · today {fmt_money(c_now['physical_cost'], unit)}"
+                + (
+                    f" ({c_fut['physical_cost'] / c_now['physical_cost']:.1f}×)"
+                    if c_now["physical_cost"] > 0 and c_fut["physical_cost"] > 0
+                    else ""
+                ),
                 False,
             ),
             (
-                "Transition Cost",
+                "[[transition|Transition]] Cost",
                 fmt_money(c_fut["transition_cost"], unit),
-                f"A year in {horizon} · carbon {fmt_money(c_fut['carbon_cost'], unit)}"
+                f"A year in {horizon}"
+                + (
+                    f", {c_fut['transition_cost'] / c_fut['physical_cost']:.1f}× the physical cost"
+                    if c_fut["physical_cost"] > 0 and c_fut["transition_cost"] > 0
+                    else ""
+                )
+                + f" · carbon {fmt_money(c_fut['carbon_cost'], unit)}"
                 + (
                     f" · lost output {fmt_money(c_fut['output_loss'], unit)} · fossil plants at "
                     f"{c_fut['fossil_utilisation']:.0%} of today's output"
                     + (f", {int(c_fut['retired'])} retired" if c_fut["retired"] else "")
                     if volume_response
-                    else f", after {c_fut['pass_through']:.0%} effective pass-through"
+                    else f", after {c_fut['pass_through']:.0%} effective [[pass_through|pass-through]]"
                 ),
                 c_fut["transition_cost"] > c_fut["physical_cost"],
             ),
             (
-                "1-in-100 Year Breaches",
+                "[[return_period|1-in-100 Year]] Breaches",
                 f"{int(c_fut['event_breaches'])}" if any_live else "–",
                 (
-                    f"Of {int(c_fut['loans'])} loans outstanding in {horizon} · today {int(c_now['event_breaches'])}"
+                    f"Loans that could not pay in full ([[dscr|DSCR]] below 1×) in a 1-in-100 year flood year, of "
+                    f"{int(c_fut['loans'])} outstanding in {horizon} · today {int(c_now['event_breaches'])}"
                     if any_live
                     else f"No loans outstanding in {horizon} · today {int(c_now['event_breaches'])}"
                 )
@@ -772,9 +908,9 @@ with tab_credit:
 
     k1, k2 = st.columns([5, 7], gap="small")
     with k1, st.container(border=True, key="panel-migration"):
-        rating_note = (
-            "Climate-adjusted ratings are DSCR-implied: each comes from the year's average DSCR after climate and "
-            "transition costs, on the master scale below, not from a full agency rating."
+        rating_note = theme.rich(
+            "[[rating|Climate-adjusted ratings]] are [[dscr|DSCR]]-implied: each comes from the year's average "
+            "DSCR after climate and transition costs, on the master scale below, not from a full agency rating."
         )
         if any_live:
             theme.panel_header("Climate-Adjusted Ratings", f"Today → {scen_word}")

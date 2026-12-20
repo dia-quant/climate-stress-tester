@@ -11,6 +11,7 @@ import html
 import re
 
 import streamlit as st
+from glossary import TERMS
 
 PAPER = "#f4f1ea"
 PAPER_2 = "#ebe7dd"
@@ -107,6 +108,28 @@ table.ledger {{ width: 100%; border-collapse: collapse; font-size: 12.5px; borde
 .ledger.tight td:first-child {{ width: 100%; max-width: 0; white-space: nowrap; overflow: hidden;
   text-overflow: ellipsis; }}
 .ledger.tight td:not(:first-child), .ledger.tight th:not(:first-child) {{ white-space: nowrap; }}
+/* Inline definitions: a dotted term shows its definition on hover or keyboard focus. Screen readers get the
+   definition from a visually hidden copy, so the pop-up itself is hidden from them. */
+.term {{ position: relative; border-bottom: 1px dotted currentColor; cursor: help; text-transform: inherit; }}
+.term:focus-visible {{ outline: 2px solid var(--ink); outline-offset: 2px; }}
+.term-def {{ display: none; position: absolute; left: 0; top: calc(100% + 6px); z-index: 60; width: max-content;
+  max-width: min(270px, 78vw); padding: 9px 11px; background: var(--ink); color: var(--paper); border-radius: 8px;
+  font-family: system-ui, sans-serif; font-size: 12px; font-weight: 400; line-height: 1.45; letter-spacing: normal;
+  text-transform: none; text-align: left; white-space: normal; box-shadow: 0 8px 24px rgba(0,0,0,.18); }}
+.term-def b {{ display: block; font-weight: 600; margin-bottom: 2px; }}
+.term:hover .term-def, .term:focus .term-def {{ display: block; }}
+.kpi-label .term-def, .t-k .term-def {{ text-align: left; }}
+.kpi-label .term-def {{ left: auto; right: 0; }}
+.sr-only {{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }}
+/* Key findings */
+ol.findings {{ margin: 0; padding: 0; list-style: none; counter-reset: f; display: grid; gap: 14px; }}
+ol.findings li {{ counter-increment: f; position: relative; padding-left: 34px; font-size: 13.5px; line-height: 1.6;
+  color: var(--ink2); }}
+ol.findings li::before {{ content: counter(f); position: absolute; left: 0; top: 2px; width: 22px; height: 22px;
+  border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 600; background: var(--ink);
+  color: var(--paper); }}
+ol.findings strong {{ display: block; color: var(--ink); font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-size: 15px; font-weight: 600; line-height: 1.4; margin-bottom: 2px; }}
 .note {{ font-size: 12px; color: var(--ink2); line-height: 1.5; padding-bottom: 6px; }}
 .subhead {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 13px;
   color: var(--ink); margin: 2px 0 8px 0; }}
@@ -285,6 +308,31 @@ def esc(text: object) -> str:
 _JOINED = re.compile(r"[\w.≈°]+(?:[-–→][\w.≈°]+)+")  # SSP5-8.5, 1-in-100, 2025–2045
 
 
+_MARK = re.compile(r"\[\[([^|\]]+)(?:\|([^\]]+))?\]\]")
+
+
+def term(key: str, shown: str | None = None) -> str:
+    """HTML for a term with its definition on hover or focus (see glossary.TERMS)."""
+    t = TERMS[key]
+    word = esc(shown or t["term"])
+    return (
+        f'<span class="term" tabindex="0">{word}<span class="sr-only"> ({esc(t["def"])})</span>'
+        f'<span class="term-def" aria-hidden="true"><b>{esc(t["term"])}</b>{esc(t["def"])}</span></span>'
+    )
+
+
+def rich(text: object) -> str:
+    """Escape ``text`` and turn [[key|shown]] or [[key]] markers into terms with definitions."""
+    out, last = [], 0
+    raw = str(text)
+    for m in _MARK.finditer(raw):
+        out.append(nobreak(raw[last : m.start()]))
+        out.append(term(m.group(1), m.group(2)))
+        last = m.end()
+    out.append(nobreak(raw[last:]))
+    return "".join(out)
+
+
 def nobreak(text: object) -> str:
     """Escape ``text`` and keep hyphen-joined terms such as SSP5-8.5 or 1-in-100 on one line."""
     return _JOINED.sub(lambda m: f'<span class="nb">{m.group(0)}</span>', esc(text))
@@ -308,9 +356,9 @@ def kpi_rows(rows: list[tuple[str, str, str, str | None]]) -> None:
     out = []
     for label, icon, value, note in rows:
         out.append(
-            f'<div class="kpi"><div class="kpi-label">{esc(label)}</div>'
+            f'<div class="kpi"><div class="kpi-label">{rich(label)}</div>'
             f'<div class="kpi-icon">{ICONS[icon]}</div><div class="kpi-pill">{esc(value)}</div>'
-            + (f'<div class="kpi-note">{esc(note)}</div>' if note else "")
+            + (f'<div class="kpi-note">{rich(note)}</div>' if note else "")
             + "</div>"
         )
     st.markdown(f'<div class="kpi-stack">{"".join(out)}</div>', unsafe_allow_html=True)
@@ -330,7 +378,7 @@ def ledger(
     """
     raw_html = raw_html or set()
     flagged_rows = flagged_rows or set()
-    head = "".join(f'<th class="{"num" if i in numeric else ""}">{esc(h)}</th>' for i, h in enumerate(headers))
+    head = "".join(f'<th class="{"num" if i in numeric else ""}">{rich(h)}</th>' for i, h in enumerate(headers))
     body = "".join(
         f'<tr class="{"flagged" if n in flagged_rows else ""}">'
         + "".join(
@@ -452,8 +500,8 @@ def tiles(items: list[tuple[str, str, str, bool]]) -> None:
     longest = max([TILE_CHARS, *(len(str(v)) for _, v, _, _ in items)])
     size = f"min(26px, calc(100cqi / {0.62 * longest:.2f}))"
     cells = "".join(
-        f'<div class="tile{" alert" if alert else ""}"><div class="t-k">{nobreak(k)}</div>'
-        f'<div class="t-vw"><div class="t-v">{esc(v)}</div></div><div class="t-n">{nobreak(n)}</div></div>'
+        f'<div class="tile{" alert" if alert else ""}"><div class="t-k">{rich(k)}</div>'
+        f'<div class="t-vw"><div class="t-v">{esc(v)}</div></div><div class="t-n">{rich(n)}</div></div>'
         for k, v, n, alert in items
     )
     st.markdown(f'<div class="tiles" style="--tv-size: {size}">{cells}</div>', unsafe_allow_html=True)
