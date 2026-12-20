@@ -1,16 +1,28 @@
 <script lang="ts">
-  import Help from "./Help.svelte";
-  let { label, checked = $bindable(), help = "" }: { label: string; checked: boolean; help?: string } = $props();
+  import type { Ui } from "../lib/state.svelte";
+  import AssumptionTip from "./AssumptionTip.svelte";
+  let {
+    label,
+    checked = $bindable(),
+    explain = "",
+    sweep,
+  }: { label: string; checked: boolean; explain?: string; sweep?: keyof Ui } = $props();
   const id = `f-${Math.random().toString(36).slice(2, 9)}`;
+  let head = $state<HTMLElement>();
 </script>
 
-<div class="field">
+<div class="field" class:explained={!!explain} bind:this={head}>
   <label for={id}>
-    <input {id} type="checkbox" role="switch" bind:checked aria-describedby={help ? `${id}-help` : undefined} />
+    <input {id} type="checkbox" role="switch" bind:checked />
     <span class="track" aria-hidden="true"></span>
     <span>{label}</span>
   </label>
-  {#if help}<Help text={help} id="{id}-help" />{/if}
+  {#if explain}<AssumptionTip
+      k={explain}
+      name={label}
+      zone={head}
+      sweep={sweep ? { key: sweep, values: [true, false], label: (v) => (v ? "when on" : "when off") } : undefined}
+    />{/if}
 </div>
 
 <style>

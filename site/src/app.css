@@ -148,3 +148,19 @@ button {
 .nb {
   white-space: nowrap;
 }
+
+/* A control's label row: label on the left, its explanation button on the right. A dotted underline on hover
+   says the label has an explanation. */
+.field .head,
+fieldset .head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.explained:hover label,
+.explained:hover legend {
+  text-decoration: underline dotted color-mix(in srgb, var(--ink) 55%, transparent);
+  text-underline-offset: 3px;
+}

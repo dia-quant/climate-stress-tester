@@ -5,6 +5,7 @@
   import Legend from "../components/Legend.svelte";
   import Migration from "../components/Migration.svelte";
   import Panel from "../components/Panel.svelte";
+  import Rich from "../components/Rich.svelte";
   import Tiles from "../components/Tiles.svelte";
   import {
     CONSTANT_BOOK_END,
@@ -51,7 +52,7 @@
 
   const tiles = $derived([
     {
-      key: "Exposure Today",
+      key: "[[ead|Exposure]] Today",
       value: money(now.ead, unit),
       note:
         `${now.loans} loans, ` +
@@ -59,10 +60,10 @@
         (excluded.size ? `; ${money(excludedEad, unit)} flagged, excluded` : ""),
     },
     {
-      key: constant ? `Expected Loss to ${CONSTANT_BOOK_END}` : "Lifetime Expected Loss",
+      key: constant ? `[[lifetime_el|Expected Loss]] to ${CONSTANT_BOOK_END}` : "[[lifetime_el|Lifetime Expected Loss]]",
       value: `${Math.round(lifeS.lifetimeElBps).toLocaleString("en-US")} bps`,
       note:
-        `${money(lifeS.lifetimeEl, unit)}; ${Math.round(lifeRef.lifetimeElBps).toLocaleString("en-US")} bps at today's climate; ` +
+        `${(lifeS.lifetimeElBps / 100).toFixed(1)}% of the money lent (${money(lifeS.lifetimeEl, unit)}); ${Math.round(lifeRef.lifetimeElBps).toLocaleString("en-US")} [[bps|bps]] at today's climate; ` +
         (constant ? "discounted, book held constant" : `default probability ${share(lifeS.lifetimePd)} over the loans' life`),
       alert: lifeS.lifetimeElBps > 1.5 * lifeRef.lifetimeElBps,
     },
@@ -74,27 +75,33 @@
         : "All loans repaid by then",
     },
     {
-      key: "Physical Climate Cost",
+      key: "[[physical|Physical]] Climate Cost",
       value: money(fut.physicalCost, unit),
-      note: `A year in ${u.horizon}; today ${money(now.physicalCost, unit)}`,
+      note:
+        `A year in ${u.horizon}; today ${money(now.physicalCost, unit)}` +
+        (now.physicalCost > 0 && fut.physicalCost > 0 ? ` (${(fut.physicalCost / now.physicalCost).toFixed(1)}×)` : ""),
     },
     {
-      key: "Transition Cost",
+      key: "[[transition|Transition]] Cost",
       value: money(fut.transitionCost, unit),
       note:
-        `A year in ${u.horizon}; carbon ${money(fut.carbonCost, unit)}` +
+        `A year in ${u.horizon}` +
+        (fut.physicalCost > 0 && fut.transitionCost > 0
+          ? `, ${(fut.transitionCost / fut.physicalCost).toFixed(1)}× the physical cost`
+          : "") +
+        `; carbon ${money(fut.carbonCost, unit)}` +
         (volume
           ? `; lost output ${money(fut.outputLoss, unit)}; fossil plants at ${share(fut.fossilUtilisation)} of today's output` +
             (fut.retired ? `, ${fut.retired} retired` : "")
-          : `, after ${share(fut.passThrough)} effective pass-through`),
+          : `, after ${share(fut.passThrough)} effective [[pass_through|pass-through]]`),
       alert: fut.transitionCost > fut.physicalCost,
     },
     {
-      key: "1-in-100 Year Breaches",
+      key: "[[return_period|1-in-100 Year]] Breaches",
       value: anyLive ? `${fut.eventBreaches}` : "–",
       note:
         (anyLive
-          ? `Of ${fut.loans} loans outstanding in ${u.horizon}; today ${now.eventBreaches}`
+          ? `Loans that could not pay in full ([[dscr|DSCR]] below 1×) in a 1-in-100 year flood year, of ${fut.loans} outstanding in ${u.horizon}; today ${now.eventBreaches}`
           : `No loans outstanding in ${u.horizon}; today ${now.eventBreaches}`) +
         (u.insured === 0 ? "; no insurance assumed" : `; ${u.insured}% insured`),
       alert: anyLive && fut.eventBreaches > now.eventBreaches,
@@ -102,7 +109,7 @@
   ]);
 
   const ratingNote =
-    "Climate-adjusted ratings are DSCR-implied: each comes from the year's average DSCR after climate and transition costs, on the master scale below, not from a full agency rating.";
+    "[[rating|Climate-adjusted ratings]] are [[dscr|DSCR]]-implied: each comes from the year's average DSCR after climate and transition costs, on the master scale below, not from a full agency rating.";
   const migTable = $derived(
     anyLive
       ? migration(c.rows, ctx.scale, u.scenario, u.horizon, excluded)
@@ -220,17 +227,17 @@
   <Migration grades={ctx.scale.grades} table={migTable} caption="Loans by rating today (rows) and in the scenario (columns)" />
   <p class="note">
     {#if anyLive}
-      Loans still outstanding in {u.horizon}. Grey: rating unchanged. Red: downgraded. Green: upgraded. {ratingNote}
+      Loans still outstanding in {u.horizon}. Grey: rating unchanged. Red: downgraded. Green: upgraded. <Rich text={ratingNote} />
     {:else}
       Today's loans are all repaid by {repaidBy}, before {u.horizon}, so this shows each loan's rating today against its worst rating
-      in any year before repayment ({transWord}). Grey: never downgraded. Red: downgraded at some point. {ratingNote}
+      in any year before repayment ({transWord}). Grey: never downgraded. Red: downgraded at some point. <Rich text={ratingNote} />
     {/if}
   </p>
   <details class="more">
     <summary>Master Scale</summary>
     <Ledger
       caption="Master scale"
-      headers={["Rating", "Average-Year DSCR", "One-Year PD", "Moody's Rating"]}
+      headers={["Rating", "Average-Year [[dscr|DSCR]]", "One-Year [[pd|PD]]", "Moody's Rating"]}
       numeric={[2]}
       rows={meta.masterScale.map((g) => [
         g.grade,

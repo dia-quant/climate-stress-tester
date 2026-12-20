@@ -37,9 +37,9 @@
 {:else}
   <Tiles
     items={[
-      { key: "Work Hours Lost Today", value: `${get("baseline", "baseline", "work_loss_pct")?.central.toFixed(1)}%`, note: "Value-weighted, un-cooled conditions" },
-      { key: `Work Hours Lost, Change to ${wlLast}`, value: signed(get(u.scenario, wlLast, "work_loss_change_pp")?.central ?? NaN, 1, " pp"), note: `${SCENARIO_NAMES[u.scenario]}, model median` },
-      { key: `Cooling Demand, Change to ${cddLast}`, value: signed(get(u.scenario, cddLast, "cdd_change_pct")?.central ?? NaN, 0, "%"), note: `${SCENARIO_NAMES[u.scenario]}, degree days above 18 °C` },
+      { key: "[[work_loss|Work Hours Lost]] Today", value: `${get("baseline", "baseline", "work_loss_pct")?.central.toFixed(1)}%`, note: "Value-weighted, un-cooled conditions" },
+      { key: `[[work_loss|Work Hours Lost]], Change to ${wlLast}`, value: signed(get(u.scenario, wlLast, "work_loss_change_pp")?.central ?? NaN, 1, " pp"), note: `${SCENARIO_NAMES[u.scenario]}, model median` },
+      { key: `[[cdd|Cooling Demand]], Change to ${cddLast}`, value: signed(get(u.scenario, cddLast, "cdd_change_pct")?.central ?? NaN, 0, "%"), note: `${SCENARIO_NAMES[u.scenario]}, degree days above 18 °C` },
     ]}
   />
   {#each [["work_loss_change_pp", "Work Hours Lost to Heat Stress", " pp"], ["cdd_change_pct", "Cooling Demand", "%"]] as [m, title, suffix] (m)}

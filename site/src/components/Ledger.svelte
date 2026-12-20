@@ -1,4 +1,6 @@
 <script lang="ts" module>
+  import { plain } from "../lib/rich";
+  import Rich from "./Rich.svelte";
   export type Cell =
     | string
     | { text: string; swatch?: string; muted?: boolean; bar?: { share: number; color: string }; title?: string };
@@ -28,12 +30,12 @@
 
 <!-- A region that can scroll sideways must take focus so keyboard users can scroll it (WCAG 2.1.1). -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="scroll" role="group" aria-label={caption || headers.join(", ")} tabindex="0">
+<div class="scroll" role="group" aria-label={caption || headers.map(plain).join(", ")} tabindex="0">
   <table class:tight style={minWidth ? `min-width:${minWidth}px` : ""} use:revealBars>
     {#if caption}<caption class="visually-hidden">{caption}</caption>{/if}
     <thead>
       <tr>
-        {#each headers as h, i}<th scope="col" class:numc={numeric.includes(i)}>{h}</th>{/each}
+        {#each headers as h, i}<th scope="col" class:numc={numeric.includes(i)}><Rich text={h} /></th>{/each}
       </tr>
     </thead>
     <tbody>

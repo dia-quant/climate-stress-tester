@@ -7,12 +7,15 @@
   import Segmented from "../components/Segmented.svelte";
   import SegBar from "../components/SegBar.svelte";
   import TableView from "../components/TableView.svelte";
+  import Term from "../components/Term.svelte";
   import Tiles from "../components/Tiles.svelte";
+  import { CONSTANT_BOOK_END, creditRows, lifetime, portfolioLifetime, resolveModel, TODAY_CLIMATE } from "../lib/credit";
   import { col, num } from "../lib/frame";
   import { money, signed } from "../lib/format";
   import { HAZARD_COLOURS, SCENARIO_COLOURS, sourceRanges, trajectory, type TrajectoryPoint } from "../lib/plots";
   import { DAMAGE_HAZARDS, HAZARD_NAMES, METRIC_TITLES, pct, SCENARIO_NAMES, TOTAL } from "../lib/results";
   import { app } from "../lib/state.svelte";
+  import { NONE } from "../lib/transition";
 
   const u = app.ui;
   const r = $derived(app.results!);
@@ -125,6 +128,44 @@
     return { wl, wlH, cdd, points };
   });
 
+  // Key findings: the physical trend, where the loss sits, and what drives the credit loss.
+  const times = (a: number, b: number) => (b > 0 ? a / b : NaN);
+  const xfmt = (x: number) => (x >= 10 ? x.toFixed(0) : x.toFixed(1));
+  const trend = $derived(times(sel.central, r.total(TOTAL, u.metric, "baseline", "baseline").central));
+  const baseMoney = $derived(r.total(TOTAL, u.metric, "baseline", "baseline").central);
+  const leader = $derived.by(() => {
+    const total = exposed.reduce((s, [, c]) => s + c, 0);
+    const [i, c] = [...exposed].sort((a, b) => b[1] - a[1])[0] ?? [-1, 0];
+    return i < 0 ? null : { name: r.names[i], share: total ? (c / total) * 100 : 0 };
+  });
+  const topHazard = $derived([...byHazard].sort((a, b) => b.now - a.now)[0]);
+  const credit = $derived.by(() => {
+    const c = app.credit;
+    const a = app.assumptions;
+    const ctx = app.ctx;
+    if (!c || !a || !ctx) return null;
+    // Lifetime loss in three steps: today's climate without a carbon price (ordinary credit risk), then the
+    // scenario's climate change, then the carbon transition on top.
+    const total = c.lifetime.get(u.scenario)?.lifetimeElBps ?? NaN;
+    const plain = c.lifetime.get(TODAY_CLIMATE)?.lifetimeElBps ?? NaN; // the today's-climate path has no transition
+    let physicalOnly = total;
+    if (u.transition !== NONE) {
+      const model = resolveModel(ctx, a, NONE, u.carbonModel);
+      const { loans } = lifetime(ctx, creditRows(ctx, a, NONE, model), a, NONE, model);
+      physicalOnly = portfolioLifetime(loans, app.excluded).get(u.scenario)?.lifetimeElBps ?? NaN;
+    }
+    return {
+      total,
+      plain,
+      transition: total - physicalOnly,
+      physical: physicalOnly - plain,
+      money: c.lifetime.get(u.scenario)?.lifetimeEl ?? NaN,
+      name: app.meta!.transitions[u.transition].replace("NGFS ", ""),
+    };
+  });
+  const bps = (v: number) => Math.round(v).toLocaleString("en-US");
+  const adds = (v: number) => (Math.round(v) >= 0 ? `adds ${bps(v)}` : `takes off ${bps(-v)}`);
+
   const names = { ...SCENARIO_NAMES };
   const legend = [
     { label: "SSP2-4.5", color: SCENARIO_COLOURS.ssp245 },
@@ -132,24 +173,96 @@
   ];
 </script>
 
+<Panel title="Key Findings" aside="{scen} {u.horizon}" icon="spark">
+  <ol class="findings">
+    <li>
+      <strong>
+        {#if !Number.isFinite(trend)}Losses appear by {u.horizon} where there are none today.
+        {:else if trend >= 1.1}{isEal ? "Losses" : "Event losses"} grow {xfmt(trend)}× by {u.horizon}.
+        {:else if trend <= 0.9}{isEal ? "Losses" : "Event losses"} fall by {u.horizon}.
+        {:else}{isEal ? "Losses" : "Event losses"} barely change by {u.horizon}.{/if}
+      </strong>
+      Under <Term k={u.scenario} />,
+      {#if isEal}<Term k="eal">expected annual loss</Term>{:else}a <Term k={u.metric === "loss_rp100" ? "rp100" : "rp250"}
+          >{u.metric === "loss_rp100" ? "1-in-100" : "1-in-250"} year event</Term
+        >{/if} goes from {basePct.central.toFixed(2)}% of portfolio value today ({money(baseMoney, unit)}) to
+      {selPct.central.toFixed(2)}% in {u.horizon} ({money(sel.central, unit)}). Across climate models, damage curves and flood
+      defences it could be anywhere from {selPct.combinedLow.toFixed(2)}% to {selPct.combinedHigh.toFixed(2)}%.
+    </li>
+    <li>
+      <strong>
+        {#if exposed.length <= 10}Only {exposed.length} of {r.ids.length} holdings face any loss.
+        {:else if top10 >= 50}Ten plants carry {top10.toFixed(0)}% of the loss.
+        {:else}The loss is spread across {exposed.length} plants.{/if}
+      </strong>
+      {#if exposed.length > 10}{exposed.length} of {r.ids.length} holdings face any loss and the ten most exposed carry
+        {top10.toFixed(0)}%.{/if}
+      {#if leader}{leader.name} alone is {leader.share.toFixed(0)}%.{/if}
+      {#if hzTotal > 0}{HAZARD_NAMES[topHazard.h]} causes {((topHazard.now / hzTotal) * 100).toFixed(0)}% of it.{/if}
+      {#if r.flagged.size}{r.flagged.size} {r.flagged.size === 1 ? "asset" : "assets"}
+        <Term k="flagged">flagged for review</Term>{#if flaggedShare >= 0.005}{" "}{r.flagged.size === 1 ? "accounts" : "account"} for
+          {(flaggedShare * 100).toFixed(0)}% of the loss{/if}; check {r.flagged.size === 1 ? "it" : "them"} before relying on the
+        totals.{#if !u.includeFlagged}{" "}The credit finding below leaves them out.{/if}{/if}
+    </li>
+    {#if credit && Number.isFinite(credit.total)}
+      <li>
+        <strong>
+          {#if Math.abs(credit.transition) + Math.abs(credit.physical) < 0.1 * credit.total}Climate adds little to the credit loss.
+          {:else if credit.transition > credit.physical}The carbon transition, not physical damage, drives the climate part of the credit loss.
+          {:else}Physical climate change, not the carbon transition, drives the climate part of the credit loss.{/if}
+        </strong>
+        {u.loanBook === "constant" ? `Staying lent to these plants to ${CONSTANT_BOOK_END}` : "Over the loans' life"}, lenders can expect to lose
+        <Term k="bps">{bps(credit.total)} bps</Term> ({(credit.total / 100).toFixed(1)}% of the money lent, {money(credit.money, unit)}). About
+        {bps(credit.plain)} bps is ordinary credit risk at today's climate with no carbon price;
+        {#if u.transition === NONE}no <Term k="transition">transition</Term> scenario is selected, and{:else}the
+          {credit.name} <Term k="transition">transition</Term> {adds(credit.transition)} and{/if}
+        {scen} climate change {adds(credit.physical)}. Details in the Credit tab.
+      </li>
+    {/if}
+  </ol>
+</Panel>
+
 <Panel title="Numbers at a Glance" aside={word} icon="gauge">
   <KpiRows
     rows={[
       {
-        label: `${isEal ? "Annual" : "Event"} loss (${unit})`,
+        label: isEal ? `[[eal|Annual loss]] (${unit})` : `[[${u.metric === "loss_rp100" ? "rp100" : "rp250"}|Event loss]] (${unit})`,
         icon: "loss",
         value: money(sel.central),
-        note: isEal ? "Per year, central estimate" : "Sum over assets: upper bound",
+        note:
+          (isEal ? "Per year, central estimate" : "Sum over assets: upper bound") +
+          (Number.isFinite(trend) ? `; ${xfmt(trend)}× today's ${money(baseMoney)}` : ""),
       },
       {
         label: "Share of value",
         icon: "pct",
         value: `${selPct.central.toFixed(2)}%`,
-        note: `${signed(selPct.central - basePct.central, 2, " pp")} vs. today${flaggedShare >= 0.005 ? `, ${(flaggedShare * 100).toFixed(0)}% from flagged assets` : ""}`,
+        note:
+          `${signed(selPct.central - basePct.central, 2, " [[pp|pp]]")} vs. today` +
+          (isEal && selPct.central > 0 ? `; the portfolio's whole value every ${Math.round(100 / selPct.central).toLocaleString("en-US")} years` : "") +
+          (flaggedShare >= 0.005 ? `; ${(flaggedShare * 100).toFixed(0)}% from flagged assets` : ""),
       },
-      { label: "Range, all sources", icon: "range", value: `${selPct.combinedLow.toFixed(2)}–${selPct.combinedHigh.toFixed(2)}%` },
-      { label: "Assets with loss", icon: "pin", value: `${exposed.length} / ${r.ids.length}`, note: `Top 10 carry ${top10.toFixed(0)}%` },
-      { label: "Flagged for review", icon: "flag", value: `${r.flagged.size}` },
+      {
+        label: "[[uncertainty|Range, all sources]]",
+        icon: "range",
+        value: `${selPct.combinedLow.toFixed(2)}–${selPct.combinedHigh.toFixed(2)}%`,
+        note:
+          selPct.combinedLow > 0
+            ? `High end ${xfmt(selPct.combinedHigh / selPct.combinedLow)}× the low: treat the central figure as indicative`
+            : null,
+      },
+      {
+        label: "Assets with loss",
+        icon: "pin",
+        value: `${exposed.length} / ${r.ids.length}`,
+        note: `Top 10 carry ${top10.toFixed(0)}%${top10 >= 50 ? ": a few sites drive the result" : ""}`,
+      },
+      {
+        label: "[[flagged|Flagged for review]]",
+        icon: "flag",
+        value: `${r.flagged.size}`,
+        note: r.flagged.size ? "Check them in Review & Data Quality before relying on totals" : "None",
+      },
     ]}
   />
 </Panel>
@@ -198,12 +311,12 @@
     <Tiles
       items={[
         {
-          key: "Work Hours Lost",
+          key: "[[work_loss|Work Hours Lost]]",
           value: heat.wl ? signed(heat.wl.central, 1, " pp") : "n/a",
           note: heat.wl ? `Change to ${heat.wlH}, models ${signed(heat.wl.low, 1, " pp")} to ${signed(heat.wl.high, 1, " pp")}` : "No data for this horizon",
         },
         {
-          key: "Cooling Demand",
+          key: "[[cdd|Cooling Demand]]",
           value: heat.cdd ? signed(heat.cdd.central, 0, "%") : "n/a",
           note: heat.cdd ? `Change to ${u.horizon}, models ${signed(heat.cdd.low, 0, "%")} to ${signed(heat.cdd.high, 0, "%")}` : "No data for this horizon",
         },
@@ -242,5 +355,45 @@
   }
   :global(.panel .note) {
     margin: 0;
+  }
+  .findings {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 14px;
+    counter-reset: f;
+  }
+  .findings li {
+    counter-increment: f;
+    position: relative;
+    padding-left: 34px;
+    font-size: var(--t-sm);
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .findings li::before {
+    content: counter(f);
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: var(--t-xs);
+    font-weight: 600;
+    color: var(--on-accent);
+    background: var(--accent);
+  }
+  .findings strong {
+    display: block;
+    color: var(--ink);
+    font-family: var(--display);
+    font-size: var(--t-md);
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 2px;
   }
 </style>

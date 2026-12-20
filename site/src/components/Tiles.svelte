@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { plain } from "../lib/rich";
+  import Rich from "./Rich.svelte";
   export interface Tile {
     key: string;
     value: string;
@@ -12,11 +14,11 @@
 </script>
 
 <div class="tiles" style="--tv: min(28px, calc(100cqi / {(0.6 * longest).toFixed(2)}))">
-  {#each items as t (t.key)}
+  {#each items as t (plain(t.key))}
     <div class="tile" class:alert={t.alert}>
-      <div class="k">{t.key}</div>
+      <div class="k"><Rich text={t.key} /></div>
       <div class="vw"><div class="v num">{t.value}</div></div>
-      <div class="n">{t.note ?? ""}</div>
+      <div class="n"><Rich text={t.note ?? ""} /></div>
     </div>
   {/each}
 </div>

@@ -1,18 +1,29 @@
 <script lang="ts">
-  import Help from "./Help.svelte";
+  import type { Ui } from "../lib/state.svelte";
+  import AssumptionTip from "./AssumptionTip.svelte";
   let {
     label,
     value = $bindable(),
     options,
-    help = "",
-  }: { label: string; value: string; options: [string, string][]; help?: string } = $props();
+    explain = "",
+    sweep,
+  }: { label: string; value: string; options: [string, string][]; explain?: string; sweep?: keyof Ui } = $props();
   const id = `f-${Math.random().toString(36).slice(2, 9)}`;
+  let head = $state<HTMLElement>();
+  const names = $derived(new Map(options));
 </script>
 
 <div class="field">
-  <label for={id}>{label}</label>
-  {#if help}<Help text={help} id="{id}-help" />{/if}
-  <select {id} bind:value aria-describedby={help ? `${id}-help` : undefined}>
+  <div class="head" class:explained={!!explain} bind:this={head}>
+    <label for={id}>{label}</label>
+    {#if explain}<AssumptionTip
+        k={explain}
+        name={label}
+        zone={head}
+        sweep={sweep ? { key: sweep, values: options.map(([v]) => v), label: (v) => names.get(String(v)) ?? String(v) } : undefined}
+      />{/if}
+  </div>
+  <select {id} bind:value>
     {#each options as [v, text]}<option value={v}>{text}</option>{/each}
   </select>
 </div>
@@ -20,16 +31,13 @@
 <style>
   .field {
     display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 6px 8px;
+    gap: 6px;
   }
   label {
     font-size: var(--t-sm);
     color: var(--ink);
   }
   select {
-    grid-column: 1 / -1;
     width: 100%;
     min-width: 0;
     appearance: none;

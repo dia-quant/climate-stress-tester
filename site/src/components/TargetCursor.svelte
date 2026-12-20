@@ -8,7 +8,7 @@
 
   const TARGETS =
     'button:not(:disabled), a[href], summary, [role="tab"], .tile, .kpi, tbody tr, td[data-v], .segbar, .legend li, .chip';
-  const NATIVE = "input, select, textarea, [contenteditable]";
+  const NATIVE = "input, select, textarea, [contenteditable], .tip-pop";
 
   let root: HTMLDivElement;
   let visible = $state(false);

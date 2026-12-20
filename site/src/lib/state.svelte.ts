@@ -93,6 +93,28 @@ export const DEFAULT_UI: Ui = {
   includeFlagged: false,
 };
 
+/** Model assumptions from the controls (which show rates and shares in %). */
+export function toAssumptions(meta: Meta, u: Ui): Assumptions {
+  return {
+    ...meta.creditDefaults,
+    ltv: u.ltv,
+    sizing_dscr: u.sizing,
+    loan_tenor_years: u.tenor,
+    interest_rate: u.rate / 100,
+    tariff_per_mwh: u.tariff,
+    insured_share: u.insured / 100,
+    asset_life_years: u.life,
+    discount_rate: u.discount / 100,
+    carbon_pass_through: u.passContract / 100,
+    merchant_pass_through: u.passMarket / 100,
+    contracted_share: u.contracted / 100,
+    output_response: u.outputResponse,
+    loan_book: u.loanBook,
+  };
+}
+
+export const variantOf = (u: Pick<Ui, "dynamic" | "protection">) => `${u.dynamic ? "dyn" : "static"}-${u.protection}`;
+
 function fromUrl(): Partial<Ui> {
   const q = new URLSearchParams(location.search);
   const out: Partial<Ui> = {};
@@ -121,30 +143,11 @@ class AppState {
   loading = $state(true);
   ui = $state<Ui>({ ...DEFAULT_UI, ...fromUrl() });
 
-  variantName = $derived(`${this.ui.dynamic ? "dyn" : "static"}-${this.ui.protection}`);
+  variantName = $derived(variantOf(this.ui));
 
   results = $derived(this.base && this.variant ? new Results(this.base, this.variant) : null);
 
-  assumptions = $derived.by((): Assumptions | null => {
-    if (!this.meta) return null;
-    const u = this.ui;
-    return {
-      ...this.meta.creditDefaults,
-      ltv: u.ltv,
-      sizing_dscr: u.sizing,
-      loan_tenor_years: u.tenor,
-      interest_rate: u.rate / 100,
-      tariff_per_mwh: u.tariff,
-      insured_share: u.insured / 100,
-      asset_life_years: u.life,
-      discount_rate: u.discount / 100,
-      carbon_pass_through: u.passContract / 100,
-      merchant_pass_through: u.passMarket / 100,
-      contracted_share: u.contracted / 100,
-      output_response: u.outputResponse,
-      loan_book: u.loanBook,
-    };
-  });
+  assumptions = $derived(this.meta ? toAssumptions(this.meta, this.ui) : null);
 
   ctx = $derived(
     this.meta && this.base && this.variant && this.assumptions
@@ -208,7 +211,7 @@ class AppState {
 }
 
 const requests = new Map<string, Promise<unknown>>();
-function once<T>(path: string): Promise<T> {
+export function once<T>(path: string): Promise<T> {
   if (!requests.has(path)) {
     const p = getJson<T>(path);
     p.catch(() => requests.delete(path)); // a failed request can be retried

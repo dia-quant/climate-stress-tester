@@ -1,5 +1,7 @@
 <script lang="ts">
-  import Help from "./Help.svelte";
+  import { sliderPoints } from "../lib/impact";
+  import type { Ui } from "../lib/state.svelte";
+  import AssumptionTip from "./AssumptionTip.svelte";
   let {
     label,
     value = $bindable(),
@@ -7,7 +9,8 @@
     max,
     step = 1,
     format = (v: number) => String(v),
-    help = "",
+    explain = "",
+    sweep,
   }: {
     label: string;
     value: number;
@@ -15,15 +18,24 @@
     max: number;
     step?: number;
     format?: (v: number) => string;
-    help?: string;
+    explain?: string;
+    sweep?: keyof Ui;
   } = $props();
   const id = `f-${Math.random().toString(36).slice(2, 9)}`;
   const fill = $derived(((value - min) / (max - min)) * 100);
+  let head = $state<HTMLElement>();
 </script>
 
 <div class="field">
-  <label for={id}>{label}</label>
-  {#if help}<Help text={help} id="{id}-help" />{/if}
+  <div class="head" class:explained={!!explain} bind:this={head}>
+    <label for={id}>{label}</label>
+    {#if explain}<AssumptionTip
+        k={explain}
+        name={label}
+        zone={head}
+        sweep={sweep ? { key: sweep, values: sliderPoints(min, max, step, value), label: (v) => `at ${format(Number(v))}` } : undefined}
+      />{/if}
+  </div>
   <div class="row">
     <input
       {id}
@@ -33,7 +45,6 @@
       {step}
       bind:value
       aria-valuetext={format(value)}
-      aria-describedby={help ? `${id}-help` : undefined}
       style="--fill:{fill}%"
     />
     <output for={id} class="num">{format(value)}</output>
@@ -43,15 +54,12 @@
 <style>
   .field {
     display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    gap: 4px 8px;
+    gap: 4px;
   }
   label {
     font-size: var(--t-sm);
   }
   .row {
-    grid-column: 1 / -1;
     display: grid;
     grid-template-columns: 1fr 52px;
     align-items: center;

@@ -33,82 +33,19 @@
     </p>
   </div>
 
-  <div class="group" role="group" aria-labelledby="tb-defences">
-    <h2 id="tb-defences">Flood Defences</h2>
-    <Select
-      label="Default Flood Defences"
-      bind:value={u.protection}
-      options={entries(meta?.protectionModes)}
-      help="Applies where the portfolio gives no flood_protection_rp."
-    />
-    <Toggle
-      label="Defences Keep Their Height as Floods Worsen"
-      bind:checked={u.dynamic}
-      help="On: a defence built for today's 100-year flood protects against a less rare event in a wetter future. Off: it keeps its return period (understates climate change)."
-    />
-  </div>
-
-  <div class="group" role="group" aria-labelledby="tb-credit">
-    <h2 id="tb-credit">Credit Assumptions</h2>
-    <p class="hint">Used where the portfolio has no loan or earnings columns. Illustrative defaults.</p>
-    <details>
-      <summary>Loan Terms and Plant Economics</summary>
-      <div class="stack">
-        <Slider label="LTV Cap" bind:value={u.ltv} min={0.3} max={0.8} step={0.05} format={(v) => v.toFixed(2)} />
-        <Slider
-          label="Debt Sizing DSCR"
-          bind:value={u.sizing}
-          min={1.2}
-          max={2}
-          step={0.05}
-          format={(v) => `${v.toFixed(2)}×`}
-          help="Loans are sized to the lower of the LTV cap and what this DSCR supports."
-        />
-        <Slider
-          label="Loan Tenor (Years)"
-          bind:value={u.tenor}
-          min={5}
-          max={30}
-          help="Loans start today and amortise with level payments, so a 20-year loan is repaid by 2045."
-        />
-        <Slider label="Interest Rate (%)" bind:value={u.rate} min={4} max={15} step={0.5} format={(v) => v.toFixed(1)} />
-        <Slider
-          label="Power Tariff (per MWh)"
-          bind:value={u.tariff}
-          min={10}
-          max={300}
-          step={5}
-          help="In the portfolio currency. Applies to power plants."
-        />
-        <Slider label="Insured Share of Physical Damage (%)" bind:value={u.insured} min={0} max={100} step={5} />
-        <Slider
-          label="Remaining Asset Life (Years)"
-          bind:value={u.life}
-          min={5}
-          max={40}
-          help="Horizon over which annual climate costs are capitalised into the collateral haircut."
-        />
-        <Slider label="Discount Rate (%)" bind:value={u.discount} min={3} max={15} step={0.5} format={(v) => v.toFixed(1)} />
-      </div>
-    </details>
-    <Select
-      label="Loan Book Over Time"
-      bind:value={u.loanBook}
-      options={entries(meta?.loanBooks)}
-      help="Run-off: today's loans amortise and are gone at maturity (what this book will lose). Constant: the loans are refinanced at maturity instead of repaid, so each stays at its full amount to 2080 until it defaults (what staying lent to these plants costs as the climate changes)."
-    />
-    <Select
-      label="Transition Scenario"
-      bind:value={u.transition}
-      options={entries(meta?.transitions)}
-      help="NGFS Phase 5 (Nov 2024) carbon price path applied to plant emissions: the country's own path where NGFS reports it (India), the world path otherwise."
-    />
-    <Select
-      label="NGFS Model"
-      bind:value={u.carbonModel}
-      options={entries(meta?.carbonModels)}
-      help="The three NGFS models give different carbon prices and fossil generation for the same scenario. Prices and generation always come from the same model. The median picks, for each scenario, the model whose run gives the median lifetime loss for this portfolio."
-    />
+  <div class="group" role="group" aria-labelledby="tb-main">
+    <h2 id="tb-main">Assumptions</h2>
+    <p class="hint">
+      Most influential first: ordered by how far each can move lifetime credit loss. Hover or tap a name for what it
+      means, why you might change it and what that would reflect. Loan and plant figures are illustrative, used where
+      the portfolio has none.
+    </p>
+    <Select label="Transition Scenario" bind:value={u.transition} options={entries(meta?.transitions)} explain="transition" sweep="transition" />
+    <Slider label="Power Tariff (per MWh)" bind:value={u.tariff} min={10} max={300} step={5} explain="tariff" sweep="tariff" />
+    <Select label="Default Flood Defences" bind:value={u.protection} options={entries(meta?.protectionModes)} explain="protection" sweep="protection" />
+    <Select label="NGFS Model" bind:value={u.carbonModel} options={entries(meta?.carbonModels)} explain="carbonModel" sweep="carbonModel" />
+    <Slider label="Debt Sizing DSCR" bind:value={u.sizing} min={1.2} max={2} step={0.05} format={(v) => `${v.toFixed(2)}×`} explain="sizing" sweep="sizing" />
+    <Slider label="LTV Cap" bind:value={u.ltv} min={0.3} max={0.8} step={0.05} format={(v) => v.toFixed(2)} explain="ltv" sweep="ltv" />
     <Slider
       label="Pass-Through Under Long-Term Contracts (%)"
       bind:value={u.passContract}
@@ -116,36 +53,47 @@
       max={100}
       step={5}
       format={pc}
-      help="Share of carbon cost recovered from buyers on contracted sales, e.g. under change-in-law clauses in power purchase agreements. Recovery is often partial and late. Results are very sensitive to it."
+      explain="passContract"
+      sweep="passContract"
     />
-    <Slider
-      label="Pass-Through on Open-Market Sales (%)"
-      bind:value={u.passMarket}
-      min={0}
-      max={100}
-      step={5}
-      format={pc}
-      help="Share recovered on power sold in short-term markets, through higher exchange prices when fossil plants set the price."
-    />
-    <Slider
-      label="Share Sold Under Long-Term Contracts (%)"
-      bind:value={u.contracted}
-      min={0}
-      max={100}
-      format={pc}
-      help="Default 87%: short-term transactions were 13% of India's generation in 2024-25 (CERC, Report on Short-term Power Market in India 2024-25, Table 9)."
-    />
-    <Select
-      label="Fossil Plant Output"
-      bind:value={u.outputResponse}
-      options={entries(meta?.outputResponses)}
-      help="How plants share their fuel's falling generation in the NGFS scenario. Oldest first: plants close in order of commissioning year and the rest keep today's output. Equally: every plant runs less by the same share. Unchanged: plants keep today's output and pay carbon on it. In every case a plant that cannot cover its fixed costs retires."
-    />
-    <Toggle
-      label="Include Flagged Assets in Credit Totals"
-      bind:checked={u.includeFlagged}
-      help="Assets flagged for review carry implausibly high losses; by default they are reported separately rather than mixed into portfolio credit metrics."
-    />
+    <Slider label="Insured Share of Physical Damage (%)" bind:value={u.insured} min={0} max={100} step={5} format={pc} explain="insured" sweep="insured" />
+    <Slider label="Loan Tenor (Years)" bind:value={u.tenor} min={5} max={30} explain="tenor" sweep="tenor" />
+    <Select label="Loan Book Over Time" bind:value={u.loanBook} options={entries(meta?.loanBooks)} explain="loanBook" sweep="loanBook" />
+
+    <details>
+      <summary>Smaller Effects <span class="count">7</span></summary>
+      <div class="stack">
+        <Slider label="Discount Rate (%)" bind:value={u.discount} min={3} max={15} step={0.5} format={(v) => v.toFixed(1)} explain="discount" sweep="discount" />
+        <Slider
+          label="Share Sold Under Long-Term Contracts (%)"
+          bind:value={u.contracted}
+          min={0}
+          max={100}
+          format={pc}
+          explain="contracted"
+          sweep="contracted"
+        />
+        <Slider label="Remaining Asset Life (Years)" bind:value={u.life} min={5} max={40} explain="life" sweep="life" />
+        <Slider label="Interest Rate (%)" bind:value={u.rate} min={4} max={15} step={0.5} format={(v) => v.toFixed(1)} explain="rate" sweep="rate" />
+        <Select label="Fossil Plant Output" bind:value={u.outputResponse} options={entries(meta?.outputResponses)} explain="outputResponse" sweep="outputResponse" />
+        <Slider
+          label="Pass-Through on Open-Market Sales (%)"
+          bind:value={u.passMarket}
+          min={0}
+          max={100}
+          step={5}
+          format={pc}
+          explain="passMarket"
+          sweep="passMarket"
+        />
+        <Toggle label="Defences Keep Their Height as Floods Worsen" bind:checked={u.dynamic} explain="dynamic" sweep="dynamic" />
+      </div>
+    </details>
+  </div>
+
+  <div class="group" role="group" aria-labelledby="tb-report">
+    <h2 id="tb-report">Reporting</h2>
+    <Toggle label="Include Flagged Assets in Credit Totals" bind:checked={u.includeFlagged} explain="includeFlagged" />
   </div>
 </div>
 
@@ -198,6 +146,14 @@
     cursor: pointer;
     padding: 9px 12px;
     font-size: var(--t-sm);
+  }
+  .count {
+    margin-left: 4px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--raised);
+    color: var(--ink-2);
+    font-size: var(--t-xs);
   }
   .stack {
     display: grid;

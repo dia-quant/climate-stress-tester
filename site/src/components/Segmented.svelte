@@ -1,15 +1,25 @@
 <script lang="ts">
+  import AssumptionTip from "./AssumptionTip.svelte";
   let {
     label,
     value = $bindable(),
     options,
     hideLabel = false,
-  }: { label: string; value: string; options: [string, string][]; hideLabel?: boolean } = $props();
+    explain = "",
+  }: { label: string; value: string; options: [string, string][]; hideLabel?: boolean; explain?: string } = $props();
   const name = `g-${Math.random().toString(36).slice(2, 9)}`;
+  let head = $state<HTMLElement>();
 </script>
 
 <fieldset>
-  <legend class:visually-hidden={hideLabel}>{label}</legend>
+  {#if explain && !hideLabel}
+    <div class="head explained" bind:this={head}>
+      <legend>{label}</legend>
+      <AssumptionTip k={explain} name={label} zone={head} />
+    </div>
+  {:else}
+    <legend class:visually-hidden={hideLabel}>{label}</legend>
+  {/if}
   <div class="seg">
     {#each options as [v, text]}
       <label class:on={value === v}>
@@ -31,6 +41,17 @@
     font-size: var(--t-sm);
     margin-bottom: 6px;
     padding: 0;
+  }
+  .head legend {
+    margin: 0;
+    float: left; /* lets the legend sit in a flex row */
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
   }
   .seg {
     display: flex;

@@ -6,6 +6,7 @@
   import Select from "./components/Select.svelte";
   import Tabs from "./components/Tabs.svelte";
   import TargetCursor from "./components/TargetCursor.svelte";
+  import Term from "./components/Term.svelte";
   import Toolbar from "./components/Toolbar.svelte";
   import { money } from "./lib/format";
   import { creditLayer, heatLayer, holdingsPayload, lossLayers, reviewLayer } from "./lib/globe/build";
@@ -175,12 +176,12 @@
           </div>
         </div>
         <div class="filters">
-          <Select label="Scenario" bind:value={u.scenario} options={scenarioOptions} />
-          <Select label="Horizon" bind:value={u.horizon} options={[...meta.horizons].reverse().map((h): [string, string] => [h, h])} />
-          <Segmented label="Loss Metric" bind:value={u.metric} options={Object.entries(METRIC_TITLES) as [string, string][]} />
+          <Select label="Scenario" bind:value={u.scenario} options={scenarioOptions} explain="scenario" />
+          <Select label="Horizon" bind:value={u.horizon} options={[...meta.horizons].reverse().map((h): [string, string] => [h, h])} explain="horizon" />
+          <Segmented label="Loss Metric" bind:value={u.metric} options={Object.entries(METRIC_TITLES) as [string, string][]} explain="metric" />
         </div>
         <p class="scen-note">
-          {SCENARIO_NAMES[u.scenario]} reaches {meta.scenarios[u.scenario].warming} by 2100 (IPCC AR6 best estimate): {meta
+          <Term k={u.scenario} /> reaches {meta.scenarios[u.scenario].warming} by 2100 (IPCC AR6 best estimate): {meta
             .scenarios[u.scenario].ngfs}.
         </p>
       </section>

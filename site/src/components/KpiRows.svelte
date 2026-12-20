@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { plain } from "../lib/rich";
+  import Rich from "./Rich.svelte";
   export interface Kpi {
     label: string;
     icon: "loss" | "pct" | "range" | "pin" | "flag";
@@ -16,15 +18,15 @@
 </script>
 
 <dl class="kpis">
-  {#each rows as r (r.label)}
+  {#each rows as r (plain(r.label))}
     <div class="kpi">
       <dt>
         <svg viewBox="0 0 24 24" aria-hidden="true">{@html ICONS[r.icon]}</svg>
-        <span>{r.label}</span>
+        <span><Rich text={r.label} /></span>
       </dt>
       <dd>
         <span class="value num">{r.value}</span>
-        {#if r.note}<span class="note">{r.note}</span>{/if}
+        {#if r.note}<span class="note"><Rich text={r.note} /></span>{/if}
       </dd>
     </div>
   {/each}
