@@ -121,6 +121,27 @@ table.ledger {{ width: 100%; border-collapse: collapse; font-size: 12.5px; borde
 .kpi-label .term-def, .t-k .term-def {{ text-align: left; }}
 .kpi-label .term-def {{ left: auto; right: 0; }}
 .sr-only {{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }}
+/* Nerd mode: maths boxes and the top-down map */
+[class*="st-key-maths-"] {{ border: 1.5px dashed var(--rule) !important; border-radius: 0 !important;
+  background: rgba(0,0,0,.02); }}
+.maths-kicker {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 11px;
+  letter-spacing: .12em; text-transform: uppercase; color: var(--ink2); }}
+.maths-trail {{ font-size: 11.5px; color: var(--ink2); line-height: 1.5; }}
+.maths-trail b {{ color: var(--ink); }}
+.maths-title {{ font-family: 'Space Grotesk', system-ui, sans-serif; font-weight: 600; font-size: 15px;
+  margin: 4px 0 2px 0; }}
+.maths-answer {{ font-size: 13.5px; line-height: 1.6; color: var(--ink); }}
+.maths-label {{ font-size: 12px; color: var(--ink2); margin-top: 2px; }}
+[class*="st-key-maths-"] [data-testid="stMarkdownContainer"] .katex-display {{ overflow-x: auto; overflow-y: hidden;
+  padding: 2px 0; margin: 4px 0; }}
+[class*="st-key-maths-"] .katex-display > .katex {{ font-size: 1.02em; }}
+.maths-tree {{ border: 1px solid var(--hair); padding: 6px 0; margin: 10px 0 12px 0; }}
+.maths-row {{ display: flex; justify-content: space-between; gap: 12px; font-size: 13px; padding: 3px 12px; }}
+.maths-row .v {{ color: var(--ink2); white-space: nowrap; font-size: 12px; }}
+.maths-row.l0 {{ font-weight: 700; font-size: 14px; }}
+.maths-row.l1 {{ padding-left: 28px; }} .maths-row.l2 {{ padding-left: 44px; }} .maths-row.l3 {{ padding-left: 60px; }}
+.maths-row.l4 {{ padding-left: 76px; }} .maths-row.l5 {{ padding-left: 92px; }} .maths-row.l6 {{ padding-left: 108px; }}
+@media (max-width: 640px) {{ .maths-row .v {{ display: none; }} .maths-row {{ padding-right: 6px; }} }}
 /* Key findings */
 ol.findings {{ margin: 0; padding: 0; list-style: none; counter-reset: f; display: grid; gap: 14px; }}
 ol.findings li {{ counter-increment: f; position: relative; padding-left: 34px; font-size: 13.5px; line-height: 1.6;

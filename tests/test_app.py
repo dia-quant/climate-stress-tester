@@ -105,3 +105,14 @@ def test_broken_upload_shows_an_error_not_a_crash(monkeypatch, data, message):
     at.sidebar.radio[0].set_value("Upload Your Own (CSV)").run()
     assert not at.exception, [e.value for e in at.exception]
     assert any(message in e.value for e in at.error), [e.value for e in at.error]
+
+
+def test_nerd_mode_shows_the_maths_on_every_tab():
+    at = _app()
+    at.query_params["nerd"] = "1"
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    html = _html(at)
+    assert "The Maths, Top Down" in html and "maths-tree" in html
+    assert len(at.latex) > 40  # every panel's formulas render
+    assert "{{" not in html  # every placeholder is filled

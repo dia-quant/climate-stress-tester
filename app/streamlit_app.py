@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 APP_DIR = Path(__file__).resolve().parent
-HELPER_MODULES = ("glossary", "charts", "theme", "intro")  # the app's own modules next to this script
+HELPER_MODULES = ("glossary", "charts", "theme", "intro", "nerd")  # the app's own modules next to this script
 
 
 def _reload_code_if_changed() -> None:
@@ -56,6 +56,7 @@ ENGINE_VERSION = sys._stresstest_source_hash
 import charts  # noqa: E402
 import glossary  # noqa: E402
 import intro  # noqa: E402
+import nerd  # noqa: E402
 import theme  # noqa: E402
 
 from stresstest import PointCache, PortfolioError, quality, run, validate  # noqa: E402
@@ -205,6 +206,7 @@ with st.sidebar:
     if st.button("About This Tool", width="stretch"):
         st.session_state[intro.INTRO_KEY] = True
         st.rerun()
+    nerd.toggle()
     st.header("Portfolio")
     choice = st.radio("Portfolio", [*PORTFOLIOS, UPLOAD], index=linked_portfolio(), label_visibility="collapsed")
     if choice == UPLOAD:
@@ -575,6 +577,126 @@ def key_findings() -> str:
     return f'<ol class="findings"><li>{f1}</li><li>{f2}</li><li>{f3}</li></ol>'
 
 
+def nerd_values() -> dict[str, str]:
+    """Live numbers for nerd mode's placeholders, and a headline per step for its map (only when it is on)."""
+    if not nerd.enabled():
+        return {}
+
+    def total(m: str) -> pd.Series:
+        t = totals[(totals["hazard"] == TOTAL) & (totals["metric"] == m)]
+        return t[(t["scenario"] == scenario) & (t["horizon"] == horizon)].iloc[0]
+
+    def share(x: float) -> str:
+        return f"{x:.0%}" if x == x else "–"
+
+    v = {
+        "scen": charts.SCENARIO_NAMES[scenario],
+        "horizon": horizon,
+        "trans": TRANSITION_NAMES[transition],
+        "metric": "expected annual loss",
+        "defence_mode": PROTECTION_TITLES[protection]
+        + (", defences holding their height" if dynamic else ", defences raised in step"),
+        "flagged": str(result.review["asset_id"].nunique()),
+    }
+    eal = total("eal")
+    v["eal"], v["eal_pct"] = fmt_money(eal.central, unit), f"{eal.central_pct:.2f}%"
+    rp = 250 if metric == "loss_rp250" else 100
+    v["rp"], v["event"] = f"1-in-{rp}", fmt_money(total(f"loss_rp{rp}").central, unit)
+    v["central_pct"] = f"{sel_total.central_pct:.2f}%"
+    v["comb_lo"], v["comb_hi"] = f"{sel_total.combined_low_pct:.2f}%", f"{sel_total.combined_high_pct:.2f}%"
+    w = exposed["central"] / exposed["central"].sum() if len(exposed) else pd.Series(dtype=float)
+    hhi = float((w**2).sum()) if len(w) else float("nan")
+    v["hhi"] = f"{hhi:.3f}" if hhi == hhi else "–"
+    v["n_eff"] = f"{1 / hhi:.1f}" if hhi == hhi else "–"
+    v["n_exposed"], v["top10"] = str(len(exposed)), f"{top10_share:.0f}%"
+    v["cdd"], v["wl"] = "n/a", "n/a (reported to 2050)"
+    if result.heat is not None and len(result.heat.totals):
+        ht = result.heat.totals.set_index(["scenario", "horizon", "metric"])
+        if (scenario, horizon, "cdd_change_pct") in ht.index:
+            x = float(ht.loc[(scenario, horizon, "cdd_change_pct"), "central"])
+            v["cdd"] = f"{'+' if x >= 0 else '−'}{abs(x):.0f}%"
+        if (scenario, horizon, "work_loss_change_pp") in ht.index:
+            x = float(ht.loc[(scenario, horizon, "work_loss_change_pp"), "central"])
+            v["wl"] = f"{'+' if x >= 0 else '−'}{abs(x):.1f} pp"
+
+    pc = portfolio_credit(credit, credit_excluded).set_index(["scenario", "horizon"])
+    now, fut = pc.loc[("baseline", "baseline")], pc.loc[(scenario, horizon)]
+    ls = life.loc[scenario]
+    v["life_bps"], v["life_money"] = f"{ls['lifetime_el_bps']:,.0f}", fmt_money(float(ls["lifetime_el"]), unit)
+    v["life_pd"] = share(float(ls["lifetime_pd"]))
+    used = credit["ngfs_model"].dropna()
+    v["model"] = str(used.iloc[0]) if len(used) else "none (no transition scenario)"
+    v["ead_today"] = fmt_money(float(now["ead"]), unit)
+    loans_live = int(fut["loans"])
+    any_live = loans_live > 0
+    v["loans"], v["breaches"] = str(loans_live), str(int(fut["event_breaches"]))
+    v["dscr_line"] = (
+        f"In {horizon}, {int(fut['dscr_below_1'])} of the {loans_live} loans still outstanding cannot cover their "
+        "payments in an average year (DSCR below 1×)."
+        if any_live
+        else f"Today's loans are all repaid before {horizon}, so the year-by-year path below carries the risk."
+    )
+    v["phys_cost"], v["trans_cost"] = (
+        fmt_money(float(fut["physical_cost"]), unit),
+        fmt_money(float(fut["transition_cost"]), unit),
+    )
+    v["carbon_cost"], v["util"] = fmt_money(float(fut["carbon_cost"]), unit), share(float(fut["fossil_utilisation"]))
+    v["retired"], v["outstanding"] = str(int(fut["retired"])), share(float(fut["outstanding_share"]))
+    live = credit[
+        (credit["scenario"] == scenario)
+        & (credit["horizon"] == horizon)
+        & credit["outstanding"]
+        & ~credit["asset_id"].isin(credit_excluded)
+    ]
+    ead = float(live["ead"].sum())
+    v["lgd"] = share(float((live["lgd"] * live["ead"]).sum()) / ead) if ead > 0 else "none outstanding"
+    table = (
+        migration(credit, scenario, horizon, credit_excluded)
+        if any_live
+        else lifetime_migration(credit, life_loans, scenario, credit_excluded)
+    )
+    m = table.to_numpy()
+    v["downgraded"] = str(int(sum(m[j, k] for j in range(m.shape[0]) for k in range(m.shape[1]) if k > j)))
+    v["migration_when"] = (
+        f"in {charts.SCENARIO_NAMES[scenario]} {horizon}" if any_live else "at their worst before repayment"
+    )
+    total_bps = float(ls["lifetime_el_bps"])
+    plain = float(life.loc[TODAY_CLIMATE, "lifetime_el_bps"])
+    phys_only = physical_only_bps()
+
+    def signed(x: float) -> str:
+        return f"{'+' if x >= 0 else '−'}{abs(x):,.0f}"
+
+    v["plain"], v["d_phys"], v["d_trans"] = f"{plain:,.0f}", signed(phys_only - plain), signed(total_bps - phys_only)
+    heads = {
+        "lifetime": f"{v['life_bps']} bps",
+        "pd": f"{v['life_pd']} lifetime",
+        "migration": f"{v['downgraded']} downgraded",
+        "dscr": f"{v['breaches']} event-year breaches",
+        "loan": v["ead_today"],
+        "cost": f"{v['phys_cost']} + {v['trans_cost']}",
+        "eal": f"{v['eal']} ({v['eal_pct']})",
+        "damage": "JRC, Eberenz",
+        "defences": PROTECTION_TITLES[protection].split(" (")[0],
+        "uncertainty": f"{v['comb_lo']}–{v['comb_hi']}",
+        "concentration": f"N_eff {v['n_eff']}",
+        "flags": f"{v['flagged']} flagged",
+        "event": v["event"],
+        "downtime": "days a year",
+        "heat": f"CDD {v['cdd']}",
+        "transition": v["trans_cost"],
+        "ngfs_model": v["model"],
+        "sensitivity": "8 × 4 runs",
+        "lgd": v["lgd"],
+        "ead": f"{v['outstanding']} outstanding",
+        "globe": "website only",
+    }
+    v.update({f"h_{k}": x for k, x in heads.items()})
+    return v
+
+
+NERD = nerd_values()
+
 tab_dash, tab_credit, tab_assets, tab_detail, tab_heat, tab_review, tab_method = st.tabs(
     ["Dashboard", "Credit", "Assets", "Asset Detail", "Heat", "Review & Data Quality", "Method"]
 )
@@ -582,9 +704,14 @@ tab_dash, tab_credit, tab_assets, tab_detail, tab_heat, tab_review, tab_method =
 # --------------------------------------------------------------------------- Dashboard
 
 with tab_dash:
+    if nerd.enabled():
+        with st.container(border=True, key="panel-maths-map"):
+            theme.panel_header("The Maths, Top Down", "Nerd Mode")
+            nerd.tree(NERD)
     with st.container(border=True, key="panel-findings"):
         theme.panel_header("Key Findings", f"{charts.SCENARIO_NAMES[scenario]} · {horizon}")
         st.markdown(key_findings(), unsafe_allow_html=True)
+        nerd.block(["lifetime"], NERD, key="findings")
     row1_left, row1_right = st.columns([5, 7], gap="small")
     with row1_left, st.container(border=True, key="panel-glance"):
         theme.panel_header("Numbers at a Glance", metric_word)
@@ -638,6 +765,7 @@ with tab_dash:
                 ),
             ]
         )
+        nerd.block(["eal" if is_eal else "event", "uncertainty", "concentration"], NERD, key="glance")
 
     with row1_right, st.container(border=True, key="panel-breakdown"):
         theme.panel_header("Loss Breakdown", f"{charts.SCENARIO_NAMES[scenario]} · {horizon}")
@@ -700,6 +828,7 @@ with tab_dash:
                 '<div class="note">Each bar varies one assumption; the black tick is the central estimate.</div>',
                 unsafe_allow_html=True,
             )
+        nerd.block(["damage", "uncertainty"], NERD, key="breakdown")
 
     row2_left, row2_right = st.columns([7, 5], gap="small")
     with row2_left, st.container(border=True, key="panel-map"):
@@ -709,6 +838,7 @@ with tab_dash:
         # Zoom is chosen for a narrow panel, so every asset stays in view on smaller screens.
         st.pydeck_chart(charts.asset_map(m, metric_word.lower(), width=330), height=540)
         st.markdown(charts.map_legend_html(metric_word), unsafe_allow_html=True)
+        nerd.block(["eal"], NERD, key="map")
     with row2_right, st.container(border=True, key="panel-ledger"):
         theme.panel_header("Most Exposed Assets")
         top = sel_assets.sort_values("central", ascending=False)
@@ -740,6 +870,7 @@ with tab_dash:
             tight=True,
         )
         st.markdown('<div class="note" style="margin-top:6px">Red: flagged for review.</div>', unsafe_allow_html=True)
+        nerd.block(["concentration", "flags"], NERD, key="ledger")
 
     row3_left, row3_right = st.columns([7, 5], gap="small")
     with row3_left, st.container(border=True, key="panel-time"):
@@ -768,6 +899,7 @@ with tab_dash:
                 hide_index=True,
                 width="stretch",
             )
+        nerd.block(["uncertainty", "defences"], NERD, key="time")
     with row3_right, st.container(border=True, key="panel-heat"):
         theme.panel_header("Heat", "Operating Cost Pressure")
         if result.heat is not None and len(result.heat.totals):
@@ -811,6 +943,7 @@ with tab_dash:
             )
         else:
             st.markdown('<div class="note">No heat results.</div>', unsafe_allow_html=True)
+        nerd.block(["heat"], NERD, key="heat")
 
 # --------------------------------------------------------------------------- Credit
 
@@ -906,6 +1039,8 @@ with tab_credit:
         ]
     )
 
+    nerd.block(["lifetime", "cost", "transition"], NERD, key="credit-tiles")
+
     k1, k2 = st.columns([5, 7], gap="small")
     with k1, st.container(border=True, key="panel-migration"):
         rating_note = theme.rich(
@@ -952,6 +1087,7 @@ with tab_credit:
                 "project finance bank loans (Moody's, 1983–2018).</div>",
                 unsafe_allow_html=True,
             )
+        nerd.block(["pd", "migration"], NERD, key="migration")
     with k2, st.container(border=True, key="panel-el-time"):
         theme.panel_header(
             "Expected Credit Loss by Year",
@@ -977,6 +1113,7 @@ with tab_credit:
             + "Dashed: today's physical climate and no transition.</div>",
             unsafe_allow_html=True,
         )
+        nerd.block(["ead", "lifetime"], NERD, key="el-time")
 
     with st.container(border=True, key="panel-transition-sensitivity"):
         theme.panel_header(
@@ -1021,6 +1158,7 @@ with tab_credit:
             ),
             unsafe_allow_html=True,
         )
+        nerd.block(["sensitivity", "ngfs_model", "transition"], NERD, key="transition-sensitivity")
 
     with st.container(border=True, key="panel-credit-loans"):
         theme.panel_header(
@@ -1069,6 +1207,7 @@ with tab_credit:
             "today's climate. Red: downgraded two notches or more, or DSCR below 1.0× in some year.</div>",
             unsafe_allow_html=True,
         )
+        nerd.block(["lifetime"], NERD, key="credit-loans")
 
     with st.container(border=True, key="panel-credit-basis"):
         theme.panel_header("Basis")
@@ -1135,6 +1274,7 @@ with tab_credit:
             + "</ul>",
             unsafe_allow_html=True,
         )
+        nerd.block(["loan", "dscr", "lgd"], NERD, key="credit-basis")
 
 # --------------------------------------------------------------------------- Assets
 
@@ -1148,6 +1288,7 @@ with tab_assets:
             config=PLOTLY_CONFIG,
         )
         st.markdown('<div class="note">Red: flagged for review.</div>', unsafe_allow_html=True)
+        nerd.block(["concentration"], NERD, key="conc")
     with c2, st.container(border=True, key="panel-hazard-assets"):
         theme.panel_header("By Hazard, Top Assets", "% of Value")
         hz_assets = assets[
@@ -1168,6 +1309,7 @@ with tab_assets:
             numeric={1, 2, 3},
             raw_html={0},
         )
+        nerd.block(["damage"], NERD, key="hazard-assets")
     st.markdown('<div class="panel-h" style="margin-top:18px"><span>All Assets</span></div>', unsafe_allow_html=True)
     table = sel_assets.merge(portfolio[["asset_id", "region", "country", "value"]], on="asset_id")
     table = table[
@@ -1311,6 +1453,7 @@ with tab_detail:
         )
         title = "Why This Asset Is Flagged" if is_flagged else exp["headline"]
         theme.callout(title, exp["points"], exp["actions"] if is_flagged else [], calm=not is_flagged)
+        nerd.block(["eal", "event"], NERD, key="asset-head")
 
     c1, c2 = st.columns([7, 5], gap="small")
     with c1, st.container(border=True, key="panel-asset-heat"):
@@ -1329,6 +1472,7 @@ with tab_detail:
             "Event-loss rows show the damage from a single flood of that rarity.</div>",
             unsafe_allow_html=True,
         )
+        nerd.block(["eal", "uncertainty"], NERD, key="asset-heat")
     with c2, st.container(border=True, key="panel-asset-checks"):
         theme.panel_header("Checks")
         theme.ledger(
@@ -1340,6 +1484,7 @@ with tab_detail:
             numeric={1},
             raw_html={0, 1},
         )
+        nerd.block(["flags"], NERD, key="asset-checks")
 
     with st.container(border=True, key="panel-asset-credit"):
         theme.panel_header("Credit", f"{charts.SCENARIO_NAMES[scenario]} {horizon} · {TRANSITION_NAMES[transition]}")
@@ -1412,6 +1557,7 @@ with tab_detail:
             )
         else:
             st.markdown('<div class="note">No credit result for this asset.</div>', unsafe_allow_html=True)
+        nerd.block(["dscr", "lgd"], NERD, key="asset-credit")
 
     cols = st.columns(2, gap="small")
     for col, hazard in zip(cols, [RIVERINE, COASTAL]):
@@ -1452,6 +1598,7 @@ with tab_detail:
                     "flood the defence can no longer hold back.</div>",
                     unsafe_allow_html=True,
                 )
+            nerd.block(["defences", "damage"], NERD, key=f"depth-{hazard}")
 
     if result.heat is not None:
         h = result.heat.assets[result.heat.assets["asset_id"] == asset_id].set_index(["scenario", "horizon", "metric"])
@@ -1484,6 +1631,7 @@ with tab_detail:
                         ),
                     ]
                 )
+                nerd.block(["downtime", "heat"], NERD, key="asset-heatstress")
 
 # --------------------------------------------------------------------------- Heat
 
@@ -1567,6 +1715,7 @@ with tab_heat:
                         hide_index=True,
                         width="stretch",
                     )
+                nerd.block(["heat"], NERD, key=f"{key}")
         money = ht[ht["metric"].isin(["labour_cost_increase", "cooling_cost_increase"])]
         with st.container(border=True, key="panel-heat-notes"):
             theme.panel_header("Reading These Numbers")
@@ -1603,6 +1752,7 @@ with tab_heat:
                     ],
                     numeric={3, 4},
                 )
+            nerd.block(["heat", "downtime"], NERD, key="heat-notes")
 
 # --------------------------------------------------------------------------- Review & data quality
 
@@ -1660,6 +1810,7 @@ with tab_review:
             theme.ledger(["Check", "What It Tests"], [[t, d] for t, d in quality.CHECKS.values()], numeric=set())
         with st.expander("Show All Assets"):
             theme.matrix(columns, qmatrix.to_dict("records"), flagged_ids)
+        nerd.block(["flags"], NERD, key="matrix")
 
     c1, c2 = st.columns([1, 1], gap="small")
     with c1, st.container(border=True, key="panel-defences"):
@@ -1693,6 +1844,7 @@ with tab_review:
             "improvement to the result.</div>",
             unsafe_allow_html=True,
         )
+        nerd.block(["defences"], NERD, key="defences")
     with c2, st.container(border=True, key="panel-flag-reasons"):
         theme.panel_header("Flagged Assets", "Highest annual loss in any scenario")
         flagged = qmatrix[qmatrix["asset_id"].isin(flagged_ids)].sort_values("worst_pct", ascending=False)
@@ -1720,6 +1872,7 @@ with tab_review:
             )
         else:
             st.markdown('<div class="note">No assets flagged.</div>', unsafe_allow_html=True)
+        nerd.block(["flags"], NERD, key="flag-reasons")
 
     with st.expander("Audit Detail (Raw Messages)"):
         st.dataframe(result.review.rename(columns=str.title), hide_index=True, width="stretch")
