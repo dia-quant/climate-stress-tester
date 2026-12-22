@@ -84,16 +84,16 @@
   }
 </script>
 
-<Panel title="Concentration" aside="{word}, {unit} millions" icon="bars">
+<Panel maths={["concentration"]} title="Concentration" aside="{word}, {unit} millions" icon="bars">
   <Chart label="Top 15 holdings by {word}, {unit} millions" height={Math.max(260, 26 * conc.length + 40)} make={(w) => concentration(conc, w, { unit })} />
   <p class="note">Red: flagged for review.</p>
 </Panel>
 
-<Panel title="By Hazard, Top Assets" aside="% of value" icon="layers">
+<Panel maths={["damage"]} title="By Hazard, Top Assets" aside="% of value" icon="layers">
   <Ledger caption="Loss by hazard for the top 15 holdings" headers={["Asset", "Coastal", "Riverine", "Wind"]} numeric={[1, 2, 3]} rows={byHazard} tight />
 </Panel>
 
-<Panel title="All Assets" aside={word} icon="list">
+<Panel maths={["eal", "flags"]} title="All Assets" aside={word} icon="list">
   <DataTable
     caption="All holdings"
     rows={table}

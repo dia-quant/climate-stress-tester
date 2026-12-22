@@ -1,0 +1,627 @@
+{
+ "version": 1,
+ "nodes": [
+  {
+   "id": "lifetime",
+   "parent": null,
+   "title": "Lifetime Expected Credit Loss",
+   "answer": "Lenders can expect to lose {{life_bps}} bps of today's lending ({{life_money}}) over the loans' life under {{scen}} with {{trans}}: each year's chance of default, times the share lost, times the balance still owed, added up for as long as the loan survives.",
+   "tex": "\\mathrm{EL}^{\\text{life}}_i=\\sum_{t=2025}^{T_i} S_{i,t}\\,\\mathrm{PD}_{i,t}\\,\\mathrm{LGD}_{i,t}\\,B_{i,t}\\,(1+r_i)^{-(t-2024)}",
+   "more": [
+    {
+     "label": "Survival: the loan has not defaulted before year t",
+     "tex": "S_{i,t}=\\prod_{s=2025}^{t-1}\\left(1-\\mathrm{PD}_{i,s}\\right),\\qquad S_{i,2025}=1"
+    },
+    {
+     "label": "Lifetime default probability",
+     "tex": "\\mathrm{PD}^{\\text{life}}_i=1-\\prod_{t}\\left(1-\\mathrm{PD}_{i,t}\\right)"
+    },
+    {
+     "label": "Portfolio figure in basis points of today's exposure",
+     "tex": "\\mathrm{EL}^{\\text{life}}_{\\text{bps}}=10^{4}\\times\\frac{\\sum_i \\mathrm{EL}^{\\text{life}}_i}{\\sum_i B_{i,2025}}"
+    },
+    {
+     "label": "Attribution used in Key Findings (stepwise, order matters)",
+     "tex": "\\underbrace{\\mathrm{EL}(\\text{today},\\varnothing)}_{\\text{ordinary: }{{plain}}}+\\underbrace{\\Delta_{\\text{climate}}}_{{{d_phys}}}+\\underbrace{\\Delta_{\\text{transition}}}_{{{d_trans}}}"
+    }
+   ],
+   "symbols": [
+    {
+     "tex": "i",
+     "text": "a loan (one per asset)"
+    },
+    {
+     "tex": "t",
+     "text": "calendar year"
+    },
+    {
+     "tex": "T_i",
+     "text": "maturity (or 2080 for a constant book)"
+    },
+    {
+     "tex": "B_{i,t}",
+     "text": "balance owed at the start of year t"
+    },
+    {
+     "tex": "r_i",
+     "text": "the loan's interest rate, also its discount rate"
+    },
+    {
+     "tex": "\\mathrm{PD}_{i,t},\\ \\mathrm{LGD}_{i,t}",
+     "text": "that year's default probability and loss given default (below)"
+    }
+   ],
+   "notes": [
+    "A discrete-time hazard model: each year is a Bernoulli trial with probability PD, and survival multiplies the complements. Defaults are independent across years given the cost path.",
+    "Physical cost is interpolated linearly between 2025, 2030, 2050 and 2080 and held after; transition cost is read on the NGFS five-year grid and interpolated.",
+    "The reference path, today's climate, holds today's physical cost flat with no transition. Ordinary credit risk is that path; the climate step adds the scenario's physical cost with no transition; the transition step adds the carbon path on top. Another order would split the total differently.",
+    "Constant book: B is the original principal every year to 2080; defaulted loans are not replaced, so survival weighting still caps the loss at the loan."
+   ],
+   "sources": [
+    "Discrete-time survival: standard credit-risk practice (e.g. IFRS 9 lifetime ECL)."
+   ],
+   "code": "stresstest/credit.py: lifetime_credit, portfolio_lifetime"
+  },
+  {
+   "id": "pd",
+   "parent": "lifetime",
+   "title": "Default Probability From the Rating",
+   "answer": "Over the loans' life the book's exposure-weighted chance of default is {{life_pd}}. {{dscr_line}} Each year, a loan's DSCR maps to a rating and the rating to a one-year PD from Moody's history.",
+   "tex": "\\mathrm{PD}_{i,t}=\\mathrm{PD}\\!\\left(g(\\mathrm{DSCR}_{i,t})\\right),\\quad g(x)=\\begin{cases}\\text{A}&x\\ge 2.00\\\\ \\text{BBB}&x\\ge 1.60\\\\ \\text{BB}&x\\ge 1.35\\\\ \\text{B}&x\\ge 1.15\\\\ \\text{CCC}&x\\ge 1.00\\\\ \\text{CC}&\\text{otherwise}\\end{cases}",
+   "more": [
+    {
+     "label": "One-year PD by rating (Moody's 1983–2006 averages)",
+     "tex": "\\mathrm{PD}=\\{0.02\\%,\\ 0.21\\%,\\ 1.27\\%,\\ 5.26\\%,\\ 17.14\\%,\\ 33.64\\%\\}\\ \\text{for A … CC}"
+    }
+   ],
+   "symbols": [
+    {
+     "tex": "g(\\cdot)",
+     "text": "the master scale: a step function from DSCR to rating"
+    }
+   ],
+   "notes": [
+    "A step function, so PD jumps at thresholds: a small cost change near a boundary can move a loan a full notch.",
+    "The DSCR thresholds are a stated judgement, not estimated; the PDs are Moody's long-run one-year default rates for the matching letter rating (A = A, BBB = Baa, BB = Ba, B = B, CCC = Caa, CC = Ca-C).",
+    "Check: a loan sized at 1.5× starts at BB, PD 1.27%, close to Moody's 1.08% first-year default rate for project finance bank loans (1983–2018)."
+   ],
+   "sources": [
+    "Moody's, Corporate Default and Recovery Rates 1920–2006, Exhibit 25.",
+    "Moody's, Default and Recovery Rates for Project Finance Bank Loans 1983–2018 (2020)."
+   ],
+   "code": "stresstest/credit.py: DSCR_SCALE, grade_for"
+  },
+  {
+   "id": "migration",
+   "parent": "pd",
+   "title": "Rating Migration",
+   "answer": "{{downgraded}} loans are rated lower {{migration_when}} than today. The matrix counts loans by today's rating (rows) and the scenario's (columns).",
+   "tex": "M_{jk}=\\#\\{\\,i:\\ g(\\mathrm{DSCR}^{\\text{today}}_i)=j,\\ g(\\mathrm{DSCR}^{\\text{scen}}_i)=k\\,\\}",
+   "more": [
+    {
+     "label": "Downgrades sit right of the diagonal",
+     "tex": "\\text{downgraded}=\\sum_{k>j}M_{jk}"
+    }
+   ],
+   "symbols": [],
+   "notes": [
+    "When every loan is repaid before the horizon, the columns use each loan's worst rating in any year before repayment instead."
+   ],
+   "sources": [],
+   "code": "stresstest/credit.py: migration, lifetime_migration"
+  },
+  {
+   "id": "dscr",
+   "parent": "pd",
+   "title": "Debt Service Coverage",
+   "answer": "A loan's DSCR is what the plant earns after climate and carbon costs, divided by what it owes that year. Climate risk enters the credit model only through this ratio (and the collateral haircut).",
+   "tex": "\\mathrm{DSCR}_{i,t}=\\frac{\\mathrm{EBITDA}_i-C^{\\text{phys}}_{i,t}-C^{\\text{trans}}_{i,t}}{P_i}",
+   "more": [
+    {
+     "label": "Stress year: the 1-in-100 year event instead of the average",
+     "tex": "\\mathrm{DSCR}^{\\text{event}}_{i}=\\frac{\\mathrm{EBITDA}_i-\\max\\!\\left(C^{100}_{i},C^{\\text{phys}}_{i}\\right)-C^{\\text{trans}}_{i}}{P_i}"
+    },
+    {
+     "label": "1-in-100 year breaches (the Credit tile)",
+     "tex": "\\#\\{\\,i:\\ \\mathrm{DSCR}^{\\text{event}}_i<1\\,\\}={{breaches}}"
+    }
+   ],
+   "symbols": [
+    {
+     "tex": "P_i",
+     "text": "level annual debt service"
+    },
+    {
+     "tex": "C^{100}_i",
+     "text": "damage and downtime in the 1-in-100 year event, net of insurance"
+    }
+   ],
+   "notes": [
+    "EBITDA for a power plant is capacity × capacity factor × 8,760 h × tariff × EBITDA margin (by fuel); other assets earn a yield on value. Portfolio columns override."
+   ],
+   "sources": [],
+   "code": "stresstest/credit.py: credit_metrics"
+  },
+  {
+   "id": "loan",
+   "parent": "dscr",
+   "title": "Loan Size and Repayments",
+   "answer": "Loans are sized as a project-finance lender would: the smaller of a loan-to-value cap and what the plant's cash flow can service at the target DSCR. Today's exposure is {{ead_today}}.",
+   "tex": "L_i=\\min\\!\\left(\\lambda V_i,\\ \\frac{\\mathrm{EBITDA}_i\\ a(r,n)}{\\mathrm{DSCR}^{*}}\\right),\\qquad P_i=\\frac{L_i}{a(r,n)}",
+   "more": [
+    {
+     "label": "Annuity factor",
+     "tex": "a(r,n)=\\frac{1-(1+r)^{-n}}{r}"
+    },
+    {
+     "label": "Balance after k years of level payments",
+     "tex": "B_{i,k}=P_i\\,a(r,\\,n-k)\\ \\ (0\\le k<n),\\qquad B_{i,k}=0\\ \\ (k\\ge n)"
+    }
+   ],
+   "symbols": [
+    {
+     "tex": "\\lambda",
+     "text": "LTV cap"
+    },
+    {
+     "tex": "V_i",
+     "text": "asset value"
+    },
+    {
+     "tex": "\\mathrm{DSCR}^{*}",
+     "text": "sizing DSCR"
+    },
+    {
+     "tex": "n",
+     "text": "tenor in years"
+    }
+   ],
+   "notes": [
+    "Every loan therefore starts bankable (DSCR ≥ the sizing target), so any downgrade is caused by climate or carbon costs."
+   ],
+   "sources": [],
+   "code": "stresstest/credit.py: loan_book, annuity_factor, remaining_balance"
+  },
+  {
+   "id": "cost",
+   "parent": "dscr",
+   "title": "Annual Climate and Carbon Cost",
+   "answer": "In {{horizon}} the book's plants face {{phys_cost}} a year of physical cost and {{trans_cost}} of transition cost.",
+   "tex": "C_{i,t}=C^{\\text{phys}}_{i,t}+C^{\\text{trans}}_{i,t}",
+   "more": [
+    {
+     "label": "Physical: expected damage net of insurance, plus earnings lost while offline",
+     "tex": "C^{\\text{phys}}_{i,t}=(1-\\iota_i)\\,\\mathrm{EAL}_{i,t}+D_{i,t}\\,\\frac{\\Pi_i}{365}\\,u_{i,t}"
+    }
+   ],
+   "symbols": [
+    {
+     "tex": "\\iota_i",
+     "text": "insured share"
+    },
+    {
+     "tex": "D_{i,t}",
+     "text": "days offline a year (flood, heat, drought), capped at 365"
+    },
+    {
+     "tex": "\\Pi_i",
+     "text": "contribution margin: revenue less fuel"
+    },
+    {
+     "tex": "u_{i,t}",
+     "text": "utilisation relative to today"
+    }
+   ],
+   "notes": [],
+   "sources": [],
+   "code": "stresstest/credit.py: credit_metrics"
+  },
+  {
+   "id": "eal",
+   "parent": "cost",
+   "title": "Expected Annual Loss",
+   "answer": "Portfolio {{metric}} under {{scen}} {{horizon}} is {{eal}} ({{eal_pct}} of value): the area under each asset's loss-exceedance curve, added across assets.",
+   "tex": "\\mathrm{EAL}=\\int_0^1 L(p)\\,dp\\ \\approx\\ \\sum_{k=1}^{K-1}\\frac{L_k+L_{k+1}}{2}\\,(p_k-p_{k+1})\\;+\\;L_K\\,p_K",
+   "more": [
+    {
+     "label": "Exceedance probability of a return period",
+     "tex": "p_k=\\frac{1}{T_k},\\qquad T\\in\\{2,5,10,25,50,100,250,500,1000\\}"
+    },
+    {
+     "label": "Defences remove events below the standard T* (log-interpolated cut-off)",
+     "tex": "L(T^{*})=L_{k-1}+\\frac{\\ln T^{*}-\\ln T_{k-1}}{\\ln T_k-\\ln T_{k-1}}\\,(L_k-L_{k-1})"
+    },
+    {
+     "label": "Portfolio and hazards",
+     "tex": "\\mathrm{EAL}_{\\text{portfolio}}=\\sum_i\\sum_{h\\in\\{\\text{riverine},\\text{coastal},\\text{wind}\\}}\\mathrm{EAL}_{i,h}"
+    }
+   ],
+   "symbols": [],
+   "notes": [
+    "Trapezoidal rule in probability space. Tail assumptions: events rarer than 1-in-1000 cost the same as it (flat tail); events more frequent than 1-in-2 cost nothing.",
+    "Wind uses return periods 10–1000 years from IRIS."
+   ],
+   "sources": [
+    "Aqueduct Floods v2 (WRI); IRIS (Sparks & Toumi, 2024)."
+   ],
+   "code": "stresstest/eal.py: expected_annual_loss"
+  },
+  {
+   "id": "damage",
+   "parent": "eal",
+   "title": "From Hazard to Damage",
+   "answer": "Each event's loss is the asset's damageable value times a damage fraction that rises with flood depth or wind speed.",
+   "tex": "L_{i,k}=V_i\\,s_i\\,f_{c,r}\\!\\left(d_{i,k}\\right)",
+   "more": [
+    {
+     "label": "Wind (Eberenz et al., 2021)",
+     "tex": "f(V)=\\frac{v^3}{1+v^3},\\qquad v=\\frac{\\max(V-25.7,\\,0)}{V_{\\text{half}}-25.7}"
+    }
+   ],
+   "symbols": [
+    {
+     "tex": "s_i",
+     "text": "damageable share of value (structure, not land)"
+    },
+    {
+     "tex": "f_{c,r}",
+     "text": "JRC depth-damage curve for asset class c, continent r, linearly interpolated"
+    },
+    {
+     "tex": "d_{i,k}",
+     "text": "inundation depth (m) in event k"
+    },
+    {
+     "tex": "V,\\ V_{\\text{half}}",
+     "text": "peak wind (m/s); basin-calibrated speed at which half the value is lost"
+    }
+   ],
+   "notes": [
+    "Depth is clipped at 0: dry sites take no damage even where a curve starts above zero.",
+    "Riverine depths use the change-factor method: future depth = today's observed-weather depth + that model's own change since its 2030 run, so model bias is not read as climate change."
+   ],
+   "sources": [
+    "Huizinga, de Moel & Szewczyk (2017), JRC global depth-damage functions.",
+    "Eberenz, Lüthi & Bresch (2021), Regional tropical cyclone impact functions, NHESS 21."
+   ],
+   "code": "stresstest/damage.py, stresstest/hazards/wind.py"
+  },
+  {
+   "id": "defences",
+   "parent": "eal",
+   "title": "Flood Defences in a Changing Climate",
+   "answer": "A defence is built to a height, not a probability. Under {{defence_mode}}, the depth of the design flood is held, and the return period it protects to falls as floods worsen.",
+   "tex": "T^{*}_{t}=\\min\\{\\,T:\\ d_t(T)>d_0(T^{*}_0)\\,\\}",
+   "more": [
+    {
+     "label": "Log-linear interpolation of depth between return periods",
+     "tex": "d(T)=d_{k-1}+\\frac{\\ln T-\\ln T_{k-1}}{\\ln T_k-\\ln T_{k-1}}\\,(d_k-d_{k-1})"
+    }
+   ],
+   "symbols": [
+    {
+     "tex": "T^{*}_0",
+     "text": "design standard: FLOPROS minimum or maximum, or the portfolio's flood_protection_rp"
+    },
+    {
+     "tex": "d_0",
+     "text": "depth curve the defence was designed on (coastal: historical; riverine: the model's 2030 run)"
+    }
+   ],
+   "notes": [
+    "Example: a defence for today's 100-year flood may hold back only the 25-year flood by 2080.",
+    "With the toggle off, T* stays fixed, which assumes defences are raised in step with climate."
+   ],
+   "sources": [
+    "Scussolini et al. (2016), FLOPROS, NHESS 16."
+   ],
+   "code": "stresstest/protection.py: effective_protection"
+  },
+  {
+   "id": "uncertainty",
+   "parent": "eal",
+   "title": "Ranges and Where They Come From",
+   "answer": "Central {{central_pct}}, with a full range of {{comb_lo}}–{{comb_hi}} of value: each source's deviation from the central estimate, added in quadrature.",
+   "tex": "x^{+}=\\hat x+\\sqrt{\\sum_{s}\\big(\\max(x^{lo}_s,x^{hi}_s)-\\hat x\\big)_{+}^{2}}",
+   "more": [
+    {
+     "label": "Lower end, the same way",
+     "tex": "x^{-}=\\hat x-\\sqrt{\\sum_{s}\\big(\\hat x-\\min(x^{lo}_s,x^{hi}_s)\\big)_{+}^{2}}"
+    },
+    {
+     "label": "Climate band: percentiles across the 5 riverine climate models (coastal uses the 5th, 50th and 95th sea-level-rise percentiles directly)",
+     "tex": "\\big(Q_{0.10},\\ Q_{0.50},\\ Q_{0.90}\\big)"
+    },
+    {
+     "label": "Adding assets or hazards (comonotonic)",
+     "tex": "x^{lo}_{\\text{portfolio}}=\\sum_i x^{lo}_i,\\qquad x^{hi}_{\\text{portfolio}}=\\sum_i x^{hi}_i"
+    }
+   ],
+   "symbols": [
+    {
+     "tex": "s",
+     "text": "source: climate models, damage curves (mean ± 1 sd), flood defences (FLOPROS min vs max)"
+    },
+    {
+     "tex": "\\hat x",
+     "text": "central estimate"
+    }
+   ],
+   "notes": [
+    "One-at-a-time sensitivity: each source is moved alone while the others stay central.",
+    "Quadrature assumes the sources are independent; summing bands across assets assumes they move together, so portfolio ranges are wider than a joint simulation would give.",
+    "With five members the 10th and 90th percentiles are linear interpolations (numpy), so read them as the models' spread, not a calibrated interval."
+   ],
+   "sources": [],
+   "code": "stresstest/uncertainty.py: summarise, combine_sources"
+  },
+  {
+   "id": "concentration",
+   "parent": "eal",
+   "title": "Concentration",
+   "answer": "The ten most exposed assets carry {{top10}} of the loss. By the Herfindahl index the loss behaves like {{n_eff}} equal-sized exposures, out of {{n_exposed}} assets with any loss.",
+   "tex": "\\mathrm{HHI}=\\sum_i w_i^{2},\\qquad w_i=\\frac{\\mathrm{EAL}_i}{\\sum_j \\mathrm{EAL}_j},\\qquad N_{\\text{eff}}=\\frac{1}{\\mathrm{HHI}}",
+   "more": [
+    {
+     "label": "Top-10 share",
+     "tex": "\\mathrm{CR}_{10}=\\sum_{i\\in\\text{top 10}} w_i"
+    }
+   ],
+   "symbols": [],
+   "notes": [
+    "HHI = {{hhi}}. N_eff is the number of equal exposures with the same concentration: a diversification read, not a correlation model."
+   ],
+   "sources": [],
+   "code": "computed in the dashboard from the same results"
+  },
+  {
+   "id": "flags",
+   "parent": "eal",
+   "title": "Review Flags",
+   "answer": "{{flagged}} assets are flagged and, by default, left out of the credit totals. A flag means the modelled loss is implausible, not that it is large.",
+   "tex": "\\text{flag}_i=\\mathbf{1}\\!\\left[\\max_{\\text{scen}}\\frac{\\mathrm{EAL}_i}{V_i}>5\\%\\right]\\ \\lor\\ \\mathbf{1}\\!\\left[\\max_{\\text{scen}} D^{\\text{chronic}}_i>30\\ \\text{days}\\right]\\ \\lor\\ \\mathbf{1}\\!\\left[d^{\\text{floor}}_{i}(2\\text{-yr})>0.1\\,\\text{m, undefended}\\right]",
+   "more": [],
+   "symbols": [],
+   "notes": [
+    "The 2-year flood standing above floor level points to chronic flooding or a mislocated point; a drought index in a desert can read 'extreme' most of the year."
+   ],
+   "sources": [],
+   "code": "stresstest/engine.py, stresstest/quality.py"
+  },
+  {
+   "id": "event",
+   "parent": "cost",
+   "title": "1-in-100 and 1-in-250 Year Event Loss",
+   "answer": "A {{rp}}-year event would cost {{event}}, summed over assets, an upper bound because it assumes every asset is hit in the same year.",
+   "tex": "L(T)=L_{k-1}+\\frac{\\ln T-\\ln T_{k-1}}{\\ln T_k-\\ln T_{k-1}}\\,(L_k-L_{k-1}),\\qquad L(T)=0\\ \\text{if } T\\le T^{*}",
+   "more": [
+    {
+     "label": "Portfolio (comonotonic upper bound)",
+     "tex": "L^{\\text{port}}(T)=\\sum_i L_i(T)\\ \\ge\\ \\text{true portfolio PML}(T)"
+    }
+   ],
+   "symbols": [],
+   "notes": [
+    "A true portfolio probable maximum loss needs a spatially correlated event set, which this screening tool does not have."
+   ],
+   "sources": [],
+   "code": "stresstest/eal.py: event_loss"
+  },
+  {
+   "id": "downtime",
+   "parent": "cost",
+   "title": "Days Offline: Flood, Heat and Drought",
+   "answer": "Plants lose earnings on days they cannot run. Flood depth maps to outage days; hot air and drought cost an expected share of output, expressed as equivalent full days.",
+   "tex": "D=\\min\\!\\Big(\\underbrace{\\int_0^{1/T^{*}}\\delta\\big(d(p)\\big)\\,dp}_{\\text{flood, same rule as EAL}}+\\underbrace{365\\sum_b q_b\\,\\bar\\phi_b}_{\\text{hot air, drought}},\\ 365\\Big)",
+   "more": [
+    {
+     "label": "Flood outage curve δ, depth above floor (m) → days, linear between points",
+     "tex": "(0,\\,0.1,\\,0.2,\\,0.3,\\,0.4,\\,0.5,\\,0.6,\\,0.7,\\,1.0)\\mapsto(0,\\,1,\\,2,\\,7,\\,14,\\,30,\\,60,\\,180,\\,365)"
+    },
+    {
+     "label": "Heat: design temperature from the model's own history",
+     "tex": "\\theta^{\\text{design}}=Q_{0.90}\\!\\left(\\text{daily mean } T^{\\text{hist}}_{\\text{model}}\\right)"
+    }
+   ],
+   "symbols": [
+    {
+     "tex": "q_b",
+     "text": "share of the year in temperature or SPEI band b"
+    },
+    {
+     "tex": "\\bar\\phi_b",
+     "text": "share of output lost in band b: mean of its edge values on the WRI curves (gas turbines lose more than steam)"
+    }
+   ],
+   "notes": [
+    "Drought affects freshwater-cooled steam units only; seawater- and dry-cooled units and gas turbines are exempt.",
+    "Above 50 °C a plant shuts down."
+   ],
+   "sources": [
+    "Luo et al. (2023), WRI thermal power plant study; OS-Climate physrisk."
+   ],
+   "code": "stresstest/downtime.py, stresstest/plant_risk.py"
+  },
+  {
+   "id": "heat",
+   "parent": "downtime",
+   "title": "Heat Indicators",
+   "answer": "Cooling demand changes by {{cdd}} to {{horizon}} under {{scen}}; work hours lost change by {{wl}}. Each model is compared with its own historical run.",
+   "tex": "\\Delta\\mathrm{CDD}_{\\%}=\\left(\\frac{\\sum_i V_i\\,\\mathrm{CDD}_{i}}{\\sum_i V_i\\,\\mathrm{CDD}^{\\text{hist}}_{i}}-1\\right)\\times 100",
+   "more": [
+    {
+     "label": "Cooling degree days above 18 °C",
+     "tex": "\\mathrm{CDD}=\\sum_{\\text{days}}\\max(\\bar T_{\\text{day}}-18,\\,0)"
+    },
+    {
+     "label": "Work hours lost, change in percentage points (value-weighted mean)",
+     "tex": "\\Delta W=\\frac{\\sum_i V_i\\,(W_i-W^{\\text{hist}}_i)}{\\sum_i V_i}"
+    }
+   ],
+   "symbols": [],
+   "notes": [
+    "Weighting degree days rather than averaging % changes stops cool sites with tiny baselines dominating.",
+    "These indicators are reported, not priced, unless the portfolio gives labour or cooling costs. Band: 10th–90th percentile across 6 CMIP6 models."
+   ],
+   "sources": [],
+   "code": "stresstest/heat.py"
+  },
+  {
+   "id": "transition",
+   "parent": "cost",
+   "title": "Transition Cost",
+   "answer": "Under {{trans}}, plants pay {{carbon_cost}} a year in carbon by {{horizon}}, run at {{util}} of today's output, and {{retired}} retire. Transition cost is the EBITDA lost to all of that.",
+   "tex": "C^{\\text{trans}}_{i}=\\mathrm{EBITDA}_i-\\max\\!\\left(\\Pi_i u_i-\\tau\\,E_i u_i(1-\\rho_i)-F_i,\\ 0\\right)",
+   "more": [
+    {
+     "label": "Pass-through, blended by how output is sold",
+     "tex": "\\rho_i=c_i\\,\\rho^{\\text{contract}}+(1-c_i)\\,\\rho^{\\text{market}}"
+    },
+    {
+     "label": "Fixed costs and retirement",
+     "tex": "F_i=\\Pi_i-\\mathrm{EBITDA}_i,\\qquad \\text{retire if } \\Pi_i u_i\\!\\left(1-\\tfrac{D_i}{365}\\right)-\\tau E_i u_i(1-\\rho_i)-F_i<0"
+    },
+    {
+     "label": "Utilisation from NGFS generation (capped at today)",
+     "tex": "u^{\\text{fleet}}=\\min\\!\\left(\\frac{G_{\\text{fuel},t}}{G_{\\text{fuel},2025}},\\,1\\right)"
+    },
+    {
+     "label": "Oldest first: a plant's share of its cohort beyond the cut",
+     "tex": "u_i=\\mathrm{clip}\\!\\left(\\frac{F^{\\le}_i-(1-u^{\\text{fleet}})}{F^{\\le}_i-F^{<}_i},\\,0,\\,1\\right)"
+    }
+   ],
+   "symbols": [
+    {
+     "tex": "\\tau",
+     "text": "carbon price, NGFS Phase 5, in 2024 USD (CPI-U deflator 313.689 / 218.056)"
+    },
+    {
+     "tex": "E_i",
+     "text": "tCO₂ a year at today's output: capacity × capacity factor × 8,760 × emission factor (coal 1.0, oil 0.75, gas 0.4 t/MWh)"
+    },
+    {
+     "tex": "c_i",
+     "text": "share sold under long-term contracts"
+    },
+    {
+     "tex": "F^{<}_i,F^{\\le}_i",
+     "text": "share of the national fleet's capacity commissioned before, and up to, the plant's year"
+    }
+   ],
+   "notes": [
+    "Fixed costs stay as output falls, so losing a quarter of output costs about a third of EBITDA.",
+    "A retired plant runs at zero, emits nothing and loses today's whole EBITDA."
+   ],
+   "sources": [
+    "NGFS Climate Scenarios Phase 5 (Nov 2024), Scenario Explorer.",
+    "CERC, Short-term Power Market in India 2024-25, Table 9 (contracted share).",
+    "WRI Global Power Plant Database (fleet age profile)."
+   ],
+   "code": "stresstest/credit.py: _transition_one; stresstest/transition.py"
+  },
+  {
+   "id": "ngfs_model",
+   "parent": "transition",
+   "title": "Which NGFS Model",
+   "answer": "The central case uses {{model}}: of the three models, the one whose run gives the median lifetime loss for this portfolio at these settings.",
+   "tex": "m^{*}=\\operatorname{median}_{m\\in\\{\\text{GCAM},\\,\\text{MESSAGE},\\,\\text{REMIND}\\}}\\ \\mathrm{EL}^{\\text{life}}(m)",
+   "more": [],
+   "symbols": [],
+   "notes": [
+    "Prices and generation always come from the same model, and every year and plant follows that one run, so each path is internally consistent. The median is of outcomes, not of prices."
+   ],
+   "sources": [],
+   "code": "stresstest/credit.py: central_model"
+  },
+  {
+   "id": "sensitivity",
+   "parent": "transition",
+   "title": "Transition Sensitivity Table",
+   "answer": "Each cell re-runs the whole lifetime model for one NGFS scenario and one contract pass-through, with that scenario's model held fixed across the row.",
+   "tex": "\\text{cell}_{s,\\rho}=\\mathrm{EL}^{\\text{life}}_{\\text{bps}}\\big(s,\\ \\rho^{\\text{contract}}=\\rho,\\ m^{*}(s)\\big)",
+   "more": [],
+   "symbols": [],
+   "notes": [
+    "Holding the model fixed across a row guarantees more pass-through never raises the loss; re-picking the median per cell could switch models and break that."
+   ],
+   "sources": [],
+   "code": "site: tabs/Credit.svelte; app: transition_sensitivity"
+  },
+  {
+   "id": "lgd",
+   "parent": "lifetime",
+   "title": "Loss Given Default",
+   "answer": "If a loan defaults, the lender recovers 46.5% of the collateral's climate-adjusted value; LGD is the rest of the balance, floored at 15% and capped at 90%.",
+   "tex": "\\mathrm{LGD}_{i,t}=\\mathrm{clip}\\!\\left(1-\\frac{R\\,(V_i-H_{i,t})}{B_{i,t}},\\ 0.15,\\ 0.90\\right)",
+   "more": [
+    {
+     "label": "Collateral haircut: a year's cost capitalised over the asset's remaining life",
+     "tex": "H_{i,t}=\\min\\!\\big(C_{i,t}\\,a(\\delta,\\ell),\\ V_i\\big)"
+    },
+    {
+     "label": "Climate-adjusted LTV",
+     "tex": "\\mathrm{LTV}_{i,t}=\\frac{B_{i,t}}{V_i-H_{i,t}}"
+    }
+   ],
+   "symbols": [
+    {
+     "tex": "R",
+     "text": "recovery rate 0.465"
+    },
+    {
+     "tex": "\\delta,\\ \\ell",
+     "text": "discount rate and remaining asset life"
+    }
+   ],
+   "notes": [
+    "R is calibrated so a typical new loan's exposure-weighted LGD is about 20.5%, matching Moody's 79.5% average ultimate recovery on project finance bank loans."
+   ],
+   "sources": [
+    "Moody's, Default and Recovery Rates for Project Finance Bank Loans 1983–2018 (2020)."
+   ],
+   "code": "stresstest/credit.py: credit_metrics, lifetime_credit"
+  },
+  {
+   "id": "ead",
+   "parent": "lifetime",
+   "title": "Exposure Over Time",
+   "answer": "{{outstanding}} of today's lending is still outstanding in {{horizon}}. Expected loss each year falls as the loan amortises, then stops at maturity.",
+   "tex": "\\mathrm{EL}_{i,t}=S_{i,t}\\,\\mathrm{PD}_{i,t}\\,\\mathrm{LGD}_{i,t}\\,B_{i,t}",
+   "more": [
+    {
+     "label": "Outstanding share",
+     "tex": "\\frac{\\sum_i B_{i,t}}{\\sum_i L_i}"
+    }
+   ],
+   "symbols": [],
+   "notes": [
+    "The year chart plots Σᵢ EL_{i,t} for each climate path; the gap to the today's-climate line is the cost of climate change and transition in that year."
+   ],
+   "sources": [],
+   "code": "stresstest/credit.py: lifetime_credit"
+  },
+  {
+   "id": "globe",
+   "parent": "lifetime",
+   "title": "The Globe's Shading",
+   "answer": "The shading is a kernel-smoothed map of the current layer's values around holdings, on a log colour scale, so clusters of exposure read as hot regions.",
+   "tex": "F(x)=\\sum_i v_i\\,\\exp\\!\\left(-\\left(\\frac{\\mathrm{dist}(x,x_i)}{350\\ \\text{km}}\\right)^{2}\\right),\\qquad \\mathrm{dist}\\le 1{,}050\\ \\text{km}",
+   "more": [
+    {
+     "label": "Great-circle distance",
+     "tex": "\\mathrm{dist}(x,x_i)=6371\\,\\arccos(\\hat x\\cdot\\hat x_i)\\ \\text{km}"
+    },
+    {
+     "label": "Log colour scale between the 99th percentile and 1/1000 of it",
+     "tex": "c(x)=\\mathrm{clip}\\!\\left(\\frac{\\ln(F/F_{lo})}{\\ln(F_{99}/F_{lo})},0,1\\right),\\quad F_{lo}=F_{99}/10^{3}"
+    }
+   ],
+   "symbols": [],
+   "notes": [
+    "A Gaussian kernel density weighted by loss (sum mode) or a kernel-weighted mean (for rates such as cooling demand). 36,000 Fibonacci-lattice points cover the land. Visual aid only; no number is read from it."
+   ],
+   "sources": [],
+   "code": "site: lib/globe/layers.ts"
+  }
+ ]
+}

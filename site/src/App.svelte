@@ -2,6 +2,7 @@
   import Globe from "./components/Globe.svelte";
   import Icon from "./components/Icon.svelte";
   import Intro from "./components/Intro.svelte";
+  import LazyMaths from "./components/LazyMaths.svelte";
   import Segmented from "./components/Segmented.svelte";
   import Select from "./components/Select.svelte";
   import Tabs from "./components/Tabs.svelte";
@@ -32,6 +33,7 @@
     new URLSearchParams(location.search).get("intro") !== "off" && sessionStorage.getItem("intro-seen") !== "1",
   );
   let dash = $state<HTMLElement>();
+  let globeMaths = $state(false);
 
   $effect(() => {
     const mq = matchMedia(DESKTOP);
@@ -65,7 +67,7 @@
   });
   // Shareable URL for the current view.
   $effect(() => {
-    void [u.portfolio, u.tab, u.scenario, u.horizon, u.metric];
+    void [u.portfolio, u.tab, u.scenario, u.horizon, u.metric, u.nerd];
     app.syncUrl();
   });
   // A new tab starts at its top (smoothly, unless reduced motion is set).
@@ -146,6 +148,14 @@
           ><Icon name="sliders" size={15} /><span>{toolbarHidden ? "Show assumptions" : "Hide assumptions"}</span></button
         >
       {/if}
+      {#if u.nerd}
+        <button type="button" class="globe-maths-btn" aria-expanded={globeMaths} onclick={() => (globeMaths = !globeMaths)}
+          ><span aria-hidden="true">Σ</span> {globeMaths ? "Hide" : "Globe"} maths</button
+        >
+        {#if globeMaths}
+          <div class="globe-maths" data-lenis-prevent><LazyMaths ids={["globe"]} /></div>
+        {/if}
+      {/if}
       {#if meta && holdings && layers}
         <Globe n={meta.globe.n} land={meta.globe.land} {holdings} {layers} tab={u.tab} />
       {:else}
@@ -175,6 +185,11 @@
             </p>
           </div>
         </div>
+        <label class="nerd-switch">
+          <input type="checkbox" role="switch" bind:checked={u.nerd} />
+          <span class="track" aria-hidden="true"></span>
+          <span><span class="sig" aria-hidden="true">Σ</span> Nerd Mode</span>
+        </label>
         <div class="filters">
           <Select label="Scenario" bind:value={u.scenario} options={scenarioOptions} explain="scenario" />
           <Select label="Horizon" bind:value={u.horizon} options={[...meta.horizons].reverse().map((h): [string, string] => [h, h])} explain="horizon" />
@@ -336,6 +351,102 @@
     padding: 16px 20px;
     display: grid;
     gap: 14px;
+  }
+  /* Nerd mode switch: top right of the hero card (below the title on narrow screens). */
+  .hero {
+    position: relative;
+    container-type: inline-size;
+  }
+  .hero .id {
+    padding-right: 150px; /* room for the switch */
+  }
+  .nerd-switch {
+    position: absolute;
+    top: 18px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: var(--t-sm);
+    cursor: pointer;
+  }
+  .nerd-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+  .nerd-switch .track {
+    width: 34px;
+    height: 20px;
+    border-radius: 10px;
+    background: var(--rule);
+    position: relative;
+    transition: background 150ms;
+  }
+  .nerd-switch .track::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--ink);
+    transition: transform 150ms;
+  }
+  .nerd-switch input:checked + .track {
+    background: var(--accent);
+  }
+  .nerd-switch input:checked + .track::after {
+    transform: translateX(14px);
+  }
+  .nerd-switch input:focus-visible + .track {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .sig {
+    font-family: Georgia, serif;
+    color: var(--accent);
+  }
+  @container (max-width: 560px) {
+    .nerd-switch {
+      position: static;
+      justify-self: start;
+    }
+    .hero .id {
+      padding-right: 0;
+    }
+  }
+  .globe-maths-btn {
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+    z-index: 4;
+    background: var(--raised);
+    color: var(--ink);
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    padding: 6px 12px;
+    font: inherit;
+    font-size: var(--t-xs);
+    cursor: pointer;
+  }
+  .globe-maths-btn:hover,
+  .globe-maths-btn[aria-expanded="true"] {
+    border-color: var(--accent);
+  }
+  .globe-maths {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 56px;
+    max-height: calc(100% - 80px);
+    overflow: auto;
+    z-index: 4;
+    background: var(--panel);
+    border-radius: var(--r-tile);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 0.5);
   }
   .id {
     display: flex;

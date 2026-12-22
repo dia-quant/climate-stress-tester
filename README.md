@@ -54,6 +54,11 @@ streamlit run app/streamlit_app.py
 - **Review & data quality:** summary tiles, a check matrix (one row per asset with an issue, one
   column per check, cells tinted by status), the flood defence standards in use, and the flagged
   assets. Raw messages sit in a collapsed audit section.
+- **Nerd mode** (switch in the sidebar, or the hero on the website): the formulas, statistics and sources
+  behind every figure, with the live numbers filled in. It is organised top down: a map of the whole model
+  opens with the answer (lifetime credit loss) and breaks it into what it rests on (default probability, loss
+  given default, exposure, then DSCR, costs and the hazard maths); each panel's maths says where it sits in
+  that tree. The content is one file, `site/src/lib/nerd.json`, shared word for word with the Streamlit app (`main`).
 - **What-ifs** (sidebar): one defence standard for every asset, raise chosen assets, change the
   default defences, damageable share or defence logic. Headline figures show the change.
 

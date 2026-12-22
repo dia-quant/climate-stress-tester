@@ -6,10 +6,12 @@ import {
   portfolioCredit,
   portfolioLifetime,
   resolveModel,
+  TODAY_CLIMATE,
   type Assumptions,
 } from "./credit";
 import { context, type Base, type Meta, type Variant } from "./model";
 import { Results } from "./results";
+import { NONE } from "./transition";
 
 export const TABS = ["Dashboard", "Credit", "Assets", "Asset Detail", "Heat", "Review & Data Quality", "Method"] as const;
 export type Tab = (typeof TABS)[number];
@@ -63,6 +65,7 @@ export interface Ui {
   contracted: number; // %
   outputResponse: string;
   includeFlagged: boolean;
+  nerd: boolean; // show the maths behind every figure
 }
 
 export const DEFAULT_UI: Ui = {
@@ -91,6 +94,7 @@ export const DEFAULT_UI: Ui = {
   contracted: 87,
   outputResponse: "oldest_first",
   includeFlagged: false,
+  nerd: false,
 };
 
 /** Model assumptions from the controls (which show rates and shares in %). */
@@ -132,6 +136,7 @@ function fromUrl(): Partial<Ui> {
   if (h && ["2030", "2050", "2080"].includes(h)) out.horizon = h;
   const m = q.get("metric");
   if (m && ["eal", "loss_rp100", "loss_rp250"].includes(m)) out.metric = m;
+  if (q.get("nerd") === "1") out.nerd = true;
   return out;
 }
 
@@ -174,6 +179,24 @@ class AppState {
     };
   });
 
+  /** Lifetime loss in three steps (bps): today's climate without a carbon price (ordinary credit risk), then the
+   * scenario's climate change, then the carbon transition on top. Used by Key Findings and nerd mode. */
+  split = $derived.by(() => {
+    const c = this.credit;
+    const a = this.assumptions;
+    const ctx = this.ctx;
+    if (!c || !a || !ctx) return null;
+    const total = c.lifetime.get(this.ui.scenario)?.lifetimeElBps ?? NaN;
+    const plain = c.lifetime.get(TODAY_CLIMATE)?.lifetimeElBps ?? NaN; // the today's-climate path has no transition
+    let physicalOnly = total;
+    if (this.ui.transition !== NONE) {
+      const model = resolveModel(ctx, a, NONE, this.ui.carbonModel);
+      const { loans } = lifetime(ctx, creditRows(ctx, a, NONE, model), a, NONE, model);
+      physicalOnly = portfolioLifetime(loans, this.excluded).get(this.ui.scenario)?.lifetimeElBps ?? NaN;
+    }
+    return { total, plain, transition: total - physicalOnly, physical: physicalOnly - plain };
+  });
+
   /** Load meta once, then the portfolio's base data and the selected defence variant. */
   async load() {
     try {
@@ -204,6 +227,7 @@ class AppState {
     if (u.scenario !== DEFAULT_UI.scenario) q.set("scenario", u.scenario);
     if (u.horizon !== DEFAULT_UI.horizon) q.set("horizon", u.horizon);
     if (u.metric !== DEFAULT_UI.metric) q.set("metric", u.metric);
+    if (u.nerd) q.set("nerd", "1");
     const s = q.toString();
     const url = `${location.pathname}${s ? `?${s}` : ""}${location.hash}`;
     if (url !== `${location.pathname}${location.search}${location.hash}`) history.replaceState(null, "", url);

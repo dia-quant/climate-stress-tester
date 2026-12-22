@@ -3,13 +3,14 @@
   import KpiRows from "../components/KpiRows.svelte";
   import Ledger, { type Cell } from "../components/Ledger.svelte";
   import Legend from "../components/Legend.svelte";
+  import LazyMaths from "../components/LazyMaths.svelte";
   import Panel from "../components/Panel.svelte";
   import Segmented from "../components/Segmented.svelte";
   import SegBar from "../components/SegBar.svelte";
   import TableView from "../components/TableView.svelte";
   import Term from "../components/Term.svelte";
   import Tiles from "../components/Tiles.svelte";
-  import { CONSTANT_BOOK_END, creditRows, lifetime, portfolioLifetime, resolveModel, TODAY_CLIMATE } from "../lib/credit";
+  import { CONSTANT_BOOK_END } from "../lib/credit";
   import { col, num } from "../lib/frame";
   import { money, signed } from "../lib/format";
   import { HAZARD_COLOURS, SCENARIO_COLOURS, sourceRanges, trajectory, type TrajectoryPoint } from "../lib/plots";
@@ -139,30 +140,15 @@
     return i < 0 ? null : { name: r.names[i], share: total ? (c / total) * 100 : 0 };
   });
   const topHazard = $derived([...byHazard].sort((a, b) => b.now - a.now)[0]);
-  const credit = $derived.by(() => {
-    const c = app.credit;
-    const a = app.assumptions;
-    const ctx = app.ctx;
-    if (!c || !a || !ctx) return null;
-    // Lifetime loss in three steps: today's climate without a carbon price (ordinary credit risk), then the
-    // scenario's climate change, then the carbon transition on top.
-    const total = c.lifetime.get(u.scenario)?.lifetimeElBps ?? NaN;
-    const plain = c.lifetime.get(TODAY_CLIMATE)?.lifetimeElBps ?? NaN; // the today's-climate path has no transition
-    let physicalOnly = total;
-    if (u.transition !== NONE) {
-      const model = resolveModel(ctx, a, NONE, u.carbonModel);
-      const { loans } = lifetime(ctx, creditRows(ctx, a, NONE, model), a, NONE, model);
-      physicalOnly = portfolioLifetime(loans, app.excluded).get(u.scenario)?.lifetimeElBps ?? NaN;
-    }
-    return {
-      total,
-      plain,
-      transition: total - physicalOnly,
-      physical: physicalOnly - plain,
-      money: c.lifetime.get(u.scenario)?.lifetimeEl ?? NaN,
-      name: app.meta!.transitions[u.transition].replace("NGFS ", ""),
-    };
-  });
+  const credit = $derived(
+    app.split && app.credit
+      ? {
+          ...app.split,
+          money: app.credit.lifetime.get(u.scenario)?.lifetimeEl ?? NaN,
+          name: app.meta!.transitions[u.transition].replace("NGFS ", ""),
+        }
+      : null,
+  );
   const bps = (v: number) => Math.round(v).toLocaleString("en-US");
   const adds = (v: number) => (Math.round(v) >= 0 ? `adds ${bps(v)}` : `takes off ${bps(-v)}`);
 
@@ -173,7 +159,13 @@
   ];
 </script>
 
-<Panel title="Key Findings" aside="{scen} {u.horizon}" icon="spark">
+{#if u.nerd}
+  <Panel title="The Maths, Top Down" aside="Nerd mode" icon="sigma">
+    <LazyMaths map />
+  </Panel>
+{/if}
+
+<Panel maths={["lifetime"]} title="Key Findings" aside="{scen} {u.horizon}" icon="spark">
   <ol class="findings">
     <li>
       <strong>
@@ -222,7 +214,7 @@
   </ol>
 </Panel>
 
-<Panel title="Numbers at a Glance" aside={word} icon="gauge">
+<Panel maths={[u.metric === "eal" ? "eal" : "event", "uncertainty", "concentration"]} title="Numbers at a Glance" aside={word} icon="gauge">
   <KpiRows
     rows={[
       {
@@ -267,7 +259,7 @@
   />
 </Panel>
 
-<Panel title="Loss Breakdown" aside="{scen} {u.horizon}" icon="layers">
+<Panel maths={["damage", "uncertainty"]} title="Loss Breakdown" aside="{scen} {u.horizon}" icon="layers">
   <h3 class="sub">By Hazard</h3>
   <SegBar parts={byHazard.map((x) => ({ label: HAZARD_NAMES[x.h], share: hzTotal ? x.now / hzTotal : 0, color: HAZARD_COLOURS[x.h] }))} />
   <Ledger
@@ -287,12 +279,12 @@
   <p class="note">% of portfolio value. Each bar varies one assumption; the white tick is the central estimate.</p>
 </Panel>
 
-<Panel title="Most Exposed Assets" aside={word} icon="list">
+<Panel maths={["concentration", "flags"]} title="Most Exposed Assets" aside={word} icon="list">
   <Ledger caption="Most exposed assets" headers={["Asset", "% of Value", "% of Loss"]} numeric={[1, 2]} rows={ledger.rows} flagged={ledger.flagged} tight />
   <p class="note">Red: flagged for review.</p>
 </Panel>
 
-<Panel title="{word} Over Time" aside="% of portfolio value" icon="trend">
+<Panel maths={["uncertainty", "defences"]} title="{word} Over Time" aside="% of portfolio value" icon="trend">
   <div class="row">
     <Legend items={legend} />
     <Segmented label="Shaded range" hideLabel bind:value={u.band} options={[["combined", "All Sources"], ["climate", "Climate Models Only"]]} />
@@ -306,7 +298,7 @@
   />
 </Panel>
 
-<Panel title="Heat" aside="Operating cost pressure" icon="thermo">
+<Panel maths={["heat"]} title="Heat" aside="Operating cost pressure" icon="thermo">
   {#if heat}
     <Tiles
       items={[

@@ -1,13 +1,16 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { app } from "../lib/state.svelte";
   import Icon, { type IconName } from "./Icon.svelte";
+  import LazyMaths from "./LazyMaths.svelte";
   let {
     title,
     aside = "",
     icon = "bars",
     id = "",
+    maths = [],
     children,
-  }: { title: string; aside?: string; icon?: IconName; id?: string; children: Snippet } = $props();
+  }: { title: string; aside?: string; icon?: IconName; id?: string; maths?: string[]; children: Snippet } = $props();
   const headingId = `p-${Math.random().toString(36).slice(2, 9)}`;
 </script>
 
@@ -17,7 +20,10 @@
     <h2 id={headingId}>{title}</h2>
     {#if aside}<p class="aside">{aside}</p>{/if}
   </header>
-  <div class="body">{@render children()}</div>
+  <div class="body">
+    {@render children()}
+    {#if app.ui.nerd && maths.length}<LazyMaths ids={maths} />{/if}
+  </div>
 </section>
 
 <style>

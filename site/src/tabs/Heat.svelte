@@ -44,7 +44,7 @@
   />
   {#each [["work_loss_change_pp", "Work Hours Lost to Heat Stress", " pp"], ["cdd_change_pct", "Cooling Demand", "%"]] as [m, title, suffix] (m)}
     {@const pts = series(m)}
-    <Panel {title} aside="Change vs. today, model range shaded" icon={m === "cdd_change_pct" ? "thermo" : "trend"}>
+    <Panel maths={["heat"]} {title} aside="Change vs. today, model range shaded" icon={m === "cdd_change_pct" ? "thermo" : "trend"}>
       <Legend items={legend} />
       <Chart label="{title}: change vs. today by scenario" make={(w) => trajectory(pts, w, { names, unit: suffix })} />
       <TableView
@@ -53,7 +53,7 @@
       />
     </Panel>
   {/each}
-  <Panel title="Reading These Numbers" icon="info">
+  <Panel maths={["heat", "downtime"]} title="Reading These Numbers" icon="info">
     <ul class="basis">
       <li>Heat does not damage assets the way floods do; it raises operating costs.</li>
       <li>Each change is measured against the same climate model's own historical run, so model bias cancels out.</li>

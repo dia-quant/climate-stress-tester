@@ -70,7 +70,7 @@
   ]}
 />
 
-<Panel title="Check Matrix" aside="Assets with at least one issue, most severe first" icon="grid">
+<Panel maths={["flags"]} title="Check Matrix" aside="Assets with at least one issue, most severe first" icon="grid">
   <div class="legend">
     <Chip status="critical" label="Critical" /><Chip status="warning" label="Review" /><Chip status="info" label="Note" /><Chip status="ok" label="Pass" />
   </div>
@@ -90,7 +90,7 @@
   </details>
 </Panel>
 
-<Panel title="Flood Defences Used" aside="Number of assets" icon="shield">
+<Panel maths={["defences"]} title="Flood Defences Used" aside="Number of assets" icon="shield">
   <Ledger caption="Flood defence standards in use" headers={["Standard", "Riverine", "Coastal"]} rows={defences} />
   <p class="note">
     If every asset lands in one row, the default is a single national value rather than site data. Supplying real defence
@@ -98,7 +98,7 @@
   </p>
 </Panel>
 
-<Panel title="Flagged Assets" aside="Highest annual loss in any scenario" icon="flag">
+<Panel maths={["flags"]} title="Flagged Assets" aside="Highest annual loss in any scenario" icon="flag">
   {#if flaggedList.length}
     <Ledger
       caption="Flagged assets"

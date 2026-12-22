@@ -177,7 +177,7 @@
   <Select label="Asset" bind:value={picked} options={options} />
 </div>
 
-<Panel title={r.names[i]} aside="{(row.country as string) || (row.region as string)}, {String(row.asset_type ?? '').replace(/^\w/, (c) => c.toUpperCase())}" icon="pin">
+<Panel maths={["eal", "event"]} title={r.names[i]} aside="{(row.country as string) || (row.region as string)}, {String(row.asset_type ?? '').replace(/^\w/, (c) => c.toUpperCase())}" icon="pin">
   <div class="facts">
     {#if flagged}<span class="flag">Flagged for Review</span>{:else}<Chip status="ok" label="Within Normal Range" />{/if}
     <Chip status="info" label="Value: {money(value, unit)}" />
@@ -195,7 +195,7 @@
   <Callout title={flagged ? "Why This Asset Is Flagged" : explain.headline} points={explain.points} actions={flagged ? explain.actions : []} calm={!flagged} />
 </Panel>
 
-<Panel title="Loss by Horizon" aside="% of value, {scen}" icon="grid">
+<Panel maths={["eal", "uncertainty"]} title="Loss by Horizon" aside="% of value, {scen}" icon="grid">
   <HeatTable
     caption="Loss as % of value by metric (rows) and horizon (columns)"
     rows={["eal", "loss_rp100", "loss_rp250"].map((m) => METRIC_TITLES[m])}
@@ -206,7 +206,7 @@
   <p class="note">Shading compares horizons within each row: brighter is larger. Event-loss rows show the damage from a single flood of that rarity.</p>
 </Panel>
 
-<Panel title="Checks" icon="check">
+<Panel maths={["flags"]} title="Checks" icon="check">
   <ul class="checks">
     {#each checks as c}
       <li><span>{c.title}</span><Chip status={c.status} label={c.label} /></li>
@@ -214,12 +214,13 @@
   </ul>
 </Panel>
 
-<Panel title="Credit" aside="{scen} {u.horizon}, {meta.transitions[u.transition]}" icon="coin">
+<Panel maths={["dscr", "lgd"]} title="Credit" aside="{scen} {u.horizon}, {meta.transitions[u.transition]}" icon="coin">
   {#if credit}<Tiles items={credit} />{:else}<p class="note">No credit result for this asset.</p>{/if}
 </Panel>
 
 {#each depthPanels as d (d.hz)}
   <Panel
+    maths={["defences", "damage"]}
     title="{HAZARD_NAMES[d.hz]} Depth"
     aside={d.design == null || !Number.isFinite(d.design) ? "No defences" : `Designed for 1-in-${Math.round(d.design).toLocaleString("en-US")}`}
     icon="drop"
@@ -245,7 +246,7 @@
 {/each}
 
 {#if heat}
-  <Panel title="Heat" aside={scen} icon="thermo">
+  <Panel maths={["downtime", "heat"]} title="Heat" aside={scen} icon="thermo">
     <Tiles items={heat} />
   </Panel>
 {/if}
