@@ -214,7 +214,7 @@
   </ol>
 </Panel>
 
-<Panel maths={[u.metric === "eal" ? "eal" : "event", "uncertainty", "concentration"]} title="Numbers at a Glance" aside={word} icon="gauge">
+<Panel maths={[u.metric === "eal" ? "eal" : "event"]} title="Numbers at a Glance" aside={word} icon="gauge">
   <KpiRows
     rows={[
       {
@@ -259,7 +259,7 @@
   />
 </Panel>
 
-<Panel maths={["damage", "uncertainty"]} title="Loss Breakdown" aside="{scen} {u.horizon}" icon="layers">
+<Panel maths={["damage"]} title="Loss Breakdown" aside="{scen} {u.horizon}" icon="layers">
   <h3 class="sub">By Hazard</h3>
   <SegBar parts={byHazard.map((x) => ({ label: HAZARD_NAMES[x.h], share: hzTotal ? x.now / hzTotal : 0, color: HAZARD_COLOURS[x.h] }))} />
   <Ledger
@@ -279,12 +279,12 @@
   <p class="note">% of portfolio value. Each bar varies one assumption; the white tick is the central estimate.</p>
 </Panel>
 
-<Panel maths={["concentration", "flags"]} title="Most Exposed Assets" aside={word} icon="list">
+<Panel maths={["concentration"]} title="Most Exposed Assets" aside={word} icon="list">
   <Ledger caption="Most exposed assets" headers={["Asset", "% of Value", "% of Loss"]} numeric={[1, 2]} rows={ledger.rows} flagged={ledger.flagged} tight />
   <p class="note">Red: flagged for review.</p>
 </Panel>
 
-<Panel maths={["uncertainty", "defences"]} title="{word} Over Time" aside="% of portfolio value" icon="trend">
+<Panel maths={["uncertainty"]} title="{word} Over Time" aside="% of portfolio value" icon="trend">
   <div class="row">
     <Legend items={legend} />
     <Segmented label="Shaded range" hideLabel bind:value={u.band} options={[["combined", "All Sources"], ["climate", "Climate Models Only"]]} />

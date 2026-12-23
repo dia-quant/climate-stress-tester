@@ -93,7 +93,7 @@
   <Ledger caption="Loss by hazard for the top 15 holdings" headers={["Asset", "Coastal", "Riverine", "Wind"]} numeric={[1, 2, 3]} rows={byHazard} tight />
 </Panel>
 
-<Panel maths={["eal", "flags"]} title="All Assets" aside={word} icon="list">
+<Panel maths={["eal"]} title="All Assets" aside={word} icon="list">
   <DataTable
     caption="All holdings"
     rows={table}

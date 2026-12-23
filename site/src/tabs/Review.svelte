@@ -98,7 +98,7 @@
   </p>
 </Panel>
 
-<Panel maths={["flags"]} title="Flagged Assets" aside="Highest annual loss in any scenario" icon="flag">
+<Panel title="Flagged Assets" aside="Highest annual loss in any scenario" icon="flag">
   {#if flaggedList.length}
     <Ledger
       caption="Flagged assets"

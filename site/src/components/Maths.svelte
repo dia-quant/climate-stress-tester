@@ -1,14 +1,14 @@
 <script lang="ts">
   // The maths behind one panel (nerd mode): one block per step it uses.
   import MathsNode from "./MathsNode.svelte";
-  let { ids }: { ids: string[] } = $props();
+  let { ids, fixed = false }: { ids: string[]; fixed?: boolean } = $props();
 </script>
 
 <div class="maths" role="group" aria-label="The maths behind this panel">
   <p class="kicker">The Maths</p>
   {#each ids as id, i (id)}
     {#if i}<hr />{/if}
-    <MathsNode {id} />
+    <MathsNode {id} {fixed} />
   {/each}
 </div>
 

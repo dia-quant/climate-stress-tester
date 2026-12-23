@@ -26,7 +26,7 @@
     step for its formulas, live numbers, symbols and sources.
   </p>
   <ul class="tree" aria-label="The model, from the answer down">{@render branch(ROOT, 0)}</ul>
-  <div class="detail"><MathsNode id={selected} /></div>
+  <div class="detail">{#key selected}<MathsNode id={selected} fixed />{/key}</div>
 </div>
 
 <style>

@@ -153,7 +153,7 @@
           ><span aria-hidden="true">Σ</span> {globeMaths ? "Hide" : "Globe"} maths</button
         >
         {#if globeMaths}
-          <div class="globe-maths" data-lenis-prevent><LazyMaths ids={["globe"]} /></div>
+          <div class="globe-maths" data-lenis-prevent><LazyMaths ids={["globe"]} fixed /></div>
         {/if}
       {/if}
       {#if meta && holdings && layers}

@@ -37,3 +37,10 @@ export function pauseSmoothScroll(paused: boolean) {
   if (paused) lenis.stop();
   else lenis.start();
 }
+
+/** Move the page by dy pixels at once (used to keep a clicked header still while content above it collapses). */
+export function nudgeScroll(dy: number) {
+  if (!dy) return;
+  if (lenis) lenis.scrollTo(window.scrollY + dy, { immediate: true, force: true });
+  else window.scrollBy({ top: dy, behavior: "instant" as ScrollBehavior });
+}

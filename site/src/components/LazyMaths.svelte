@@ -1,6 +1,6 @@
 <script lang="ts">
   // Nerd mode's maths blocks and map, fetched the first time nerd mode is on (normal visits download none of it).
-  let { ids = [], map = false }: { ids?: string[]; map?: boolean } = $props();
+  let { ids = [], map = false, fixed = false }: { ids?: string[]; map?: boolean; fixed?: boolean } = $props();
 </script>
 
 {#if map}
@@ -13,7 +13,7 @@
   {#await import("./Maths.svelte")}
     <p class="wait">Loading the maths…</p>
   {:then mod}
-    <mod.default {ids} />
+    <mod.default {ids} {fixed} />
   {/await}
 {/if}
 

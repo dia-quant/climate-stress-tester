@@ -168,3 +168,6 @@ class Nerd {
 }
 
 export const nerd = new Nerd();
+
+/** Which maths block is open on the page: one at a time, so opening a block closes the one before. */
+export const openBlock = $state<{ key: string | null }>({ key: null });

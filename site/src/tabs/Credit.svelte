@@ -219,13 +219,13 @@
 
 <Tiles items={tiles} />
 {#if u.nerd}
-  <Panel title="The Figures Above, Step by Step" aside="Nerd mode" icon="sigma" maths={["lifetime", "cost", "transition"]}>
+  <Panel title="The Figures Above, Step by Step" aside="Nerd mode" icon="sigma" maths={["lifetime", "transition"]}>
     <p class="note">How the six figures above are computed, from the answer down.</p>
   </Panel>
 {/if}
 
 <Panel
-  maths={["pd", "migration"]}
+  maths={["pd"]}
   title="Climate-Adjusted Ratings"
   aside={anyLive ? `Today → ${scenWord}` : `Today → worst before repayment, ${SCENARIO_NAMES[u.scenario]}`}
   icon="stairs"
@@ -283,7 +283,7 @@
 </Panel>
 
 <Panel
-  maths={["sensitivity", "ngfs_model", "transition"]}
+  maths={["sensitivity"]}
   title="Transition Sensitivity"
   aside="{constant ? 'Expected loss to 2080' : 'Lifetime expected credit loss'}, bps, {SCENARIO_NAMES[u.scenario]} physical"
   icon="grid"
@@ -311,7 +311,7 @@
   </p>
 </Panel>
 
-<Panel maths={["lifetime"]} title="Loans Driving the Change" aside="Largest increase in lifetime expected loss, {SCENARIO_NAMES[u.scenario]} + {transWord}" icon="list">
+<Panel title="Loans Driving the Change" aside="Largest increase in lifetime expected loss, {SCENARIO_NAMES[u.scenario]} + {transWord}" icon="list">
   <Ledger
     caption="Loans driving the change"
     headers={["Asset", "Rating", "Lowest DSCR", "Default Prob.", "Lifetime EL", "Matures", "Δ EL"]}
@@ -328,7 +328,7 @@
   </p>
 </Panel>
 
-<Panel maths={["loan", "dscr", "lgd"]} title="Basis" icon="info">
+<Panel maths={["loan", "lgd"]} title="Basis" icon="info">
   <ul class="basis">
     {#each basis as b}<li>{b}</li>{/each}
   </ul>

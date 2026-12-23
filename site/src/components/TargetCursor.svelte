@@ -37,8 +37,9 @@
     by += (ty - by) * k;
     bw += (tw - bw) * 0.2;
     bh += (th - bh) * 0.2;
-    // Idle: a slow turn. Locked: settle square to the target.
-    angle = target ? angle + ((Math.round(angle / 90) * 90 - angle) * 0.2) : (angle + 0.6) % 360;
+    // Idle: a slow turn. Locked: settle level with the target. Half turns only (the four brackets look the same
+    // at 0 and 180 degrees); settling to a quarter turn would stand a wide row's frame on its end.
+    angle = target ? angle + ((Math.round(angle / 180) * 180 - angle) * 0.2) : (angle + 0.6) % 360;
     root.style.setProperty("--px", `${px}px`);
     root.style.setProperty("--py", `${py}px`);
     root.style.setProperty("--bx", `${bx}px`);
